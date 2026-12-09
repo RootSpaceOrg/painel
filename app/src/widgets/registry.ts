@@ -33,7 +33,7 @@ export const WIDGETS: Record<WidgetType, WidgetDef> = {
   fitWeek: { label: 'Peso', comp: FitWeek, size: [7, 4], min: [4, 3] },
   fitEaten: { label: 'Comido', comp: FitEaten, size: [4, 4], min: [3, 3] },
   fitPlan: { label: 'Metas', comp: FitPlan, size: [3, 4], min: [3, 3] },
-  finBill: { label: 'Fatura', comp: FinBill, size: [4, 3], min: [3, 3] },
+  finBill: { label: 'Fatura', comp: FinBill, size: [4, 4], min: [3, 3] },
   finCats: { label: 'Gastos por categoria', comp: FinCats, size: [4, 5], min: [3, 3] },
   finTx: { label: 'Transações', comp: FinTx, size: [5, 8], min: [3, 3] },
   finAsk: { label: 'Dúvidas do Claude', comp: FinAsk, size: [3, 3], min: [2, 2] },

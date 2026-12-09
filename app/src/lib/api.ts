@@ -149,7 +149,8 @@ export interface FinSummary {
   ultimo_sync: string | null; consentimento_expira: string | null;
 }
 export interface FinTx {
-  id: string; data: string; descricao: string; valor: number; parcela: number | null; total_parcelas: number | null;
+  // nome = limpo (dado pelo Claude); descricao = como veio do banco
+  id: string; data: string; descricao: string; nome: string | null; valor: number; parcela: number | null; total_parcelas: number | null;
   status: string | null; empresa: number; ignorada: number; category_id: number | null; grupo: string | null; categoria: string | null;
   categorizada_por: string | null; nota: string | null; conta: 'cartao' | 'conta' | null; pergunta: number;
 }
