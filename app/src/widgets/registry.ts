@@ -12,6 +12,11 @@ import FitToday from './FitToday.svelte';
 import FitWeek from './FitWeek.svelte';
 import FitPlan from './FitPlan.svelte';
 import FitEaten from './FitEaten.svelte';
+import FinBill from './FinBill.svelte';
+import FinCats from './FinCats.svelte';
+import FinTx from './FinTx.svelte';
+import FinAsk from './FinAsk.svelte';
+import FinChat from './FinChat.svelte';
 
 // Novo widget = um componente com prop `expanded` + uma linha aqui.
 export interface WidgetDef { label: string; comp: Component<{ expanded?: boolean }>; size: [number, number]; min: [number, number]; bare?: boolean; immersive?: boolean }
@@ -28,4 +33,9 @@ export const WIDGETS: Record<WidgetType, WidgetDef> = {
   fitWeek: { label: 'Peso', comp: FitWeek, size: [7, 4], min: [4, 3] },
   fitEaten: { label: 'Comido', comp: FitEaten, size: [4, 4], min: [3, 3] },
   fitPlan: { label: 'Metas', comp: FitPlan, size: [3, 4], min: [3, 3] },
+  finBill: { label: 'Fatura', comp: FinBill, size: [4, 3], min: [3, 3] },
+  finCats: { label: 'Gastos por categoria', comp: FinCats, size: [4, 5], min: [3, 3] },
+  finTx: { label: 'Transações', comp: FinTx, size: [5, 8], min: [3, 3] },
+  finAsk: { label: 'Dúvidas do Claude', comp: FinAsk, size: [3, 3], min: [2, 2] },
+  finChat: { label: 'Chat', comp: FinChat, size: [3, 5], min: [3, 3] },
 };
