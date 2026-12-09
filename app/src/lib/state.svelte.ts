@@ -18,10 +18,8 @@ const w = (type: WidgetType, x: number, y: number, ww: number, h: number): Place
 const fitWidgets = () => [w('fitToday', 0, 0, 5, 8), w('fitWeek', 5, 0, 7, 4), w('fitEaten', 5, 4, 4, 4), w('fitPlan', 9, 4, 3, 4)];
 const fitTab = (): Tab => ({ id: uid(), name: 'Academia', widgets: fitWidgets() });
 // Finanças: Fatura + Gastos à esquerda | Transações no meio | Dúvidas + Chat à direita
-const finTab = (): Tab => ({
-  id: uid(), name: 'Finanças',
-  widgets: [w('finBill', 0, 0, 4, 3), w('finCats', 0, 3, 4, 5), w('finTx', 4, 0, 5, 8), w('finAsk', 9, 0, 3, 3), w('finChat', 9, 3, 3, 5)],
-});
+const finWidgets = () => [w('finBill', 0, 0, 4, 4), w('finCats', 0, 4, 4, 4), w('finTx', 4, 0, 5, 8), w('finAsk', 9, 0, 3, 3), w('finChat', 9, 3, 3, 5)];
+const finTab = (): Tab => ({ id: uid(), name: 'Finanças', widgets: finWidgets() });
 
 const defaultTabs = (): Tab[] => [
   {
@@ -121,6 +119,12 @@ export async function boot() {
   if (layout && !(await kvGet('migr:fin'))) {
     if (!ui.tabs.some(t => t.widgets.some(x => x.type.startsWith('fin')))) { ui.tabs.push(finTab()); saveLayout(); }
     kvSet('migr:fin', '1');
+  }
+  // widgets redesenhados (fatura com lista de cartões): refaz a aba Finanças uma vez
+  if (layout && !(await kvGet('migr:fin2'))) {
+    for (const t of ui.tabs) if (t.name === 'Finanças' && t.widgets.some(x => x.type.startsWith('fin'))) t.widgets = finWidgets();
+    saveLayout();
+    kvSet('migr:fin2', '1');
   }
   try { if (p) Object.assign(prefs, JSON.parse(p)); } catch { /* idem */ }
   loadWallpaper();

@@ -127,7 +127,7 @@ pub fn fin_transactions(db: State<Db>, limit: i64, texto: String) -> R<Vec<Value
     let c = open(&db)?;
     rows(
         &c,
-        "SELECT t.id, t.data, t.descricao, t.valor, t.parcela, t.total_parcelas, t.status, t.empresa, t.ignorada,
+        "SELECT t.id, t.data, t.descricao, t.nome, t.valor, t.parcela, t.total_parcelas, t.status, t.empresa, t.ignorada,
                 t.category_id, c.grupo, c.nome AS categoria, t.categorizada_por, t.nota, a.tipo AS conta,
                 EXISTS(SELECT 1 FROM questions q WHERE q.transaction_id=t.id AND q.respondida_em IS NULL) AS pergunta
          FROM transactions t LEFT JOIN categories c ON c.id=t.category_id LEFT JOIN accounts a ON a.id=t.account_id
@@ -158,7 +158,7 @@ pub fn fin_set(db: State<Db>, id: String, category: Option<i64>, empresa: bool) 
 pub fn fin_questions(db: State<Db>) -> R<Vec<Value>> {
     rows(
         &open(&db)?,
-        "SELECT q.id, q.pergunta, q.opcoes, t.descricao, t.valor, t.data FROM questions q
+        "SELECT q.id, q.pergunta, q.opcoes, COALESCE(t.nome, t.descricao) AS descricao, t.valor, t.data FROM questions q
          JOIN transactions t ON t.id=q.transaction_id WHERE q.respondida_em IS NULL ORDER BY t.data DESC",
         [],
     )
