@@ -3,6 +3,7 @@ mod audio;
 mod autostart;
 mod bluetooth;
 mod db;
+mod finance;
 mod food;
 mod lyrics;
 mod media;
@@ -63,6 +64,8 @@ pub fn run() {
             bluetooth::bt_list, bluetooth::bt_set,
             audio::app_icon,
             updater::update_check, updater::update_install,
+            finance::fin_summary, finance::fin_transactions, finance::fin_categories, finance::fin_set,
+            finance::fin_questions, finance::fin_answer, finance::fin_chat,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Painel");

@@ -136,3 +136,29 @@ export const spotifyApi = <T = any>(method: 'GET' | 'PUT' | 'POST' | 'DELETE', p
 export const kvPrefix = (prefix: string) => invoke<[string, string][]>('kv_prefix', { prefix });
 export interface FoodHit { name: string; brand: string; kcal: number; p: number; c: number; f: number } // por 100 g/ml
 export const foodSearch = (query: string) => invoke<FoodHit[]>('food_search', { query }); // Open Food Facts
+
+// ---------- Finanças (SQLite do projeto "financeiro"; pasta em kv 'fin:dir') ----------
+// Valores: negativo = saída. ciclo = 'YYYY-MM' do mês em que a fatura fecha.
+export interface FinCatTotal { grupo: string; nome: string; total: number; anterior: number; empresa: number }
+export interface FinCard { nome: string; numero: string | null; total: number; vencimento: string | null } // total da fatura do ciclo neste cartão
+export interface FinSummary {
+  ciclo: string; anterior: string; ciclos: string[];
+  fatura: { total: number; empresa: number; pendentes: number | null; n: number } | null;
+  conta: { entradas: number; saidas: number } | null;
+  cartoes: FinCard[]; categorias: FinCatTotal[]; perguntas: number;
+  ultimo_sync: string | null; consentimento_expira: string | null;
+}
+export interface FinTx {
+  id: string; data: string; descricao: string; valor: number; parcela: number | null; total_parcelas: number | null;
+  status: string | null; empresa: number; ignorada: number; category_id: number | null; grupo: string | null; categoria: string | null;
+  categorizada_por: string | null; nota: string | null; conta: 'cartao' | 'conta' | null; pergunta: number;
+}
+export interface FinCategory { id: number; grupo: string; nome: string }
+export interface FinQuestion { id: number; pergunta: string; opcoes: string; descricao: string; valor: number; data: string } // opcoes: JSON [{label, category_id, empresa?}]
+export const finSummary = (ciclo: string) => invoke<FinSummary>('fin_summary', { ciclo }); // '' = ciclo mais recente
+export const finTransactions = (limit: number, texto: string) => invoke<FinTx[]>('fin_transactions', { limit, texto }); // só até hoje (sem parcelas futuras)
+export const finCategories = () => invoke<FinCategory[]>('fin_categories');
+export const finSet = (id: string, category: number | null, empresa: boolean) => invoke<void>('fin_set', { id, category, empresa });
+export const finQuestions = () => invoke<FinQuestion[]>('fin_questions');
+export const finAnswer = (id: number, option: number) => invoke<void>('fin_answer', { id, option });
+export const finChat = (message: string, session: string | null) => invoke<{ text: string; session: string | null }>('fin_chat', { message, session });
