@@ -2,7 +2,8 @@ import { spInit, spRefresh } from './spotify.svelte';
 import { kvGet, kvSet, onMedia, onSys, mediaArt, wallpaperGet, type MediaState, type SysSample } from './api';
 
 export type WidgetType = 'clock' | 'media' | 'todo' | 'habits' | 'agenda' | 'hardware' | 'mixer' | 'bluetooth'
-  | 'fitToday' | 'fitWeek' | 'fitEaten' | 'fitPlan';
+  | 'fitToday' | 'fitWeek' | 'fitEaten' | 'fitPlan'
+  | 'finBill' | 'finCats' | 'finTx' | 'finAsk' | 'finChat';
 export interface Placed { id: string; type: WidgetType; x: number; y: number; w: number; h: number }
 export interface Tab { id: string; name: string; widgets: Placed[] }
 
@@ -16,6 +17,11 @@ const w = (type: WidgetType, x: number, y: number, ww: number, h: number): Place
 // Academia: Hoje (anéis + botões) à esquerda | Peso em cima, Comido + Metas embaixo
 const fitWidgets = () => [w('fitToday', 0, 0, 5, 8), w('fitWeek', 5, 0, 7, 4), w('fitEaten', 5, 4, 4, 4), w('fitPlan', 9, 4, 3, 4)];
 const fitTab = (): Tab => ({ id: uid(), name: 'Academia', widgets: fitWidgets() });
+// Finanças: Fatura + Gastos à esquerda | Transações no meio | Dúvidas + Chat à direita
+const finTab = (): Tab => ({
+  id: uid(), name: 'Finanças',
+  widgets: [w('finBill', 0, 0, 4, 3), w('finCats', 0, 3, 4, 5), w('finTx', 4, 0, 5, 8), w('finAsk', 9, 0, 3, 3), w('finChat', 9, 3, 3, 5)],
+});
 
 const defaultTabs = (): Tab[] => [
   {
@@ -26,6 +32,7 @@ const defaultTabs = (): Tab[] => [
   },
   { id: uid(), name: 'Sistema', widgets: [w('hardware', 0, 0, 8, 8), w('mixer', 8, 0, 4, 5), w('clock', 8, 5, 4, 3)] },
   fitTab(),
+  finTab(),
 ];
 
 export const ui = $state({
@@ -109,6 +116,11 @@ export async function boot() {
     }
     saveLayout();
     kvSet('migr:fit3', '1');
+  }
+  // layout salvo antes da aba Finanças existir: acrescenta uma vez
+  if (layout && !(await kvGet('migr:fin'))) {
+    if (!ui.tabs.some(t => t.widgets.some(x => x.type.startsWith('fin')))) { ui.tabs.push(finTab()); saveLayout(); }
+    kvSet('migr:fin', '1');
   }
   try { if (p) Object.assign(prefs, JSON.parse(p)); } catch { /* idem */ }
   loadWallpaper();

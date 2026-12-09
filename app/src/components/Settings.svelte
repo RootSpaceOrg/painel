@@ -4,6 +4,7 @@
   import Icon from './Icon.svelte';
   import { upd, check, install } from '../lib/update.svelte';
   import { spInit } from '../lib/spotify.svelte';
+  import { reloadFin } from '../lib/fin.svelte';
 
   const COLORS = ['#7fe0d0', '#cfe08e', '#f3a9c4', '#e8c27c', '#8cc8f0', '#c3a6f0', '#7dbb6a'];
 
@@ -16,12 +17,14 @@
   let spMsg = $state('');
   let msg = $state('');
   let autostart = $state(false);
-  type Tab = 'tela' | 'visual' | 'agendas' | 'spotify' | 'atualizacoes';
+  let finDir = $state('');
+  type Tab = 'tela' | 'visual' | 'agendas' | 'spotify' | 'financas' | 'atualizacoes';
   const TABS: { id: Tab; label: string; icon: string }[] = [
     { id: 'tela', label: 'Tela', icon: 'expand' },
     { id: 'visual', label: 'Visual', icon: 'image' },
     { id: 'agendas', label: 'Agendas', icon: 'calendar' },
     { id: 'spotify', label: 'Spotify', icon: 'music' },
+    { id: 'financas', label: 'Finanças', icon: 'list' },
     { id: 'atualizacoes', label: 'Atualizações', icon: 'refresh' },
   ];
   let tab = $state<Tab>('tela');
@@ -33,6 +36,7 @@
     api.spotifyStatus().then(s => (sp = s));
     loadFeeds();
     api.autostartGet().then(v => (autostart = v));
+    api.kvGet('fin:dir').then(v => (finDir = v ?? ''));
     if (!upd.info) check();
   });
 
@@ -196,6 +200,15 @@
           {/if}
           {#if spMsg}<p class="hint">{spMsg}</p>{/if}
           <p class="hint">Sem Spotify, o widget já controla qualquer player do Windows. Com ele: fila, playlists, curtir, adicionar à playlist e trocar dispositivo (controles exigem Premium).</p>
+
+        {:else if tab === 'financas'}
+          <h3>Finanças</h3>
+          <p class="hint">Pasta do projeto <b>financeiro</b> (sync do Itaú + servidor MCP). O Painel lê <code>data/financeiro.db</code>
+            dela e o chat roda o <code>claude</code> nela.</p>
+          <div class="row">
+            <input class="grow" bind:value={finDir} placeholder="Ex.: C:/Users/voce/Development/financeiro" aria-label="Pasta do financeiro" />
+            <button class="primary" onclick={() => api.kvSet('fin:dir', finDir.trim()).then(reloadFin).catch(say)}>Salvar</button>
+          </div>
 
         {:else}
           <h3>Atualizações</h3>
