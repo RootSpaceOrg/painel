@@ -15,12 +15,17 @@ Depois de instalado, o Painel avisa no topo da tela quando sai versão nova (e h
 - **Clique no título de um widget** (ou no relógio) para expandir em tela cheia; `Esc` fecha.
 - **Abas**: dock embaixo; `←`/`→` ou `1`–`9` trocam.
 - **Editar layout**: lápis no dock → arraste os cards, redimensione pelo canto, `+ widget`, `+ aba`, renomeie a aba no próprio dock.
-- **Academia** (aba própria): anel de calorias (quanto falta) e anéis de proteína/carbo/gordura, com ‹ › para outros dias;
-  **Lançar refeição** abre um modal para marcar vários alimentos (gramas, porções caseiras, − / +) ou usar refeições salvas,
-  buscar online (Open Food Facts) ou cadastrar na hora; **Registrar peso** abre um teclado numérico. Peso com variação
-  semanal e desde o início, lista do que foi comido (toque para editar) e metas pelo método 33 kcal/kg ±5–10%.
+- **Academia** (aba própria): quanto falta hoje de calorias, proteína, carboidrato e gordura; a semana de segunda a domingo
+  (cada dia pode ter a sua meta, a soma fecha a da semana); peso pela média da semana; refeições e metas. Para sincronizar com o
+  celular e com o Claude, digite a frase de acesso em ⚙ → Academia. Sem internet funciona igual e envia depois.
 - **Engrenagem**: monitor/tela cheia, wallpaper, escurecer/desfoque, agendas ICS, Spotify.
 - Fechar a janela só esconde. Sair: ícone na bandeja.
+
+### Academia no celular e por voz
+Um banco só, três portas: este painel, o app Android e um conector (MCP) para o Claude.
+- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets Hoje, Semana e Peso.
+- **Claude**: Configurações → Conectores → adicionar conector personalizado com `<endereço do servidor>/mcp`; autorize com a frase.
+  Depois é só falar: "comi três ovos e 15 g de requeijão light no café", "pesei 86,4", "deixa 600 calorias a mais na sexta".
 
 ### Agendas Google (várias contas)
 Google Agenda → Configurações → a agenda → *Endereço secreto no formato iCal*. Cole um link por agenda.
@@ -45,6 +50,24 @@ node scripts/util.check.ts                # streak/recorrência
 node scripts/fit.check.ts                 # cálculos da Academia
 cd src-tauri && cargo test                # parser ICS
 ```
+
+### Servidor e app Android
+
+- `server/`: Lambda com a API de sincronização e o conector. `npm run dev` sobe local, em memória (porta 8787, frase "teste"); `npm test`.
+- `infra/`: Terraform (API Gateway + Lambda + DynamoDB). Primeira vez: `terraform init -backend-config=backend.hcl` (o arquivo, fora do git, só diz o `bucket` do estado). `node segredos.mjs` cria a frase e as chaves em `segredos/` (fora do git; guarde uma cópia).
+- `app/.env.local`: `VITE_API=<endereço do servidor>`. Sem ele, o painel e o app são montados sem sincronização.
+- `android/`: Java puro, sem Gradle; precisa de JDK 21 e do SDK do Android (platform 36, build-tools 36).
+
+Para publicar, nesta ordem (o servidor carrega o APK dentro dele):
+
+```bash
+cd app && npm run build:celular && node ../android/build.mjs
+cd ../server && npm run build
+cd ../infra && terraform apply
+node ../server/scripts/prova.mjs   # testa o servidor publicado com dados de 2001 e limpa
+```
+
+O keystore em `segredos/` assina o app: sem ele, uma versão nova só entra desinstalando a antiga.
 
 ### Publicar uma versão
 

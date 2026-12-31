@@ -1,0 +1,144 @@
+// Rotas. Um pedido entra, uma resposta sai: serve ao Lambda e ao servidor local (dev.ts).
+import { daysOf, monday, weekSummary, weekWeights } from '../../app/src/lib/fit.ts';
+import { today } from '../../app/src/lib/util.ts';
+import { auth, type AuthCfg } from './auth.ts';
+import { phrasePage } from './page.ts';
+import { TOOLS, callTool } from './tools.ts';
+import { Invalid, op } from './validate.ts';
+import { allOf, type Store } from './store.ts';
+
+export interface Req { method: string; path: string; query: URLSearchParams; headers: Record<string, string | undefined>; body: string }
+export interface Res { status: number; headers: Record<string, string>; body: string | Buffer }
+
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, mcp-protocol-version, mcp-session-id', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const json = (v: unknown, status = 200, headers = {}): Res => ({ status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS, ...headers }, body: JSON.stringify(v) });
+const html = (body: string, status = 200): Res => ({ status, body, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer' } });
+const WAIT = 'Muitas tentativas. Espere 15 minutos.', WRONG = 'A frase não confere.';
+
+const INSTRUCTIONS = `Acompanhamento de alimentação e peso do Gustavo, que quer emagrecer. Os dados aparecem no painel do computador e no app do celular.
+Quando ele contar o que comeu, calcule calorias e macros de cada item, grave com registrar_refeicao na hora e diga quanto falta no dia. Pode ser por voz: responda em uma ou duas frases, em português do Brasil, com números redondos.
+A semana vai de segunda a domingo. As metas por dia somam a meta da semana (distribuir_semana). Tudo é ajustável em conversa: mudar_metas, distribuir_semana. Mudança de meta só quando ele pedir ou aceitar.`;
+const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+
+export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null) {
+  const a = auth(cfg, store);
+
+  async function rpc(m: any) {
+    const ok = (result: unknown) => ({ jsonrpc: '2.0', id: m.id, result });
+    const err = (code: number, message: string) => ({ jsonrpc: '2.0', id: m?.id ?? null, error: { code, message } });
+    if (m?.jsonrpc !== '2.0' || typeof m.method !== 'string') return err(-32600, 'Pedido inválido');
+    if (m.id === undefined) return null; // aviso: sem resposta
+    switch (m.method) {
+      case 'initialize': return ok({
+        protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[1],
+        capabilities: { tools: {} }, serverInfo: { name: 'painel', title: 'Painel · alimentação e peso', version: '1.0.0' }, instructions: INSTRUCTIONS,
+      });
+      case 'ping': return ok({});
+      case 'tools/list': return ok({ tools: TOOLS.map(({ run, ...t }) => t) });
+      case 'tools/call': {
+        const res = await callTool(store, m.params?.name, m.params?.arguments);
+        if (!res) return err(-32602, 'Ferramenta desconhecida');
+        return ok({ content: [{ type: 'text', text: typeof res.value === 'string' ? res.value : JSON.stringify(res.value) }], isError: !res.ok });
+      }
+      default: return err(-32601, 'Método desconhecido');
+    }
+  }
+
+  async function authorize(q: URLSearchParams, phrase?: string | null): Promise<Res> {
+    const id = q.get('client_id') ?? '', redirect = q.get('redirect_uri') ?? '', challenge = q.get('code_challenge') ?? '';
+    const client = a.client(id);
+    if (!client || !client.r.includes(redirect) || !a.redirectOk(redirect)) return html('<p>Pedido de acesso inválido.</p>', 400);
+    if (q.get('response_type') !== 'code' || q.get('code_challenge_method') !== 'S256' || !challenge) return html('<p>Pedido de acesso incompleto.</p>', 400);
+    const where = redirect.startsWith('https://claude.') ? 'o Claude' : 'um programa neste computador';
+    const page = (error?: string, status = 200) => html(phrasePage({
+      title: 'Ligar ao Painel', text: `Isto deixa ${where} ler e registrar suas refeições, peso e metas.`, button: 'Autorizar', error,
+      fields: Object.fromEntries(['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state'].flatMap(k => (q.get(k) ? [[k, q.get(k)!]] : []))),
+    }), status);
+    if (phrase === undefined) return page();
+    const r = await a.checkPhrase(phrase ?? '');
+    if (r !== 'ok') return page(r === 'espere' ? WAIT : WRONG, r === 'espere' ? 429 : 401);
+    const u = new URL(redirect);
+    u.searchParams.set('code', a.code(id, redirect, challenge));
+    if (q.get('state')) u.searchParams.set('state', q.get('state')!);
+    return { status: 303, headers: { location: u.href, 'cache-control': 'no-store' }, body: '' };
+  }
+
+  return async function handle(q: Req): Promise<Res> {
+    const base = `${q.headers['x-forwarded-proto'] ?? 'https'}://${q.headers.host}`;
+    const body = () => { try { return JSON.parse(q.body || '{}'); } catch { throw new Invalid('JSON inválido.'); } };
+    const route = `${q.method} ${q.path.replace(/\/$/, '') || '/'}`;
+    try {
+      if (q.method === 'OPTIONS') return { status: 204, headers: { ...CORS, 'access-control-max-age': '86400' }, body: '' };
+      if (q.method === 'GET' && q.path.startsWith('/.well-known/oauth-protected-resource'))
+        return json({ resource: `${base}/mcp`, authorization_servers: [base], scopes_supported: ['painel', 'offline_access'], bearer_methods_supported: ['header'] });
+      if (q.method === 'GET' && q.path.startsWith('/.well-known/oauth-authorization-server'))
+        return json({
+          issuer: base, authorization_endpoint: `${base}/autorizar`, token_endpoint: `${base}/token`, registration_endpoint: `${base}/registrar`, response_types_supported: ['code'],
+          grant_types_supported: ['authorization_code', 'refresh_token'], code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'], scopes_supported: ['painel', 'offline_access'],
+        });
+      const form = () => new URLSearchParams(q.body);
+      switch (route) {
+        case 'POST /registrar': {
+          const b = body(), uris = b.redirect_uris;
+          if (!Array.isArray(uris) || !uris.length || uris.length > 5 || !uris.every((u: unknown) => typeof u === 'string' && a.redirectOk(u))) return json({ error: 'invalid_redirect_uri' }, 400);
+          return json({ client_id: a.register(uris, String(b.client_name ?? '').slice(0, 60)), redirect_uris: uris, client_name: b.client_name, token_endpoint_auth_method: 'none', grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'] }, 201);
+        }
+        case 'GET /autorizar': return authorize(q.query);
+        case 'POST /autorizar': { const f = form(); return authorize(f, f.get('frase')); }
+        case 'POST /token': {
+          const f = form(), g = f.get('grant_type');
+          const t = g === 'authorization_code' ? await a.redeem(f.get('code') ?? '', f.get('client_id') ?? '', f.get('redirect_uri') ?? '', f.get('code_verifier') ?? '')
+            : g === 'refresh_token' ? a.refresh(f.get('refresh_token') ?? '') : null;
+          return t ? json(t) : json({ error: g === 'authorization_code' || g === 'refresh_token' ? 'invalid_grant' : 'unsupported_grant_type' }, 400);
+        }
+        case 'GET /app': return html(phrasePage({ title: 'Painel no celular', text: 'Digite a frase de acesso para baixar o app para Android.', button: 'Baixar' }));
+        case 'POST /app': {
+          const r = await a.checkPhrase(form().get('frase') ?? ''), file = r === 'ok' ? apk?.() : null;
+          if (r !== 'ok' || !file) return html(phrasePage({ title: 'Painel no celular', text: 'Digite a frase de acesso para baixar o app para Android.', button: 'Baixar', error: r === 'espere' ? WAIT : r === 'errada' ? WRONG : 'O app ainda não está aqui.' }), r === 'ok' ? 404 : 401);
+          return { status: 200, headers: { 'content-type': 'application/vnd.android.package-archive', 'content-disposition': 'attachment; filename="painel.apk"', 'cache-control': 'no-store' }, body: file };
+        }
+        case 'POST /api/entrar': {
+          const r = await a.checkPhrase(String(body().frase ?? ''));
+          return r === 'ok' ? json({ token: a.deviceToken() }) : json({ erro: r === 'espere' ? WAIT : WRONG }, r === 'espere' ? 429 : 403);
+        }
+      }
+      // daqui para baixo, só com chave
+      if (!['GET /api/resumo', 'GET /api/mudancas', 'POST /api/mudancas', 'POST /mcp', 'GET /mcp', 'DELETE /mcp'].includes(route)) return json({ erro: 'Não existe.' }, 404);
+      if (!a.valid(q.headers.authorization)) return json({ error: 'invalid_token' }, 401, { 'www-authenticate': `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource"` });
+      switch (route) {
+        case 'GET /api/resumo': { // para os widgets do celular: a semana já calculada
+          const db = await allOf(store), days = daysOf(db), w = weekSummary(db, days, monday(today()), today());
+          return json({
+            dias: w.days.map(d => ({ data: d.date, meta: d.target, comido: d.eaten })), saldo: w.balance, ajuste: w.adjust,
+            pesos: weekWeights(days).slice(-6).map(({ mon, avg, delta }) => ({ mon, avg, delta })),
+          });
+        }
+        case 'GET /api/mudancas': {
+          const since = Number(q.query.get('desde')) || 0, rev = await store.rev();
+          // revisão do aparelho maior que a do banco = banco trocado: manda tudo
+          return json(since === rev ? { rev, itens: [] } : await changes(since > rev ? 0 : since));
+        }
+        case 'POST /api/mudancas': {
+          const b = body();
+          if (!Array.isArray(b.ops) || b.ops.length > 500) throw new Invalid('ops: até 500 por vez.');
+          if (b.ops.length) await store.apply(b.ops.map(op));
+          return json(await changes(Number(b.desde) || 0));
+        }
+        case 'POST /mcp': {
+          const m = body(), many = Array.isArray(m);
+          const out = (await Promise.all((many ? m : [m]).map(rpc))).filter(Boolean);
+          return out.length ? json(many ? out : out[0]) : { status: 202, headers: CORS, body: '' };
+        }
+        default: return { status: 405, headers: { ...CORS, allow: 'POST' }, body: '' };
+      }
+    } catch (e) {
+      if (e instanceof Invalid) return json({ erro: e.message }, 400);
+      console.error(e);
+      return json({ erro: 'Falha no servidor.' }, 500);
+    }
+  };
+  async function changes(since: number) {
+    const itens = await store.since(since);
+    return { rev: itens.reduce((n, c) => Math.max(n, c.rev), since), itens: itens.map(({ sk, data }) => ({ sk, data })) };
+  }
+}
