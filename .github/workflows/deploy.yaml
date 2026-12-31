@@ -71,10 +71,12 @@ jobs:
         env:
           CONTA: ${{ secrets.PAINEL_AWS_ACCOUNT_ID }} # só para sair mascarada no registro
           BUCKET: ${{ secrets.PAINEL_TF_BACKEND_BUCKET }}
+          API: ${{ secrets.PAINEL_API }}
           TF_VAR_segredo: ${{ secrets.PAINEL_SEGREDO }}
           TF_VAR_frase: ${{ secrets.PAINEL_FRASE }}
         run: |
           test -n "$TF_VAR_segredo" && test -n "$TF_VAR_frase" || { echo "Faltam os segredos do servidor"; exit 1; }
+          ID=${API#https://}; echo "::add-mask::${ID%%.*}" # o Terraform escreve só o código do endereço
           terraform init -input=false -backend-config="bucket=$BUCKET"
           terraform apply -auto-approve -input=false
 
