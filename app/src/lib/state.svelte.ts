@@ -2,7 +2,7 @@ import { spInit, spRefresh } from './spotify.svelte';
 import { kvGet, kvSet, onMedia, onSys, mediaArt, wallpaperGet, type MediaState, type SysSample } from './api';
 
 export type WidgetType = 'clock' | 'media' | 'todo' | 'habits' | 'agenda' | 'hardware' | 'mixer' | 'bluetooth'
-  | 'fitToday' | 'fitWeek' | 'fitEaten' | 'fitPlan'
+  | 'fitToday' | 'fitBalance' | 'fitWeek' | 'fitEaten' | 'fitPlan'
   | 'finBill' | 'finCats' | 'finTx' | 'finAsk' | 'finChat';
 export interface Placed { id: string; type: WidgetType; x: number; y: number; w: number; h: number }
 export interface Tab { id: string; name: string; widgets: Placed[] }
@@ -14,8 +14,8 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const w = (type: WidgetType, x: number, y: number, ww: number, h: number): Placed => ({ id: uid(), type, x, y, w: ww, h });
 
 // Pensado para 1366x768: 12x8 células.
-// Academia: Hoje (anéis + botões) à esquerda | Peso em cima, Comido + Metas embaixo
-const fitWidgets = () => [w('fitToday', 0, 0, 5, 8), w('fitWeek', 5, 0, 7, 4), w('fitEaten', 5, 4, 4, 4), w('fitPlan', 9, 4, 3, 4)];
+// Academia: Hoje à esquerda | Semana e Peso em cima, Refeições e Metas embaixo
+const fitWidgets = () => [w('fitToday', 0, 0, 4, 8), w('fitBalance', 4, 0, 4, 4), w('fitWeek', 8, 0, 4, 4), w('fitEaten', 4, 4, 5, 4), w('fitPlan', 9, 4, 3, 4)];
 const fitTab = (): Tab => ({ id: uid(), name: 'Academia', widgets: fitWidgets() });
 // Finanças: Fatura + Gastos à esquerda | Transações no meio | Dúvidas + Chat à direita
 const finWidgets = () => [w('finBill', 0, 0, 4, 4), w('finCats', 0, 4, 4, 4), w('finTx', 4, 0, 5, 8), w('finAsk', 9, 0, 3, 3), w('finChat', 9, 3, 3, 5)];
@@ -114,6 +114,12 @@ export async function boot() {
     }
     saveLayout();
     kvSet('migr:fit3', '1');
+  }
+  // Academia refeita em torno da semana (segunda a domingo): refaz a aba uma vez
+  if (layout && !(await kvGet('migr:fit4'))) {
+    for (const t of ui.tabs) if (t.name === 'Academia' && t.widgets.some(x => x.type.startsWith('fit'))) t.widgets = fitWidgets();
+    saveLayout();
+    kvSet('migr:fit4', '1');
   }
   // layout salvo antes da aba Finanças existir: acrescenta uma vez
   if (layout && !(await kvGet('migr:fin'))) {

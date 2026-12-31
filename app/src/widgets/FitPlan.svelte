@@ -1,91 +1,114 @@
 <script lang="ts">
-  // Academia · Metas: objetivo com um toque e as metas do dia em números grandes. Ajustes finos no expandido.
-  import { fit, loadFit, saveProfile, fitTargets } from '../lib/fit.svelte';
-  import { GOAL_LABEL, type Goal } from '../lib/fit.ts';
+  // Academia · Metas: a média do dia, os macros e a distribuição na semana. O expandido ajusta tudo (ou peça ao Claude).
+  import { fit, loadFit, fitConfig, fitPlan, saveConfig } from '../lib/fit.svelte';
+  import type { Config } from '../lib/fit.ts';
+  import { DAY_NAMES } from '../lib/util';
 
   let { expanded = false }: { expanded?: boolean } = $props();
   $effect(() => { loadFit(); });
 
-  const p = $derived(fit.profile);
-  const tg = $derived(fitTargets());
-  const fromLogs = $derived(Object.values(fit.days).some(d => typeof d?.weight === 'number')); // já tem pesagens
+  const c = $derived(fitConfig());
+  const plan = $derived(fitPlan(fit.today));
+  const b = $derived(plan.base);
   const n = (v: number) => Math.round(v).toLocaleString('pt-BR');
   const kg = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-  const save = () => saveProfile();
-  const setGoal = (g: Goal) => { p.goal = g; save(); };
-  function setNum(field: 'weight' | 'targetWeight' | 'maintenance', v: string) {
-    const x = parseFloat(v.replace(',', '.'));
-    const ok = Number.isFinite(x) && x > 0;
-    if (field === 'weight') { if (ok && x > 20 && x < 400) p.weight = Math.round(x * 10) / 10; }
-    else if (field === 'targetWeight') p.targetWeight = ok && x > 20 ? Math.round(x * 10) / 10 : null;
-    else p.maintenance = ok && x > 800 ? Math.round(x) : null;
-    save();
+  const top = $derived(Math.max(...plan.days.map(d => d.kcal)));
+  const macros = $derived([['Proteína', b.p, 'var(--prot)'], ['Carbo', b.c, 'var(--carb)'], ['Gordura', b.f, 'var(--fat)']] as const);
+
+  let err = $state('');
+  type Field = 'kcal' | 'maintenance' | 'protein' | 'fat' | 'carbs' | 'targetWeight' | 'deficit';
+  const LIMITS: Record<Field, [number, number]> = { kcal: [800, 8000], maintenance: [800, 8000], protein: [0, 500], fat: [0, 400], carbs: [0, 1200], targetWeight: [30, 300], deficit: [-40, 40] };
+  const parse = (v: string) => { const t = v.trim().replace(',', '.').replace('−', '-'); return t === '' ? null : Number(t); };
+  function set(f: Field, v: string) {
+    const x = parse(v), [min, max] = LIMITS[f];
+    if (x !== null && !(x >= min && x <= max)) { err = `Use um número entre ${n(min)} e ${n(max)}.`; return; }
+    err = '';
+    if (f === 'deficit') saveConfig({ deficit: x ?? 0, kcal: null } as Partial<Config>); // o número direto venceria o déficit
+    else saveConfig({ [f]: x });
+  }
+  function setDay(i: number, v: string) {
+    const x = parse(v);
+    if (x !== null && !(x >= -3000 && x <= 4000)) { err = 'Use um número entre −3.000 e 4.000.'; return; }
+    err = '';
+    saveConfig({ extras: c.extras.map((e, k) => (k === i ? x : e)) });
   }
 </script>
+
+{#snippet field(label: string, f: Field, unit: string, auto: string)}
+  <label class="f"><span>{label}</span>
+    {#key [c[f], c.kcal].join()}<span class="in"><input class="mono" inputmode="decimal" placeholder={auto} value={f === 'deficit' && c.kcal !== null ? '' : c[f] ?? ''} onchange={e => set(f, e.currentTarget.value)} /><i>{unit}</i></span>{/key}
+  </label>
+{/snippet}
 
 {#if !fit.ready}
   <div class="empty">Carregando…</div>
 {:else}
   <div class="plan" class:x={expanded}>
-    <div class="goals" role="group" aria-label="Objetivo">
-      {#each ['cut', 'maintain', 'bulk'] as const as g}
-        <button class:on={p.goal === g} aria-pressed={p.goal === g} onclick={() => setGoal(g)}>{GOAL_LABEL[g]}</button>
-      {/each}
+    <div class="head"><span class="v mono">{n(b.kcal)}</span><span class="muted">kcal por dia, em média</span></div>
+    <div class="macs">
+      {#each macros as [label, g, color]}<div style="--c:{color}"><b class="mono">{g} g</b><span>{label}</span></div>{/each}
     </div>
-    <div class="nums">
-      <div><span class="label">Calorias / dia</span><span class="v mono">{n(tg.kcal)}</span></div>
-      <div><span class="label">Proteína / dia</span><span class="v mono">{tg.protein}<small> g</small></span></div>
-    </div>
-    <div class="sub faint">Gordura {tg.fat} g · Carbo {tg.carbs} g</div>
-    <div class="sub faint">
-      {fromLogs ? `Pelo seu peso médio: ${kg(tg.weight)} kg` : `Peso do perfil: ${kg(tg.weight)} kg`}
-      · {p.maintenance ? `manutenção ${n(p.maintenance)}` : 'manutenção 33 kcal/kg'}{p.goal !== 'maintain' ? ` ${p.goal === 'cut' ? '−' : '+'}${p.adjust}%` : ''}
-    </div>
-
-    {#if expanded}
-      <div class="form glass">
-        {#if p.goal !== 'maintain'}
-          <label class="f"><span>Quanto {p.goal === 'cut' ? 'cortar' : 'somar'} · {p.adjust}%</span>
-            <input type="range" min="5" max="10" step="1" bind:value={p.adjust} style="--p:{((p.adjust - 5) / 5) * 100}" onchange={save} />
-          </label>
-        {/if}
-        <label class="f"><span>Proteína · {p.proteinGkg.toLocaleString('pt-BR')} g por kg</span>
-          <input type="range" min="1.6" max="2.2" step="0.1" bind:value={p.proteinGkg} style="--p:{((p.proteinGkg - 1.6) / 0.6) * 100}" onchange={save} />
-        </label>
-        <label class="f"><span>Gordura · {p.fatGkg.toLocaleString('pt-BR')} g por kg</span>
-          <input type="range" min="0.8" max="1.2" step="0.1" bind:value={p.fatGkg} style="--p:{((p.fatGkg - 0.8) / 0.4) * 100}" onchange={save} />
-        </label>
-        <div class="trio">
-          <label class="f"><span>Manutenção (kcal)</span>
-            {#key p.maintenance}<input class="mono" inputmode="numeric" placeholder="33 × peso" value={p.maintenance ?? ''} onchange={e => setNum('maintenance', e.currentTarget.value)} />{/key}
-          </label>
-          <label class="f"><span>Peso meta (kg)</span>
-            {#key p.targetWeight}<input class="mono" inputmode="decimal" placeholder="—" value={p.targetWeight ?? ''} onchange={e => setNum('targetWeight', e.currentTarget.value)} />{/key}
-          </label>
-          <label class="f"><span>Peso inicial (kg)</span>
-            {#key p.weight}<input class="mono" inputmode="decimal" value={p.weight} onchange={e => setNum('weight', e.currentTarget.value)} />{/key}
-          </label>
-        </div>
-        <p class="faint small">As metas usam a média das suas pesagens dos últimos 7 dias (o peso inicial só vale até você registrar).
-          Se souber sua manutenção real, coloque acima; senão fica 33 kcal por kg.</p>
+    {#if !expanded}
+      <div class="mini" role="img" aria-label="Distribuição das calorias na semana">
+        {#each plan.days as d, i}<span><i class:hi={d.kcal > b.kcal + 1} style="height:{(d.kcal / (top || 1)) * 100}%"></i>{DAY_NAMES[i][0]}</span>{/each}
       </div>
+    {:else}
+      <section class="glass">
+        <h3>Calorias e macros</h3>
+        <div class="grid">
+          {@render field('Média por dia', 'kcal', 'kcal', `${n(b.kcal)}`)}
+          {@render field('Ou déficit', 'deficit', '%', String(Math.round((1 - b.kcal / b.maintenance) * 100)))}
+          {@render field('Gasto diário', 'maintenance', 'kcal', `${n(b.maintenance)}`)}
+          {@render field('Peso meta', 'targetWeight', 'kg', '—')}
+          {@render field('Proteína', 'protein', 'g', String(b.p))}
+          {@render field('Carbo', 'carbs', 'g', String(b.c))}
+          {@render field('Gordura', 'fat', 'g', String(b.f))}
+        </div>
+        <p class="faint">Campo vazio é calculado sozinho. As contas usam {kg(b.weight)} kg, a média da última semana fechada.</p>
+      </section>
+      <section class="glass">
+        <h3>Distribuição na semana</h3>
+        <div class="week">
+          {#each plan.days as d, i}
+            <label><span>{DAY_NAMES[i]}</span><b class="mono">{n(d.kcal)}</b>
+              {#key c.extras[i]}<input class="mono" inputmode="text" placeholder="auto" aria-label="Calorias a mais ou a menos na {DAY_NAMES[i]}" value={c.extras[i] ?? ''} onchange={e => setDay(i, e.currentTarget.value)} />{/key}
+            </label>
+          {/each}
+        </div>
+        <p class="faint">Escreva quanto o dia fica acima da média (ex.: 600 na sexta). Os dias vazios dividem a diferença, e a semana soma sempre {n(plan.kcal)} kcal.
+          {#if plan.custom}Esta semana tem uma distribuição só dela, combinada com o Claude.{/if}</p>
+      </section>
+      {#if err}<p class="err" role="alert">{err}</p>{/if}
+      <p class="muted">As mudanças valem desta semana em diante. Também dá para pedir ao Claude: “deixa 600 calorias a mais na sexta”.</p>
     {/if}
   </div>
 {/if}
 
 <style>
   .plan { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
-  .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .goals button { padding: 8px 4px; border-radius: 10px; font-size: 13px; }
-  .goals .on { color: var(--ink); background: var(--teal); border-color: transparent; font-weight: 600; }
-  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .nums > div { display: flex; flex-direction: column; gap: 2px; }
-  .v { font-size: 30px; font-weight: 300; line-height: 1.05; }
+  .head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .v { font-size: 32px; font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
   .x .v { font-size: 56px; }
-  .v small { font-size: 16px; color: var(--muted); }
-  .sub { font-size: 12px; }
-  .form { padding: 16px; display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
-  .f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .small { font-size: 12px; margin: 0; }
+  .macs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .x .macs { max-width: 480px; }
+  .macs div { display: flex; flex-direction: column; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--c) 15%, transparent); }
+  .macs b { color: var(--c); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; }
+  .macs span { font-size: 11px; color: var(--muted); }
+  .mini { flex: 1; min-height: 44px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .mini span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .mini i { width: 100%; border-radius: 5px 5px 2px 2px; background: rgba(127, 224, 208, 0.35); }
+  .mini i.hi { background: var(--teal); }
+  section { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  p { margin: 0; font-size: 12.5px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; }
+  .f { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
+  .in { position: relative; }
+  .in input { width: 100%; padding-right: 42px; }
+  .in i { position: absolute; right: 10px; top: 50%; translate: 0 -50%; font-style: normal; font-size: 12px; color: var(--faint); }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .week label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); min-width: 0; }
+  .week b { color: var(--text); font-size: 13px; letter-spacing: -0.05em; }
+  .week input { width: 100%; text-align: center; padding: 8px 2px; font-size: 13px; }
+  .err { color: var(--danger); }
 </style>

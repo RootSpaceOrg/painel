@@ -1,0 +1,16 @@
+process.env.TZ = 'America/Sao_Paulo'; // "hoje" é o dia dele, não o do servidor
+import { existsSync, readFileSync } from 'node:fs';
+import { app } from './app.ts';
+import { dynamoStore } from './dynamo.ts';
+
+const APK = new URL('./painel.apk', import.meta.url);
+const handle = app(dynamoStore(process.env.TABELA!), { secret: process.env.SEGREDO!, phraseHash: process.env.FRASE! }, () => (existsSync(APK) ? readFileSync(APK) : null));
+
+export async function handler(e: any) {
+  const res = await handle({
+    method: e.requestContext.http.method, path: e.rawPath, query: new URLSearchParams(e.rawQueryString), headers: e.headers,
+    body: e.isBase64Encoded ? Buffer.from(e.body, 'base64').toString() : e.body ?? '',
+  });
+  const bin = Buffer.isBuffer(res.body);
+  return { statusCode: res.status, headers: res.headers, body: bin ? (res.body as Buffer).toString('base64') : res.body, isBase64Encoded: bin };
+}

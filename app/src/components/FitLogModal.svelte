@@ -1,8 +1,8 @@
 <script lang="ts">
   // Lançar (ou editar) uma refeição: marca vários alimentos, ajusta quantidade (g, porção caseira, − / +),
   // total ao vivo; depois de lançar, pode salvar como refeição pronta. Também gerencia o banco ("Meus alimentos").
-  import { fit, fitUi, fitDay, editDay, uid, saveFoods, saveTemplates } from '../lib/fit.svelte';
-  import { itemFor, dayTotals, recentFoodIds, type Food, type Item, type Portion } from '../lib/fit.ts';
+  import { fit, fitUi, fitDay, uid, saveMeal, deleteMeal, saveFood, deleteFood, saveTemplate as putTemplate, deleteTemplate } from '../lib/fit.svelte';
+  import { itemFor, sumItems, recentFoodIds, type Food, type Item, type Portion } from '../lib/fit.ts';
   import { foodSearch, type FoodHit } from '../lib/api';
   import { dayHeading, parseDay } from '../lib/util';
   import Icon from './Icon.svelte';
@@ -15,21 +15,24 @@
   const foodById = (id?: string) => (id ? fit.foods.find(f => f.id === id) : undefined);
 
   // ---------- refeição em montagem ----------
-  // unit: -1 = gramas; i ≥ 0 = índice da porção caseira. fixed: item antigo sem alimento no banco (só remover).
-  type Line = { key: string; foodId?: string; unit: number; qty: number; fixed?: Item };
-  const lineFromItem = (it: Item): Line =>
-    foodById(it.foodId) ? { key: uid(), foodId: it.foodId, unit: -1, qty: it.grams } : { key: uid(), unit: -1, qty: it.grams, fixed: it };
+  // unit: -1 = gramas; i ≥ 0 = índice da porção caseira. was: item que veio pronto (da voz, por ex.): guarda os valores
+  // dele e só muda na proporção das gramas.
+  type Line = { key: string; foodId?: string; unit: number; qty: number; was?: Item };
+  const lineFromItem = (it: Item): Line => ({ key: uid(), foodId: it.foodId, unit: -1, qty: it.grams, was: it });
   let lines = $state<Line[]>(editing ? editing.items.map(lineFromItem) : []);
   let name = $state(editing?.name ?? '');
 
   const gramsOf = (l: Line) => { const f = foodById(l.foodId); return l.unit >= 0 && f?.portions[l.unit] ? l.qty * f.portions[l.unit].grams : l.qty; };
   const itemOf = (l: Line): Item | null => {
-    if (l.fixed) return l.fixed;
+    if (l.was) {
+      const g = Math.round(gramsOf(l)), k = l.was.grams > 0 ? g / l.was.grams : 1, d1 = (x: number) => Math.round(x * k * 10) / 10;
+      return k === 1 ? l.was : { ...l.was, grams: g, kcal: Math.round(l.was.kcal * k), p: d1(l.was.p), c: d1(l.was.c), f: d1(l.was.f) };
+    }
     const f = foodById(l.foodId);
     return f ? itemFor(f, Math.round(gramsOf(l))) : null;
   };
   const items = $derived(lines.map(itemOf).filter((x): x is Item => !!x));
-  const tot = $derived(dayTotals({ weight: null, meals: [{ id: '', name: '', items }] }));
+  const tot = $derived(sumItems(items));
   const autoName = $derived(items.map(i => i.name.split(' ')[0]).slice(0, 3).join(' + ') || 'Refeição');
 
   const selected = (f: Food) => lines.some(l => l.foodId === f.id);
@@ -51,24 +54,20 @@
   let tplSaved = $state(false);
   function launch() {
     if (!items.length) return;
-    const meal = { id: editing?.id ?? uid(), name: name.trim() || autoName, items };
-    editDay(d, x => {
-      const i = x.meals.findIndex(m => m.id === meal.id);
-      if (i >= 0) x.meals[i] = meal; else x.meals.push(meal);
-    });
+    const at = editing?.at ?? (d === fit.today ? Date.now() : parseDay(d).getTime() + 12 * 3600_000 + (Date.now() % 60_000));
+    const meal = { id: editing?.id ?? uid(), name: name.trim() || autoName, at, items };
+    saveMeal(d, meal);
     if (editing) close();
     else { done = true; tplName = meal.name; }
   }
   function removeMeal() {
     if (!editing || !confirm(`Apagar "${editing.name}" deste dia?`)) return;
-    editDay(d, x => { x.meals = x.meals.filter(m => m.id !== editing.id); });
+    deleteMeal(d, editing.id);
     close();
   }
-  const savable = $derived(lines.filter(l => l.foodId && !l.fixed));
-  function saveTemplate() {
-    if (!tplName.trim() || !savable.length) return;
-    fit.templates.push({ id: uid(), name: tplName.trim(), items: savable.map(l => ({ foodId: l.foodId!, grams: Math.round(gramsOf(l)) })) });
-    saveTemplates();
+    function saveTemplate() {
+    if (!tplName.trim() || !items.length) return;
+    putTemplate({ id: uid(), name: tplName.trim(), items });
     tplSaved = true;
   }
   function another() { lines = []; name = ''; done = false; tplSaved = false; }
@@ -98,8 +97,7 @@
     searching = false;
   }
   function addFood(food: Food, select = true) {
-    fit.foods.unshift(food);
-    saveFoods();
+    saveFood(food);
     if (select) toggle(food);
   }
   const importHit = (h: FoodHit) => {
@@ -123,38 +121,35 @@
     if (!form.name.trim() || Number.isNaN(kcal) || [p, c, f].some(Number.isNaN)) { formErr = 'Preencha o nome e as calorias (por 100 g).'; return; }
     const portions: Portion[] = form.portions.filter(x => x.name.trim() && num(x.grams) > 0).map(x => ({ name: x.name.trim(), grams: num(x.grams) }));
     const food: Food = { id: form.id ?? uid(), name: form.name.trim(), kcal: Math.round(kcal), p, c, f, portions, source: form.id ? foodById(form.id)?.source ?? 'manual' : 'manual' };
-    if (form.id) { const i = fit.foods.findIndex(x => x.id === form!.id); fit.foods[i] = food; saveFoods(); }
+    if (form.id) saveFood(food);
     else addFood(food, tab === 'foods');
     form = null;
   }
   function delFood(f: Food) {
-    const used = fit.templates.filter(t => t.items.some(i => i.foodId === f.id)).map(t => t.name);
-    if (!confirm(used.length ? `"${f.name}" está em: ${used.join(', ')}. Excluir mesmo assim?` : `Excluir "${f.name}" do banco?`)) return;
-    fit.foods = fit.foods.filter(x => x.id !== f.id);
-    lines = lines.filter(l => l.foodId !== f.id);
-    saveFoods();
+    if (!confirm(`Excluir "${f.name}" do banco? As refeições já lançadas não mudam.`)) return;
+    lines = lines.filter(l => l.foodId !== f.id || l.was);
+    deleteFood(f.id);
   }
 
   // refeições salvas
   const tplKcal = (id: string) =>
-    (fit.templates.find(t => t.id === id)?.items ?? []).reduce((a, i) => { const f = foodById(i.foodId); return a + (f ? itemFor(f, i.grams).kcal : 0); }, 0);
+    sumItems(fit.templates.find(t => t.id === id)?.items ?? []).kcal;
   function useTemplate(id: string) {
     const t = fit.templates.find(x => x.id === id);
     if (!t) return;
-    for (const i of t.items) if (foodById(i.foodId)) lines.push({ key: uid(), foodId: i.foodId, unit: -1, qty: i.grams });
+    for (const i of t.items) lines.push(lineFromItem(i));
     if (!name.trim()) name = t.name;
     tab = 'foods';
   }
   function renameTemplate(id: string) {
     const t = fit.templates.find(x => x.id === id);
     const nm = t && prompt('Novo nome da refeição:', t.name);
-    if (t && nm?.trim()) { t.name = nm.trim(); saveTemplates(); }
+    if (t && nm?.trim()) putTemplate({ ...t, name: nm.trim() });
   }
   function delTemplate(id: string) {
     const t = fit.templates.find(x => x.id === id);
     if (!t || !confirm(`Excluir a refeição salva "${t.name}"?`)) return;
-    fit.templates = fit.templates.filter(x => x.id !== id);
-    saveTemplates();
+    deleteTemplate(id);
   }
 
   function onKey(e: KeyboardEvent) { if (e.key === 'Escape') { if (form) form = null; else close(); } }
@@ -245,7 +240,7 @@
             {#each fit.templates as t (t.id)}
               <button class="sv" onclick={() => useTemplate(t.id)}>
                 <span class="grow"><span class="tn">{t.name}</span>
-                  <span class="faint small ellipsis">{t.items.map(i => foodById(i.foodId)?.name ?? '?').join(' · ')}</span></span>
+                  <span class="faint small ellipsis">{t.items.map(i => i.name).join(' · ')}</span></span>
                 <span class="mono">{n(tplKcal(t.id))} kcal</span>
               </button>
             {:else}
@@ -282,11 +277,11 @@
           <div class="done">
             <span class="big">✓</span>
             <b>Lançado: {n(tot.kcal)} kcal · {n(tot.p)} g de proteína</b>
-            {#if savable.length && !tplSaved}
+            {#if !tplSaved}
               <span class="faint">Quer salvar para lançar com um toque depois?</span>
               <div class="row"><input class="grow" bind:value={tplName} aria-label="Nome da refeição pronta" />
                 <button class="primary" onclick={saveTemplate}>Salvar como refeição pronta</button></div>
-            {:else if tplSaved}<span class="ok">Refeição salva ✓</span>{/if}
+            {:else}<span class="ok">Refeição salva ✓</span>{/if}
             <div class="row">
               <button onclick={another}>Lançar outra</button>
               <button class="ghost" onclick={close}>Fechar</button>
@@ -301,8 +296,8 @@
               <li>
                 <div class="lt"><span class="ellipsis">{it?.name ?? '?'}</span>
                   <button class="ghost icon sm" aria-label="Tirar" onclick={() => lines.splice(i, 1)}><Icon name="x" /></button></div>
-                {#if l.fixed}
-                  <span class="faint small">lançamento antigo · {n(l.fixed.kcal)} kcal</span>
+                {#if l.was && !l.was.grams}
+                  <span class="faint small">{n(l.was.kcal)} kcal</span>
                 {:else}
                   <div class="qty">
                     <button class="st" aria-label="Menos" onclick={() => step(l, -1)}>−</button>
@@ -324,8 +319,8 @@
           <div class="totals">
             <div><span class="tv mono">{n(tot.kcal)}</span><span class="tl">kcal</span></div>
             <div><span class="tv mono p">{n(tot.p)}</span><span class="tl">g proteína</span></div>
-            <div><span class="tv mono sm2">{n(tot.c)}</span><span class="tl">g carbo</span></div>
-            <div><span class="tv mono sm2">{n(tot.f)}</span><span class="tl">g gordura</span></div>
+            <div><span class="tv mono sm2 cb">{n(tot.c)}</span><span class="tl">g carbo</span></div>
+            <div><span class="tv mono sm2 ft">{n(tot.f)}</span><span class="tl">g gordura</span></div>
           </div>
           <div class="row end">
             {#if editing}<button class="ghost danger" onclick={removeMeal}>Apagar</button>{/if}
@@ -385,12 +380,14 @@
   .st { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 18px; flex: none; }
   .qv { width: 64px; text-align: center; font-size: 16px; }
   .qty select { flex: 1; min-width: 0; font-size: 12.5px; }
-  .lk { font-size: 13px; color: var(--muted); width: 72px; text-align: right; flex: none; }
+  .lk { font-size: 13px; color: var(--muted); width: 72px; text-align: right; flex: none; white-space: nowrap; }
   .totals { display: grid; grid-template-columns: 1.3fr 1.1fr 1fr 1fr; gap: 8px; padding: 12px 0 4px; border-top: 1px solid var(--line); }
   .totals > div { display: flex; flex-direction: column; }
   .tv { font-size: 34px; font-weight: 300; line-height: 1; }
-  .tv.p { color: var(--leaf); }
-  .tv.sm2 { font-size: 22px; color: var(--muted); }
+  .tv.p { color: var(--prot); }
+  .tv.sm2 { font-size: 22px; }
+  .tv.cb { color: var(--carb); }
+  .tv.ft { color: var(--fat); }
   .tl { font-size: 11px; color: var(--faint); margin-top: 3px; }
   .end { justify-content: flex-end; }
   .go { padding: 12px 28px; font-size: 16px; border-radius: 14px; }
@@ -399,4 +396,14 @@
   .done .row { width: 100%; justify-content: center; }
   .ok { color: var(--leaf); }
   @keyframes fade { from { opacity: 0; } }
+  @media (max-width: 760px) {
+    .overlay { padding: 0; }
+    .panel { border-radius: 0; border: 0; padding: 12px 14px 14px; background: rgba(7, 26, 30, 0.97); }
+    .body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
+    .meal { border-top: 1px solid var(--line); padding-top: 10px; }
+    .tabs button { padding: 6px 10px; font-size: 12px; }
+    .tv { font-size: 26px; }
+    .lk { width: auto; }
+  }
 </style>

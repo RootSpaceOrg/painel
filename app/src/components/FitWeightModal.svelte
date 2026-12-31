@@ -1,29 +1,30 @@
 <script lang="ts">
   // Registrar peso: número grande + teclado numérico grande + − / + (100 g). Começa no último peso registrado.
-  import { fit, fitUi, fitDay, editDay } from '../lib/fit.svelte';
+  import { fit, fitUi, fitDay, fitConfig, saveWeight } from '../lib/fit.svelte';
   import { lastWeight } from '../lib/fit.ts';
   import { dayHeading, parseDay } from '../lib/util';
   import Icon from './Icon.svelte';
 
   const d = fitDay();
-  const start = fit.days[d]?.weight ?? lastWeight(fit.days, d) ?? fit.profile.weight;
-  let text = $state(start.toFixed(1).replace('.', ','));
+  const start = fit.days[d]?.weight ?? lastWeight(fit.days, d) ?? fitConfig().startWeight;
+  const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2, useGrouping: false });
+  let text = $state(fmt(start));
   let fresh = true; // primeira tecla substitui o valor (como numa calculadora)
   const value = $derived(parseFloat(text.replace(',', '.')));
-  const valid = $derived(Number.isFinite(value) && value > 20 && value < 400);
+  const valid = $derived(Number.isFinite(value) && value >= 30 && value <= 400);
 
   function key(k: string) {
     if (k === '⌫') { text = text.slice(0, -1); fresh = false; return; }
     if (fresh) { text = ''; fresh = false; }
     if (k === ',' && text.includes(',')) return;
-    if (/,\d$/.test(text)) return; // uma casa decimal basta
-    if (text.replace(',', '').length >= 4 && k !== ',') return;
+    if (/,\d\d$/.test(text)) return; // a balança vai até duas casas
+    if (!text.includes(',') && text.length >= 3 && k !== ',') return;
     text = (text === '' && k === ',' ? '0' : text) + k;
   }
-  const step = (dv: number) => { const v = (valid ? value : start) + dv; text = (Math.round(v * 10) / 10).toFixed(1).replace('.', ','); fresh = false; };
+  const step = (dv: number) => { const v = (valid ? value : start) + dv; text = fmt(Math.round(v * 100) / 100); fresh = false; };
   function save() {
     if (!valid) return;
-    editDay(d, x => { x.weight = Math.round(value * 10) / 10; });
+    saveWeight(d, Math.round(value * 100) / 100);
     fitUi.weight = false;
   }
   function onKey(e: KeyboardEvent) {
@@ -62,7 +63,7 @@
 
 <style>
   .overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(3, 12, 14, 0.55); animation: fade 0.15s; }
-  .panel { width: 380px; padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px; background: var(--glass-strong); }
+  .panel { width: min(380px, 94vw); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px; background: var(--glass-strong); }
   .between { justify-content: space-between; }
   .disp { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .val { font-size: 58px; font-weight: 300; letter-spacing: -0.02em; }

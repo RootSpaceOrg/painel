@@ -1,126 +1,103 @@
 <script lang="ts">
-  // Academia · Peso: último peso, variação (semana anterior e desde o início) e gráfico com média de 7 dias e meta.
-  import { fit, fitUi, loadFit } from '../lib/fit.svelte';
-  import { movingAvg, weightTrend, lastWeight, firstWeight } from '../lib/fit.ts';
-  import { parseDay, fmtShort } from '../lib/util';
+  // Academia · Peso: a média de cada semana (segunda a domingo) e quanto mudou de uma para a outra. As pesagens são os pontos.
+  import { fit, fitUi, fitConfig, loadFit } from '../lib/fit.svelte';
+  import { lastWeight, monday, realMaintenance, shiftDay, weekDates, weekWeights, weekday } from '../lib/fit.ts';
 
   let { expanded = false }: { expanded?: boolean } = $props();
   $effect(() => { loadFit(); });
 
-  const current = $derived(lastWeight(fit.days, fit.today));
-  const tr = $derived(weightTrend(fit.days, fit.today));
-  const first = $derived(firstWeight(fit.days));
-  const sinceStart = $derived(current !== null && first ? Math.round((current - first.weight) * 10) / 10 : null);
-  const goal = $derived(fit.profile.targetWeight);
-  const toGoal = $derived(current !== null && goal ? Math.round((current - goal) * 10) / 10 : null);
-  const kg = (v: number | null) => (v === null ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
-  const arrow = (v: number) => (v > 0 ? '▲' : v < 0 ? '▼' : '=');
+  const all = $derived(weekWeights(fit.days));
+  const cur = $derived(all[all.length - 1]);
+  const isNow = $derived(cur?.mon === monday(fit.today));
+  const last = $derived(lastWeight(fit.days, fit.today));
+  const goal = $derived(fitConfig().targetWeight);
+  const real = $derived(realMaintenance(fit.days, fit.today));
+  const total = $derived(all.length > 1 ? cur.avg - all[0].avg : null);
+  const kg = (v: number, d = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sign = (v: number) => `${v > 0.004 ? '+' : v < -0.004 ? '−' : ''}${kg(Math.abs(v), 2)}`;
+  const dm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
 
-  // gráfico: pontos = pesagens; linha = média de 7 dias; tracejado = peso meta
-  const span = $derived(expanded ? 60 : 28);
-  // começa na primeira pesagem da janela (sem área vazia à esquerda), mínimo de 7 dias
-  const series = $derived.by(() => {
-    const all = movingAvg(fit.days, fit.today, span);
-    const first = all.findIndex(s => s.weight !== null);
-    return first < 0 ? all : all.slice(Math.min(first, all.length - 7));
+  // eixo do tempo em semanas inteiras, da primeira visível até a mais nova
+  const max = $derived(expanded ? 14 : 6);
+  const weeks = $derived.by(() => {
+    if (!cur) return [];
+    const by = new Map(all.map(w => [w.mon, w]));
+    const first = all[0].mon, out: string[] = [];
+    for (let m = cur.mon; out.length < max && (m >= first || out.length < 3); m = shiftDay(m, -7)) out.unshift(m);
+    return out.map(mon => ({ mon, w: by.get(mon), dots: weekDates(mon).flatMap(d => (fit.days[d]?.weight != null ? [{ i: weekday(d), kg: fit.days[d].weight! }] : [])) }));
   });
-  const W = 100, H = 40;
-  const wys = $derived(series.flatMap(s => [s.weight, s.avg]).filter((v): v is number => typeof v === 'number'));
-  // a meta só entra na escala se estiver perto; longe, vira só uma indicação (senão a linha do peso fica achatada)
-  const goalNear = $derived(goal !== null && wys.length > 0 && goal >= Math.min(...wys) - 3 && goal <= Math.max(...wys) + 3);
-  const ys = $derived(goalNear ? [...wys, goal!] : wys);
-  const lo = $derived(ys.length ? Math.min(...ys) - 0.5 : 0);
-  const hi = $derived(ys.length ? Math.max(...ys) + 0.5 : 1);
-  const x = (i: number) => (i / Math.max(1, series.length - 1)) * W;
-  const y = (v: number) => H - ((v - lo) / (hi - lo || 1)) * H;
-  const line = $derived(series.map((s, i) => (s.avg === null ? null : `${x(i).toFixed(2)},${y(s.avg).toFixed(2)}`)).filter(Boolean).join(' '));
-  let hover = $state<number | null>(null);
-  function move(e: PointerEvent) {
-    const r = (e.currentTarget as SVGElement).getBoundingClientRect();
-    hover = Math.max(0, Math.min(series.length - 1, Math.round(((e.clientX - r.left) / r.width) * (series.length - 1))));
-  }
+  const ys = $derived(weeks.flatMap(w => w.dots.map(d => d.kg)));
+  const lo = $derived(Math.min(...ys) - 0.4), hi = $derived(Math.max(...ys) + 0.4);
+  const y = (v: number) => ((hi - v) / (hi - lo)) * 100;
 </script>
 
 {#if !fit.ready}
   <div class="empty">Carregando…</div>
+{:else if !cur}
+  <div class="none">
+    <span class="muted">Pese-se todo dia, de preferência ao acordar. A média da semana tira o sobe e desce.</span>
+    <button class="primary" onclick={() => (fitUi.weight = true)}>Registrar o primeiro peso</button>
+  </div>
 {:else}
-  <div class="wk" class:x={expanded}>
+  <div class="wt" class:x={expanded}>
     <div class="top">
-      <div class="now">
-        <span class="v mono">{kg(current)}<small> kg</small></span>
-        {#if current === null}<button class="primary" onclick={() => (fitUi.weight = true)}>Registrar o primeiro peso</button>{/if}
-      </div>
-      <div class="vars">
-        <div class="var">
-          <span class="label">vs. semana anterior</span>
-          {#if tr.delta !== null}<span class="dv mono" class:up={tr.delta > 0} class:down={tr.delta < 0}>{arrow(tr.delta)} {kg(Math.abs(tr.delta))} kg</span>
-          {:else}<span class="faint small">precisa de pesagens nas 2 semanas</span>{/if}
-        </div>
-        <div class="var">
-          <span class="label">desde o início</span>
-          {#if sinceStart !== null && first}<span class="dv mono" class:up={sinceStart > 0} class:down={sinceStart < 0}>{arrow(sinceStart)} {kg(Math.abs(sinceStart))} kg</span>
-            <span class="faint small">desde {fmtShort.format(parseDay(first.date))}</span>
-          {:else}<span class="faint small">—</span>{/if}
-        </div>
-        {#if toGoal !== null}
-          <div class="var">
-            <span class="label">até a meta</span>
-            <span class="dv mono">{toGoal > 0 ? `faltam ${kg(toGoal)}` : 'meta atingida ✓'}{toGoal > 0 ? ' kg' : ''}</span>
-          </div>
-        {/if}
-      </div>
-    </div>
-
-    <div class="chart" role="img" aria-label="Peso dos últimos {span} dias">
-      {#if ys.length}
-        <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="presentation" onpointermove={move} onpointerleave={() => (hover = null)}>
-          {#if goal && goalNear}<line x1="0" x2={W} y1={y(goal)} y2={y(goal)} class="goal" vector-effect="non-scaling-stroke" />{/if}
-          {#if line}<polyline points={line} class="avg" vector-effect="non-scaling-stroke" />{/if}
-          {#if hover !== null}<line x1={x(hover)} x2={x(hover)} y1="0" y2={H} class="cross" vector-effect="non-scaling-stroke" />{/if}
-        </svg>
-        {#each series as s, i}
-          {#if s.weight !== null}<i class="dot" style="left:{x(i)}%;top:{(y(s.weight) / H) * 100}%"></i>{/if}
-        {/each}
-        {#if goal && goalNear}<span class="gl" style="top:{(y(goal) / H) * 100}%">meta {kg(goal)}</span>
-        {:else if goal}<span class="gl far">meta {kg(goal)} {goal < lo ? '↓' : '↑'}</span>{/if}
-        {#if hover !== null}
-          {@const s = series[hover]}
-          <span class="tip mono" style="left:{x(hover)}%">{fmtShort.format(parseDay(s.date))} · {kg(s.weight)} kg · média {kg(s.avg)}</span>
-        {/if}
-      {:else}
-        <div class="empty">O gráfico aparece a partir das primeiras pesagens.</div>
+      <div><span class="v mono">{kg(cur.avg)}<small> kg</small></span><span class="sub">média {isNow ? 'desta semana' : `da semana de ${dm(cur.mon)}`} · {cur.n} {cur.n === 1 ? 'pesagem' : 'pesagens'}</span></div>
+      {#if cur.delta !== null}
+        <div><span class="d mono" class:down={cur.delta < 0} class:up={cur.delta > 0}>{sign(cur.delta)}<small> kg</small></span><span class="sub">contra a anterior</span></div>
+      {/if}
+      {#if goal && last}
+        <div><span class="d mono">{last > goal ? kg(last - goal) : '✓'}{#if last > goal}<small> kg</small>{/if}</span><span class="sub">{last > goal ? `até ${kg(goal)}` : 'meta atingida'}</span></div>
       {/if}
     </div>
-    <div class="legend faint"><span><i class="ld"></i> pesagem</span><span><i class="ll"></i> média 7 dias</span>{#if goal && goalNear}<span><i class="lg"></i> meta</span>{/if}</div>
+
+    <div class="chart">
+      {#each weeks as k}
+        <div class="week" title="Semana de {dm(k.mon)}">
+          <div class="plot">
+            {#each k.dots as p}<i class="dot" style="left:{((p.i + 0.5) / 7) * 100}%;top:{y(p.kg)}%"></i>{/each}
+            {#if k.w}
+              <i class="avg" class:up={(k.w.delta ?? 0) > 0} style="top:{y(k.w.avg)}%"></i>
+              <span class="al mono" style="top:{y(k.w.avg)}%">{kg(k.w.avg)}</span>
+            {/if}
+          </div>
+          <span class="wd mono" class:down={(k.w?.delta ?? 0) < 0} class:up={(k.w?.delta ?? 0) > 0}>{k.w?.delta != null ? sign(k.w.delta) : k.w ? '' : '–'}</span>
+          <span class="wl">{dm(k.mon)}</span>
+        </div>
+      {/each}
+    </div>
+    {#if expanded}
+      <p class="muted foot">
+        {#if total !== null}Desde o começo: {sign(total)} kg. {/if}
+        {#if real}Pelo que você comeu e pelo peso das últimas {real.weeks} semanas, seu gasto real é de cerca de {real.kcal.toLocaleString('pt-BR')} kcal por dia.
+        {:else}Com 2 semanas fechadas (3 pesagens e 5 dias de refeições em cada), aparece aqui o seu gasto real.{/if}
+      </p>
+    {/if}
   </div>
 {/if}
 
 <style>
-  .wk { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  .top { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
-  .now { display: flex; flex-direction: column; gap: 6px; }
-  .v { font-size: 52px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; }
-  .x .v { font-size: 76px; }
-  .v small { font-size: 18px; color: var(--muted); }
-  .vars { display: flex; gap: 22px; flex-wrap: wrap; padding-bottom: 4px; }
-  .var { display: flex; flex-direction: column; gap: 2px; }
-  .dv { font-size: 19px; }
-  .x .dv { font-size: 24px; }
-  .dv.up { color: var(--amber); }
-  .dv.down { color: var(--teal); }
-  .small { font-size: 11px; }
-  .chart { position: relative; flex: 1; min-height: 60px; }
-  svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .avg { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linejoin: round; }
-  .goal { stroke: var(--leaf); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.8; }
-  .cross { stroke: var(--line-strong); stroke-width: 1; }
-  .dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--text); opacity: 0.75; box-shadow: 0 0 0 2px rgba(7, 22, 26, 0.6); pointer-events: none; }
-  .gl.far { top: auto; bottom: 0; transform: none; color: var(--muted); }
-  .gl { position: absolute; right: 0; transform: translateY(-120%); font-size: 10.5px; color: var(--leaf); pointer-events: none; }
-  .tip { position: absolute; top: -4px; transform: translate(-50%, -100%); white-space: nowrap; font-size: 11px; padding: 3px 8px; border-radius: 8px; background: var(--glass-strong); border: 1px solid var(--line); pointer-events: none; }
-  .legend { display: flex; gap: 14px; font-size: 11px; }
-  .legend i { display: inline-block; vertical-align: middle; margin-right: 4px; }
-  .ld { width: 7px; height: 7px; border-radius: 50%; background: var(--text); opacity: 0.75; }
-  .ll { width: 14px; height: 2px; background: var(--teal); }
-  .lg { width: 14px; border-top: 2px dashed var(--leaf); }
+  .none { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; font-size: 13px; }
+  .wt { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .top { display: flex; align-items: flex-end; gap: 8px 18px; flex-wrap: wrap; }
+  .top > div { display: flex; flex-direction: column; }
+  .v { font-size: 38px; font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
+  .x .v { font-size: 68px; }
+  small { margin-left: 4px; font-size: 13px; color: var(--muted); }
+  .d { font-size: 20px; line-height: 1.2; letter-spacing: -0.03em; }
+  .x .d { font-size: 32px; }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .down { color: var(--teal); }
+  .up { color: var(--amber); }
+  .chart { flex: 1; min-height: 90px; display: flex; gap: 4px; }
+  .week { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; border-radius: 10px; background: rgba(190, 240, 225, 0.045); padding: 16px 3px 5px; }
+  .week:last-child { background: rgba(127, 224, 208, 0.11); }
+  .plot { position: relative; flex: 1; width: 100%; min-height: 0; }
+  .plot i { position: absolute; }
+  .dot { width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--text); opacity: 0.45; }
+  .avg { left: 4%; right: 4%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--teal); }
+  .avg.up { background: var(--amber); }
+  .al { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(-19px); font-size: 11px; font-weight: 600; text-shadow: 0 1px 4px #07161a, 0 0 2px #07161a; }
+  .wd { font-size: 10.5px; height: 15px; letter-spacing: -0.05em; }
+  .wl { font-size: 10.5px; color: var(--muted); }
+  .foot { margin: 0; font-size: 14px; }
 </style>
