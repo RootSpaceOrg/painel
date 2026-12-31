@@ -1,5 +1,5 @@
 # main -> no ar: monta o app do celular, põe dentro do servidor e aplica o Terraform direto na conta Central.
-# O papel da AWS é o de infra/github (sem chave guardada). O painel do computador não passa por aqui: `npm run release` (README).
+# O papel da AWS é o de infra/github (sem chave guardada). O painel do computador sai ao lado, no release.yml.
 # Os segredos ficam no ambiente "prod", que só aceita a main. O registro é público: conta e endereço são segredos para saírem mascarados.
 name: Deploy
 

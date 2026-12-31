@@ -1,58 +1,115 @@
-# Reserva: gera o instalador num Windows do GitHub e publica o release de uma tag que já existe.
-# O caminho normal é `npm run release` (build local, com cache, bem mais rápido). Rode à mão: Actions → Release → Run workflow.
+# main -> painel do computador: versão nova em app/package.json gera o instalador e publica o release,
+# e os Painéis instalados oferecem a atualização. Sem versão nova, não faz nada. Roda ao lado do Deploy (celular + servidor).
+# Rápido porque a compilação das dependências fica em cache na main (por etiqueta de versão o cache não era reaproveitado).
+# O GitHub apaga cache parado há 7 dias: a cada 5 dias o agendamento compila sem publicar, só para mantê-lo quente.
 name: Release
 
 on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 9 */5 * *'
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Tag já existente (ex.: v0.2.7)'
-        required: true
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  windows:
-    runs-on: windows-latest
-    env:
-      TAG: ${{ inputs.tag }}
-      VITE_API: ${{ secrets.PAINEL_API }}
+  versao:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      nova: ${{ steps.v.outputs.nova }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.tag }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@v5
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version app/package.json)"
+          publicados=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          nova=true; grep -qxF "$tag" <<< "$publicados" && nova=false
+          echo "$tag nova=$nova"
+          { echo "tag=$tag"; echo "nova=$nova"; } >> "$GITHUB_OUTPUT"
+
+  testes:
+    name: Testes
+    needs: versao
+    if: needs.versao.outputs.nova == 'true' || github.event_name != 'push'
+    runs-on: windows-2025
+    defaults:
+      run: { shell: bash, working-directory: app }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      # versão fixa: compilador novo invalida o cache inteiro
+      - uses: dtolnay/rust-toolchain@master
+        with: { toolchain: 1.100.0 }
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app/src-tauri
+        with: { workspaces: app/src-tauri }
       - name: Instalar
-        working-directory: app
         run: npm ci --no-audit --no-fund
-      - name: Conferir versão da tag
-        shell: bash
-        working-directory: app
-        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
-      - name: Checks
-        shell: bash
-        working-directory: app
+      - name: Telas e contas da Academia
         run: |
           npm run check
           node scripts/util.check.ts
-          cd src-tauri && cargo test
-      - name: Gerar instalador
-        working-directory: app
-        run: npm run tauri build
-      - name: Publicar release
-        shell: bash
+          node scripts/fit.check.ts
+          npm run build
+      - name: Rust
+        run: cd src-tauri && cargo test --release -q
+
+  instalador:
+    name: Instalador
+    needs: versao
+    if: needs.versao.outputs.nova == 'true' || github.event_name != 'push'
+    runs-on: windows-2025
+    defaults:
+      run: { shell: bash, working-directory: app }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      # versão fixa: compilador novo invalida o cache inteiro
+      - uses: dtolnay/rust-toolchain@master
+        with: { toolchain: 1.100.0 }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: app/src-tauri }
+      - name: Instalar
+        run: npm ci --no-audit --no-fund
+      - name: Gerar
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VITE_API: ${{ secrets.PAINEL_API }}
+          TAG: ${{ needs.versao.outputs.tag }}
         run: |
-          exe=$(ls app/src-tauri/target/release/bundle/nsis/*-setup.exe)
-          # se o release já existe (publicado à mão), só troca o instalador
-          gh release create "$TAG" "$exe" --title "Painel $TAG" --generate-notes             || gh release upload "$TAG" "$exe" --clobber
+          test -n "$VITE_API" || { echo "Falta o segredo PAINEL_API"; exit 1; }
+          npm run tauri build
+          ls -l "src-tauri/target/release/bundle/nsis/Painel_${TAG#v}_x64-setup.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: app/src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publicar:
+    name: Publicar
+    needs: [versao, testes, instalador]
+    if: needs.versao.outputs.nova == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: instalador }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.versao.outputs.tag }}
+        run: |
+          gh release create "$TAG" "Painel_${TAG#v}_x64-setup.exe" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Painel $TAG" --generate-notes

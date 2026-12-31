@@ -72,9 +72,9 @@ O keystore em `segredos/` assina o app: sem ele, uma versão nova só entra desi
 ### Publicar uma versão
 
 `main` recebe PR de `develop`. Para lançar: suba a versão em `app/package.json` (`npm version X.Y.Z --no-git-tag-version`)
-no PR, faça o merge em `main` e, com `main` atualizada nesta máquina, rode `cd app && npm run release`: checks, build local
-(com cache, ~1–2 min), tag e release no GitHub. Os Painéis instalados passam a oferecer a atualização.
-Sem a máquina de build? Crie a tag e rode o workflow **Release** à mão no GitHub (mais lento, compila do zero).
+no PR e faça o merge em `main`. O workflow Release vê a versão nova, testa, gera o instalador e publica (~4 min; ~9 min quando
+muda dependência ou o compilador, porque o cache se refaz). Os Painéis instalados passam a oferecer a atualização.
+Sem a esteira: com `main` atualizada nesta máquina, `cd app && npm run release`.
 
 - `src/lib/api.ts`: contrato UI ↔ Rust (todo comando/evento).
 - `src/widgets/`: um arquivo por widget + `registry.ts`. Novo widget = componente com prop `expanded` + uma linha no registro.
