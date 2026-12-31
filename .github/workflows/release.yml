@@ -36,14 +36,11 @@ jobs:
           echo "$tag nova=$nova"
           { echo "tag=$tag"; echo "nova=$nova"; } >> "$GITHUB_OUTPUT"
 
-  windows:
+  testes:
+    name: Testes
     needs: versao
     if: needs.versao.outputs.nova == 'true' || github.event_name != 'push'
     runs-on: windows-2025
-    permissions:
-      contents: write
-    env:
-      TAG: ${{ needs.versao.outputs.tag }}
     defaults:
       run: { shell: bash, working-directory: app }
     steps:
@@ -57,24 +54,62 @@ jobs:
         with: { workspaces: app/src-tauri }
       - name: Instalar
         run: npm ci --no-audit --no-fund
-      - name: Checks
+      - name: Telas e contas da Academia
         run: |
           npm run check
           node scripts/util.check.ts
           node scripts/fit.check.ts
-      - name: Testes do Rust
+          npm run build
+      - name: Rust
         run: cd src-tauri && cargo test --release -q
-      - name: Gerar instalador
+
+  instalador:
+    name: Instalador
+    needs: versao
+    if: needs.versao.outputs.nova == 'true' || github.event_name != 'push'
+    runs-on: windows-2025
+    defaults:
+      run: { shell: bash, working-directory: app }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      # versão fixa: compilador novo invalida o cache inteiro
+      - uses: dtolnay/rust-toolchain@master
+        with: { toolchain: 1.100.0 }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: app/src-tauri }
+      - name: Instalar
+        run: npm ci --no-audit --no-fund
+      - name: Gerar
         env:
           VITE_API: ${{ secrets.PAINEL_API }}
+          TAG: ${{ needs.versao.outputs.tag }}
         run: |
           test -n "$VITE_API" || { echo "Falta o segredo PAINEL_API"; exit 1; }
           npm run tauri build
           ls -l "src-tauri/target/release/bundle/nsis/Painel_${TAG#v}_x64-setup.exe"
-      - name: Publicar
-        if: needs.versao.outputs.nova == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'schedule'
-        env:
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: app/src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publicar:
+    name: Publicar
+    needs: [versao, testes, instalador]
+    if: needs.versao.outputs.nova == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: instalador }
+      - env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.versao.outputs.tag }}
         run: |
-          gh release create "$TAG" "src-tauri/target/release/bundle/nsis/Painel_${TAG#v}_x64-setup.exe" \
+          gh release create "$TAG" "Painel_${TAG#v}_x64-setup.exe" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "Painel $TAG" --generate-notes
