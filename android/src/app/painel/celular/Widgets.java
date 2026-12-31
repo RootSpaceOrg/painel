@@ -8,11 +8,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
@@ -72,12 +70,9 @@ public final class Widgets {
     /** Desenha e devolve a descrição em texto (leitor de tela). */
     static String paint(Canvas c, int w, int h, Class<?> kind, String json) {
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        // vidro neutro: cinza fumê que deixa passar a cor do papel de parede, com um fio de luz na borda
+        // vidro neutro: cinza fumê que deixa passar a cor do papel de parede. Sem borda: cada celular corta os cantos do seu jeito e ela ficava incompleta
         bg.setColor(0xBF161618);
         c.drawRoundRect(0, 0, w, h, 24, 24, bg);
-        bg.setStyle(Paint.Style.STROKE); bg.setStrokeWidth(1);
-        bg.setShader(new LinearGradient(0, 0, 0, h, 0x4DFFFFFF, 0x1AFFFFFF, Shader.TileMode.CLAMP));
-        c.drawRoundRect(0.5f, 0.5f, w - 0.5f, h - 0.5f, 23.5f, 23.5f, bg);
         try {
             if (json == null) return note(c, w, h, "Abra o Painel e ligue com a frase");
             JSONObject r = new JSONObject(json);
