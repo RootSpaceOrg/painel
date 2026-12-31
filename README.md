@@ -58,12 +58,12 @@ cd src-tauri && cargo test                # parser ICS
 - `app/.env.local`: `VITE_API=<endereço do servidor>`. Sem ele, o painel e o app são montados sem sincronização.
 - `android/`: Java puro, sem Gradle; precisa de JDK 21 e do SDK do Android (platform 36, build-tools 36).
 
-Para publicar, suba a versão em `app/package.json` (é por ela que o app do celular sabe que há atualização) e, nesta ordem (o servidor carrega o APK dentro dele):
+**Quem publica é a esteira**: entrou na `main`, o workflow Deploy testa, monta o app e aplica tudo na conta AWS, com o papel de `infra/github`. Suba a versão em `app/package.json` (é por ela que o app do celular sabe que há atualização) no mesmo PR. À mão, só se a esteira estiver fora do ar (o servidor carrega o APK dentro dele, então a ordem importa):
 
 ```bash
 cd app && npm run build:celular && node ../android/build.mjs
 cd ../server && npm run build
-cd ../infra && terraform apply
+cd ../infra && AWS_PROFILE=central terraform apply
 node ../server/scripts/prova.mjs   # testa o servidor publicado com dados de 2001 e limpa
 ```
 

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - name: Telas e contas da Academia
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          node scripts/util.check.ts
+          node scripts/fit.check.ts
+      - name: Servidor
+        working-directory: server
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm test

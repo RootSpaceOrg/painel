@@ -1,0 +1,86 @@
+# main -> no ar: monta o app do celular, põe dentro do servidor e aplica o Terraform direto na conta Central.
+# O papel da AWS é o de infra/github (sem chave guardada). O painel do computador não passa por aqui: `npm run release` (README).
+# Os segredos ficam no ambiente "prod", que só aceita a main. O registro é público: conta e endereço são segredos para saírem mascarados.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    uses: ./.github/workflows/ci.yaml
+
+  deploy:
+    name: App do celular + servidor
+    needs: testes
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+
+      - name: Assinatura do app
+        env:
+          KEYSTORE: ${{ secrets.PAINEL_KEYSTORE }}
+          SENHA: ${{ secrets.PAINEL_KEYSTORE_SENHA }}
+        run: |
+          mkdir -p segredos
+          base64 -d <<< "$KEYSTORE" > segredos/painel.keystore
+          printf %s "$SENHA" > segredos/painel.keystore.senha
+
+      - name: App do celular
+        env:
+          VITE_API: ${{ secrets.PAINEL_API }}
+        run: |
+          test -n "$VITE_API" || { echo "Falta o segredo PAINEL_API"; exit 1; }
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          (cd app && npm ci --no-audit --no-fund && npm run build:celular)
+          node android/build.mjs
+
+      - name: Servidor
+        working-directory: server
+        run: npm ci --no-audit --no-fund && npm run build
+
+      - name: Apagar a assinatura
+        if: always()
+        run: rm -rf segredos
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.PAINEL_ROLE_TO_ASSUME_PROD }}
+          aws-region: sa-east-1
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.12.2, terraform_wrapper: false }
+      - name: Terraform
+        working-directory: infra
+        env:
+          CONTA: ${{ secrets.PAINEL_AWS_ACCOUNT_ID }} # só para sair mascarada no registro
+          BUCKET: ${{ secrets.PAINEL_TF_BACKEND_BUCKET }}
+          TF_VAR_segredo: ${{ secrets.PAINEL_SEGREDO }}
+          TF_VAR_frase: ${{ secrets.PAINEL_FRASE }}
+        run: |
+          test -n "$TF_VAR_segredo" && test -n "$TF_VAR_frase" || { echo "Faltam os segredos do servidor"; exit 1; }
+          terraform init -input=false -backend-config="bucket=$BUCKET"
+          terraform apply -auto-approve -input=false
+
+      - name: Está no ar?
+        env:
+          API: ${{ secrets.PAINEL_API }}
+        run: |
+          # sem chave, o servidor tem de responder 401 (e não 500)
+          test "$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "$API/api/app")" = 401
