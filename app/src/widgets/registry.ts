@@ -9,6 +9,7 @@ import Hardware from './Hardware.svelte';
 import Mixer from './Mixer.svelte';
 import Bluetooth from './Bluetooth.svelte';
 import FitToday from './FitToday.svelte';
+import FitBalance from './FitBalance.svelte';
 import FitWeek from './FitWeek.svelte';
 import FitPlan from './FitPlan.svelte';
 import FitEaten from './FitEaten.svelte';
@@ -29,9 +30,10 @@ export const WIDGETS: Record<WidgetType, WidgetDef> = {
   hardware: { label: 'Sistema', comp: Hardware, size: [6, 3], min: [3, 2] },
   mixer: { label: 'Volume', comp: Mixer, size: [3, 3], min: [2, 2] },
   bluetooth: { label: 'Bluetooth', comp: Bluetooth, size: [3, 2], min: [2, 2] },
-  fitToday: { label: 'Hoje', comp: FitToday, size: [5, 8], min: [4, 6] },
-  fitWeek: { label: 'Peso', comp: FitWeek, size: [7, 4], min: [4, 3] },
-  fitEaten: { label: 'Comido', comp: FitEaten, size: [4, 4], min: [3, 3] },
+  fitToday: { label: 'Hoje', comp: FitToday, size: [4, 8], min: [4, 6] },
+  fitBalance: { label: 'Semana', comp: FitBalance, size: [4, 4], min: [3, 3] },
+  fitWeek: { label: 'Peso', comp: FitWeek, size: [4, 4], min: [3, 3] },
+  fitEaten: { label: 'Refeições', comp: FitEaten, size: [5, 4], min: [3, 3] },
   fitPlan: { label: 'Metas', comp: FitPlan, size: [3, 4], min: [3, 3] },
   finBill: { label: 'Fatura', comp: FinBill, size: [4, 4], min: [3, 3] },
   finCats: { label: 'Gastos por categoria', comp: FinCats, size: [4, 5], min: [3, 3] },

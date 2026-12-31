@@ -2,6 +2,8 @@
   import { ui, prefs, savePrefs, loadWallpaper } from '../lib/state.svelte';
   import * as api from '../lib/api';
   import Icon from './Icon.svelte';
+  import FitLink from './FitLink.svelte';
+  import { loadFit } from '../lib/fit.svelte';
   import { upd, check, install } from '../lib/update.svelte';
   import { spInit } from '../lib/spotify.svelte';
   import { reloadFin } from '../lib/fin.svelte';
@@ -18,12 +20,13 @@
   let msg = $state('');
   let autostart = $state(false);
   let finDir = $state('');
-  type Tab = 'tela' | 'visual' | 'agendas' | 'spotify' | 'financas' | 'atualizacoes';
+  type Tab = 'tela' | 'visual' | 'agendas' | 'spotify' | 'academia' | 'financas' | 'atualizacoes';
   const TABS: { id: Tab; label: string; icon: string }[] = [
     { id: 'tela', label: 'Tela', icon: 'expand' },
     { id: 'visual', label: 'Visual', icon: 'image' },
     { id: 'agendas', label: 'Agendas', icon: 'calendar' },
     { id: 'spotify', label: 'Spotify', icon: 'music' },
+    { id: 'academia', label: 'Academia', icon: 'check' },
     { id: 'financas', label: 'Finanças', icon: 'list' },
     { id: 'atualizacoes', label: 'Atualizações', icon: 'refresh' },
   ];
@@ -37,6 +40,7 @@
     loadFeeds();
     api.autostartGet().then(v => (autostart = v));
     api.kvGet('fin:dir').then(v => (finDir = v ?? ''));
+    loadFit();
     if (!upd.info) check();
   });
 
@@ -200,6 +204,11 @@
           {/if}
           {#if spMsg}<p class="hint">{spMsg}</p>{/if}
           <p class="hint">Sem Spotify, o widget já controla qualquer player do Windows. Com ele: fila, playlists, curtir, adicionar à playlist e trocar dispositivo (controles exigem Premium).</p>
+
+        {:else if tab === 'academia'}
+          <h3>Academia</h3>
+          <p class="hint">Liga este painel ao mesmo banco do celular e do Claude. Só precisa da frase uma vez em cada aparelho.</p>
+          <FitLink />
 
         {:else if tab === 'financas'}
           <h3>Finanças</h3>

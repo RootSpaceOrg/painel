@@ -2,3 +2,12 @@ node_modules/
 dist/
 target/
 app/src-tauri/gen/
+# segredos, chave de assinatura do app e endereço do servidor: só nesta máquina
+segredos/
+.env.local
+*.tfvars.json
+.terraform/
+infra/build/
+.grove-tmp/
+android/build/
+infra/backend.hcl
