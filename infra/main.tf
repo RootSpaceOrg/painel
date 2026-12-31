@@ -1,5 +1,5 @@
 # Servidor do Painel (banco único + conector MCP). Conta AWS "Central", São Paulo. Um ambiente só: é pessoal.
-# Aplicar: node infra/segredos.mjs (uma vez), npm run build em server/, depois terraform apply aqui.
+# Quem aplica é a esteira, a cada entrada na main (.github/workflows/deploy.yaml). À mão: README.
 terraform {
   required_version = ">= 1.10"
   required_providers {
@@ -9,15 +9,13 @@ terraform {
   backend "s3" {
     key          = "painel.tfstate"
     region       = "us-east-1"
-    profile      = "central"
     encrypt      = true
     use_lockfile = true
   }
 }
 
 provider "aws" {
-  region  = "sa-east-1"
-  profile = "central"
+  region = "sa-east-1"
   default_tags { tags = { projeto = "painel" } }
 }
 
