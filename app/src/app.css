@@ -1,10 +1,13 @@
 /* Tema "floresta": vidro limpo (XeroLinux) com tons de mata ao entardecer. */
 :root {
   --ink: #07161a;
+  --tint: 190 240 225; /* realces do vidro */
+  --accent: 127 224 208;
+  --sheet: rgba(7, 26, 30, 0.97);
   --glass: rgba(8, 30, 34, 0.46);
   --glass-strong: rgba(7, 26, 30, 0.82);
-  --line: rgba(190, 240, 225, 0.11);
-  --line-strong: rgba(190, 240, 225, 0.24);
+  --line: rgb(var(--tint) / 0.11);
+  --line-strong: rgb(var(--tint) / 0.24);
   --text: #e9f4ec;
   --muted: rgba(225, 242, 232, 0.64);
   --faint: rgba(225, 242, 232, 0.38);
@@ -63,20 +66,20 @@ body {
 
 button {
   font: inherit; color: inherit; cursor: pointer;
-  background: rgba(190, 240, 225, 0.06);
+  background: rgb(var(--tint) / 0.06);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 6px 12px;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-button:hover { background: rgba(190, 240, 225, 0.12); border-color: var(--line-strong); }
+button:hover { background: rgb(var(--tint) / 0.12); border-color: var(--line-strong); }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--teal); outline-offset: 1px;
 }
 button.ghost { background: transparent; border-color: transparent; }
-button.ghost:hover { background: rgba(190, 240, 225, 0.08); }
-button.primary { background: rgba(127, 224, 208, 0.18); border-color: rgba(127, 224, 208, 0.4); color: var(--teal); }
-button.primary:hover { background: rgba(127, 224, 208, 0.28); }
+button.ghost:hover { background: rgb(var(--tint) / 0.08); }
+button.primary { background: rgb(var(--accent) / 0.18); border-color: rgb(var(--accent) / 0.4); color: var(--teal); }
+button.primary:hover { background: rgb(var(--accent) / 0.28); }
 button.danger:hover { color: var(--danger); border-color: rgba(242, 154, 154, 0.4); }
 button.icon { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; }
 button:disabled { opacity: 0.4; cursor: default; }
@@ -98,11 +101,11 @@ textarea { resize: vertical; }
 input[type='range'] {
   -webkit-appearance: none; appearance: none;
   height: 4px; padding: 0; border: 0; border-radius: 2px; cursor: pointer;
-  background: linear-gradient(90deg, var(--teal) calc(var(--p, 0) * 1%), rgba(190, 240, 225, 0.16) 0);
+  background: linear-gradient(90deg, var(--teal) calc(var(--p, 0) * 1%), rgb(var(--tint) / 0.16) 0);
 }
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--text); box-shadow: 0 0 0 3px rgba(127, 224, 208, 0.25);
+  background: var(--text); box-shadow: 0 0 0 3px rgb(var(--accent) / 0.25);
 }
 
 /* check redondo */

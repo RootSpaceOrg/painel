@@ -3,8 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { app } from './app.ts';
 import { dynamoStore } from './dynamo.ts';
 
-const APK = new URL('./painel.apk', import.meta.url);
-const handle = app(dynamoStore(process.env.TABELA!), { secret: process.env.SEGREDO!, phraseHash: process.env.FRASE! }, () => (existsSync(APK) ? readFileSync(APK) : null));
+const APK = new URL('./painel.apk', import.meta.url), RELEASE = new URL('./painel.json', import.meta.url);
+const handle = app(dynamoStore(process.env.TABELA!), { secret: process.env.SEGREDO!, phraseHash: process.env.FRASE! }, () => (existsSync(APK) ? readFileSync(APK) : null), () => (existsSync(RELEASE) ? JSON.parse(readFileSync(RELEASE, 'utf8')) : null));
 
 export async function handler(e: any) {
   const res = await handle({

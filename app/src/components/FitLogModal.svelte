@@ -345,7 +345,7 @@
   .small { font-size: 11.5px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; align-content: start; flex: 1; min-height: 0; }
   .tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; min-height: 76px; padding: 10px 12px; text-align: left; border-radius: 12px; }
-  .tile.sel { background: rgba(127, 224, 208, 0.16); border-color: rgba(127, 224, 208, 0.55); }
+  .tile.sel { background: rgb(var(--accent) / 0.16); border-color: rgb(var(--accent) / 0.55); }
   .tile:active { transform: scale(0.97); }
   .tn { font-size: 13.5px; font-weight: 500; line-height: 1.25; }
   .tk { font-size: 11px; color: var(--muted); }
@@ -373,7 +373,7 @@
   /* refeição */
   .name { font-size: 16px; }
   .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
-  .lines li { padding: 10px 12px; border-radius: 12px; background: rgba(190, 240, 225, 0.05); display: flex; flex-direction: column; gap: 8px; }
+  .lines li { padding: 10px 12px; border-radius: 12px; background: rgb(var(--tint) / 0.05); display: flex; flex-direction: column; gap: 8px; }
   .lines li.hint { background: none; padding: 18px 0; }
   .lt { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
   .qty { display: flex; align-items: center; gap: 6px; }
@@ -398,7 +398,7 @@
   @keyframes fade { from { opacity: 0; } }
   @media (max-width: 760px) {
     .overlay { padding: 0; }
-    .panel { border-radius: 0; border: 0; padding: 12px 14px 14px; background: rgba(7, 26, 30, 0.97); }
+    .panel { border-radius: 0; border: 0; padding: 12px 14px 14px; background: var(--sheet); }
     .body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
     .meal { border-top: 1px solid var(--line); padding-top: 10px; }

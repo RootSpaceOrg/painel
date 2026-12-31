@@ -6,7 +6,7 @@
   import Ring from '../components/Ring.svelte';
   import Icon from '../components/Icon.svelte';
 
-  let { expanded = false }: { expanded?: boolean } = $props();
+  let { expanded = false, compact = false }: { expanded?: boolean; compact?: boolean } = $props();
   $effect(() => { loadFit(); });
 
   const d = $derived(fitDay());
@@ -39,14 +39,14 @@
 {#if !fit.ready}
   <div class="empty">Carregando…</div>
 {:else}
-  <div class="today" class:x={expanded}>
+  <div class="today" class:x={expanded} class:c={compact && !expanded}>
     <div class="nav">
       <button class="ghost icon" aria-label="Dia anterior" onclick={() => setFitDay(shiftDay(d, -1))}>‹</button>
       <span class="dh">{dayHeading(parseDay(d))}</span>
       <button class="ghost icon" aria-label="Próximo dia" disabled={d >= fit.today} onclick={() => setFitDay(shiftDay(d, 1))}>›</button>
     </div>
 
-    <Ring {parts} goal={goal.kcal} size={expanded ? 300 : 204} stroke={expanded ? 24 : 18}>
+    <Ring {parts} goal={goal.kcal} size={expanded ? (compact ? 240 : 300) : compact ? 156 : 204} stroke={expanded ? 24 : compact ? 13 : 18}>
       <span class="bl">{left >= 0 ? 'faltam' : 'passou'}</span>
       <span class="bn mono" class:over={left < 0}>{n(Math.abs(left))}</span>
       <span class="bs">{n(tot.kcal)} de {n(goal.kcal)} kcal</span>
@@ -84,9 +84,9 @@
   .bn.over { color: var(--amber); }
   .bs { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .x .bs { font-size: 14px; }
-  .ex { font-size: 12px; color: var(--muted); }
+  .ex { text-align: center; font-size: 12px; color: var(--muted); }
   .ex::first-letter { text-transform: uppercase; }
-  .macs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .macs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .x .macs { max-width: 720px; gap: 16px; }
   .mac { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 5px; padding: 10px 11px; border-radius: 14px;
     background: linear-gradient(160deg, color-mix(in srgb, var(--c) 24%, transparent), color-mix(in srgb, var(--c) 8%, transparent)); border: 1px solid color-mix(in srgb, var(--c) 32%, transparent); }
@@ -98,6 +98,15 @@
   .bar { grid-column: 1 / -1; height: 7px; border-radius: 4px; background: rgba(0, 0, 0, 0.32); overflow: hidden; margin: 4px 0; }
   .bar i { display: block; height: 100%; border-radius: 4px; background: var(--c); transition: width 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
   .mg { grid-column: 1 / -1; font-size: 11px; color: var(--muted); }
+  /* celular: número menor e 'faltam' na linha de baixo, para os três caberem mesmo com a letra do Android aumentada */
+  .c :global(.ring) { font-size: 15px; width: 10.4em !important; height: 10.4em !important; }
+  .c .bn { font-size: 32px; }
+  .c .bl, .c .bs { font-size: 11px; }
+  .c .macs { gap: 6px; }
+  .c .mac { grid-template-columns: minmax(0, 1fr); padding: 9px 9px; }
+  .c .mac > span { white-space: nowrap; letter-spacing: -0.02em; }
+  .c .mac > .mg { letter-spacing: -0.04em; word-spacing: -0.35em; }
+  .c .mv { font-size: 20px; }
   .acts { width: 100%; display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
   .act { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; font-size: 14px; border-radius: 14px; }
   .act :global(svg) { width: 18px; height: 18px; }

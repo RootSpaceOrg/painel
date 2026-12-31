@@ -31,7 +31,7 @@
   .ring { position: relative; flex: none; }
   svg { width: 100%; height: 100%; rotate: -90deg; }
   circle { fill: none; }
-  .trk { stroke: rgba(190, 240, 225, 0.1); }
+  .trk { stroke: rgb(var(--tint) / 0.1); }
   .val { transition: stroke-dasharray 0.6s cubic-bezier(0.3, 0.7, 0.2, 1), stroke-dashoffset 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
   .over { stroke: var(--amber); stroke-width: 1.5; stroke-dasharray: 4 5; }
   .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }

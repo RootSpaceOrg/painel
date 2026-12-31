@@ -23,7 +23,7 @@ Depois de instalado, o Painel avisa no topo da tela quando sai versão nova (e h
 
 ### Academia no celular e por voz
 Um banco só, três portas: este painel, o app Android e um conector (MCP) para o Claude.
-- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets Hoje, Semana e Peso.
+- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets Hoje, Semana e Peso. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**. O desfoque dos widgets é opcional e pede duas permissões (fotos e todos os arquivos), só para ler o papel de parede.
 - **Claude**: Configurações → Conectores → adicionar conector personalizado com `<endereço do servidor>/mcp`; autorize com a frase.
   Depois é só falar: "comi três ovos e 15 g de requeijão light no café", "pesei 86,4", "deixa 600 calorias a mais na sexta".
 
@@ -58,7 +58,7 @@ cd src-tauri && cargo test                # parser ICS
 - `app/.env.local`: `VITE_API=<endereço do servidor>`. Sem ele, o painel e o app são montados sem sincronização.
 - `android/`: Java puro, sem Gradle; precisa de JDK 21 e do SDK do Android (platform 36, build-tools 36).
 
-Para publicar, nesta ordem (o servidor carrega o APK dentro dele):
+Para publicar, suba a versão em `app/package.json` (é por ela que o app do celular sabe que há atualização) e, nesta ordem (o servidor carrega o APK dentro dele):
 
 ```bash
 cd app && npm run build:celular && node ../android/build.mjs

@@ -89,14 +89,14 @@
   .head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12px; }
   .v { font-size: 32px; font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
   .x .v { font-size: 56px; }
-  .macs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .macs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .x .macs { max-width: 480px; }
   .macs div { display: flex; flex-direction: column; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--c) 15%, transparent); }
   .macs b { color: var(--c); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; }
   .macs span { font-size: 11px; color: var(--muted); }
   .mini { flex: 1; min-height: 44px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .mini span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; font-size: 11px; color: var(--muted); text-transform: uppercase; }
-  .mini i { width: 100%; border-radius: 5px 5px 2px 2px; background: rgba(127, 224, 208, 0.35); }
+  .mini i { width: 100%; border-radius: 5px 5px 2px 2px; background: rgb(var(--accent) / 0.35); }
   .mini i.hi { background: var(--teal); }
   section { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   h3 { margin: 0; font-size: 15px; font-weight: 600; }

@@ -1,7 +1,9 @@
 <resources>
     <style name="App" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/ink</item>
-        <item name="android:colorAccent">#7FE0D0</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorAccent">#F4F4F7</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowContentOverlay">@null</item>
     </style>
-    <color name="ink">#07161A</color>
+    <color name="ink">#141416</color>
 </resources>

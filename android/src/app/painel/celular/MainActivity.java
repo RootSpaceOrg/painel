@@ -22,12 +22,15 @@ public class MainActivity extends Activity {
     private WebView web;
     private String open; // atalho pedido por um widget antes de a tela ficar pronta
     private boolean ready;
+    private java.util.function.Consumer<Boolean> blur;
+    private static MainActivity now;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF07161A);
+        web.setBackgroundColor(0); // o papel de parede aparece por trás (styles.xml)
+        web.getSettings().setTextZoom(Math.min(130, Math.round(getResources().getConfiguration().fontScale * 100)));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
@@ -54,14 +57,46 @@ public class MainActivity extends Activity {
         });
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         setContentView(web);
-        ((android.view.View) web.getParent()).setBackgroundColor(0xFF0C2A30);
+        glass();
         open = getIntent().getStringExtra("abrir");
+        Glass.place(this, getIntent());
         web.loadUrl("https://" + HOST + "/mobile.html");
         Sync.schedule(this);
     }
 
     @Override
-    protected void onNewIntent(Intent i) { super.onNewIntent(i); open = i.getStringExtra("abrir"); runShortcut(); }
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); open = i.getStringExtra("abrir"); Glass.place(this, i); runShortcut(); }
+
+    /** Papel de parede desfocado e escurecido por igual. Sem desfoque (Android antigo, economia de bateria), escurece mais. */
+    private void glass() {
+        android.view.View back = (android.view.View) web.getParent();
+        back.setBackgroundColor(0xB3101012);
+        if (Build.VERSION.SDK_INT < 31) return;
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        android.view.WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.setBlurBehindRadius(70);
+        getWindow().setAttributes(p);
+        blur = on -> back.setBackgroundColor(on ? 0x8C101012 : 0xB3101012);
+        getWindowManager().addCrossWindowBlurEnabledListener(blur);
+    }
+
+    // o desfoque dos widgets lê o papel de parede: primeiro fotos (janela do Android), depois arquivos (tela de ajustes)
+    private void askFiles() { if (!Glass.files()) settings(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION); }
+    private void settings(String screen) { startActivity(new Intent(screen, Uri.parse("package:" + getPackageName()))); }
+    @Override
+    public void onRequestPermissionsResult(int code, String[] what, int[] got) {
+        if (Glass.photos(this)) askFiles();
+        else if (got.length > 0 && !shouldShowRequestPermissionRationale(Glass.PHOTOS)) settings(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS); // o Android não pergunta mais
+    }
+
+    /** Conta à tela o que mudou. */
+    static void tell(String fn, String... args) {
+        MainActivity a = now;
+        if (a == null) return;
+        StringBuilder js = new StringBuilder("window." + fn + "&&window." + fn + "(");
+        for (int i = 0; i < args.length; i++) js.append(i > 0 ? "," : "").append(org.json.JSONObject.quote(args[i]));
+        a.runOnUiThread(() -> a.web.evaluateJavascript(js.append(")").toString(), null));
+    }
 
     private void runShortcut() {
         if (!ready || open == null) return;
@@ -69,7 +104,8 @@ public class MainActivity extends Activity {
         open = null;
     }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); now = this; Update.look(this); tell("painelVidro", Glass.state(this)); }
+    @Override protected void onDestroy() { if (now == this) now = null; if (blur != null) getWindowManager().removeCrossWindowBlurEnabledListener(blur); super.onDestroy(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); Sync.now(this); } // saiu do app: os widgets acompanham
 
     @SuppressWarnings("deprecation")
@@ -89,7 +125,15 @@ public class MainActivity extends Activity {
             Sync.now(MainActivity.this);
         }
         @JavascriptInterface
-        public void pronto() { runOnUiThread(() -> { ready = true; runShortcut(); }); }
+        public void pronto() { runOnUiThread(() -> { ready = true; runShortcut(); Update.look(MainActivity.this); }); }
+        @JavascriptInterface
+        public String vidro() { return Glass.state(MainActivity.this); }
+        @JavascriptInterface
+        public void ligarVidro() { runOnUiThread(() -> { if (Glass.photos(MainActivity.this)) askFiles(); else requestPermissions(new String[]{Glass.PHOTOS}, 1); }); }
+        @JavascriptInterface
+        public String versao() { return Update.name(MainActivity.this); }
+        @JavascriptInterface
+        public void atualizar() { Update.install(MainActivity.this); }
         @JavascriptInterface
         public void abrirClaude() { runOnUiThread(() -> { try { startActivity(claude(MainActivity.this)); } catch (ActivityNotFoundException ignored) { } }); }
     }
