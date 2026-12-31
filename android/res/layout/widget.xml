@@ -3,8 +3,8 @@
     <ImageView android:id="@+id/img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/glass" />
     <!-- áreas de toque por cima do desenho: atualizar (canto de cima) e falar com o Claude (canto de baixo) -->
     <TextView android:id="@+id/refresh" android:layout_width="48dp" android:layout_height="40dp" android:layout_gravity="top|end" android:gravity="center"
-        android:text="↻" android:textSize="17sp" android:textColor="#99E9F4EC" android:contentDescription="Atualizar" />
+        android:text="↻" android:textSize="17sp" android:textColor="#B3FFFFFF" android:contentDescription="Atualizar" />
     <TextView android:id="@+id/talk" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_gravity="bottom|end" android:layout_margin="8dp"
         android:background="@drawable/pill" android:gravity="center" android:paddingStart="14dp" android:paddingEnd="14dp" android:text="Falar"
-        android:textSize="14sp" android:textStyle="bold" android:textColor="#07161A" android:contentDescription="Falar com o Claude" android:visibility="gone" />
+        android:textSize="14sp" android:textStyle="bold" android:textColor="#141416" android:contentDescription="Falar com o Claude" android:visibility="gone" />
 </FrameLayout>

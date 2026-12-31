@@ -89,14 +89,14 @@
   .down { color: var(--teal); }
   .up { color: var(--amber); }
   .chart { flex: 1; min-height: 90px; display: flex; gap: 4px; }
-  .week { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; border-radius: 10px; background: rgba(190, 240, 225, 0.045); padding: 16px 3px 5px; }
-  .week:last-child { background: rgba(127, 224, 208, 0.11); }
+  .week { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; border-radius: 10px; background: rgb(var(--tint) / 0.045); padding: 16px 3px 5px; }
+  .week:last-child { background: rgb(var(--accent) / 0.11); }
   .plot { position: relative; flex: 1; width: 100%; min-height: 0; }
   .plot i { position: absolute; }
   .dot { width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--text); opacity: 0.45; }
   .avg { left: 4%; right: 4%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--teal); }
   .avg.up { background: var(--amber); }
-  .al { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(-19px); font-size: 11px; font-weight: 600; text-shadow: 0 1px 4px #07161a, 0 0 2px #07161a; }
+  .al { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(-19px); font-size: 11px; font-weight: 600; text-shadow: 0 1px 4px var(--ink), 0 0 2px var(--ink); }
   .wd { font-size: 10.5px; height: 15px; letter-spacing: -0.05em; }
   .wl { font-size: 10.5px; color: var(--muted); }
   .foot { margin: 0; font-size: 14px; }

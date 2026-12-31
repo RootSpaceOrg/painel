@@ -20,9 +20,13 @@
   // atalhos dos widgets da tela inicial
   (window as any).painelAbrir = (what: string) => { if (what === 'peso') fitUi.weight = true; if (what === 'refeicao') fitUi.log = { mealId: null }; };
   $effect(() => { if (fit.ready) native?.pronto(); });
+
+  // versão nova: o Android procura ao abrir e avisa aqui
+  let update = $state({ version: '', step: '', error: '' });
+  (window as any).painelVersao = (version: string) => { if (!update.step) update = { version, step: '', error: '' }; };
+  (window as any).painelPasso = (step: string, error = '') => { update.step = step; update.error = error; };
 </script>
 
-<div class="bg"></div>
 {#if !fit.ready}
   <div class="empty">Carregando…</div>
 {:else if !fit.linked}
@@ -30,13 +34,22 @@
 {:else}
   <main>
     {#if fit.offline}<button class="off" onclick={() => sync()}>Sem conexão. O que você lançar sobe depois. Tentar agora</button>{/if}
+    {#if update.version}
+      <section class="glass card up" role="status">
+        <div class="row"><span class="grow"><b>Versão {update.version} disponível</b></span>
+          <button class="primary" disabled={!!update.step} onclick={() => { update.error = ''; native.atualizar(); }}>{update.step || 'Atualizar'}</button></div>
+        {#if update.error}<span class="err" role="alert">{update.error}</span>
+        {:else if update.step}<span class="muted">O app fecha para trocar de versão. É só abrir de novo.</span>{/if}
+      </section>
+    {/if}
     {#each WIDGETS as w (w.id)}
       <section class="glass card" style="height:{w.height}">
         {#if w.label}<button class="title label" onclick={() => (open = w.id)}>{w.label} <span aria-hidden="true">›</span></button>{/if}
-        <div class="body"><w.comp /></div>
+        <div class="body"><w.comp {...w.props} /></div>
       </section>
     {/each}
     <section class="glass card"><FitLink /></section>
+    {#if native?.versao}<span class="ver muted">Versão {native.versao()}</span>{/if}
   </main>
   <nav class="glass">
     <button onclick={() => (fitUi.log = { mealId: null })}><Icon name="plus" />Lançar</button>
@@ -45,30 +58,37 @@
   </nav>
   {#if card}
     <div class="full"><header><b>{card.label}</b><button class="ghost icon" aria-label="Fechar" onclick={() => (open = null)}><Icon name="x" /></button></header>
-      <div class="fb"><card.comp expanded /></div></div>
+      <div class="fb"><card.comp expanded {...card.props} /></div></div>
   {/if}
   {#if fitUi.log}<FitLogModal />{/if}
   {#if fitUi.weight}<FitWeightModal />{/if}
 {/if}
 
 <style>
-  .bg { position: fixed; inset: 0; z-index: -1; background:
-    radial-gradient(80% 40% at 10% 8%, rgba(77, 171, 247, 0.32), transparent 70%), radial-gradient(70% 35% at 100% 38%, rgba(255, 212, 59, 0.16), transparent 70%),
-    radial-gradient(80% 40% at 0% 88%, rgba(255, 107, 107, 0.2), transparent 70%), linear-gradient(180deg, #0c2a30, #07161a); }
-  main { height: 100%; overflow-y: auto; padding: 12px 12px 92px; display: flex; flex-direction: column; gap: 12px; }
+  /* Vidro neutro: a cor vem só do papel de parede (que o Android mostra desfocado atrás) e dos dados */
+  :global(:root) { --ink: #141416; --tint: 255 255 255; --accent: 244 244 247; --teal: #f4f4f7; --leaf: #f4f4f7; --sheet: rgba(24, 24, 27, 0.97);
+    --glass: rgba(20, 20, 22, 0.48); --glass-strong: rgba(24, 24, 27, 0.92); --line: rgba(255, 255, 255, 0.13); --line-strong: rgba(255, 255, 255, 0.26);
+    --text: #fafafa; --muted: rgba(255, 255, 255, 0.74); --faint: rgba(255, 255, 255, 0.55); }
+  :global(html), :global(body) { background: transparent; }
+  :global(.glass) { backdrop-filter: blur(18px); }
+  main { height: 100%; overflow: hidden auto; padding: 12px 12px 92px; display: flex; flex-direction: column; gap: 12px; }
   .card { flex: none; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .card :global(.acts) { display: none; } /* a barra de baixo já tem os dois */
-  .body { flex: 1; min-height: 0; }
+  .body { flex: 1; min-width: 0; min-height: 0; }
   .title { align-self: flex-start; background: none; border: 0; padding: 4px 0; font-size: 12px; color: var(--muted); }
+  .up { font-size: 14px; }
+  .up button { padding: 10px 16px; }
+  .err { color: var(--danger); font-size: 13px; }
+  .ver { text-align: center; font-size: 12px; }
   .first { justify-content: center; }
   .box { padding: 24px; display: grid; gap: 14px; }
   h1, p { margin: 0; }
   .off { flex: none; background: rgba(232, 194, 124, 0.16); color: var(--amber); font-size: 13px; padding: 10px; }
-  nav { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 8px; padding: 8px; border-radius: 22px; background: rgba(8, 30, 34, 0.86); }
+  nav { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 8px; padding: 8px; border-radius: 22px; background: rgba(28, 28, 31, 0.78); }
   nav button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 16px; padding: 0 8px; }
   nav .talk { flex: 1.7; background: var(--teal); color: var(--ink); border: 0; font-weight: 700; }
   .sc { font-size: 17px; }
-  .full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #0a2226; }
+  .full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #18181b; }
   .full header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 18px; }
   .fb { flex: 1; min-height: 0; padding: 0 16px 16px; overflow-y: auto; }
 </style>

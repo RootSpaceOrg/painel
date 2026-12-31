@@ -41,7 +41,7 @@
   .none button { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 16px; }
   .none :global(svg) { width: 15px; height: 15px; }
   ul { height: 100%; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .item { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; text-align: left; border-radius: 12px; background: rgba(190, 240, 225, 0.05); border-color: transparent; }
+  .item { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; text-align: left; border-radius: 12px; background: rgb(var(--tint) / 0.05); border-color: transparent; }
   .item:hover { border-color: var(--line-strong); }
   .l1 { display: flex; align-items: baseline; gap: 8px; }
   .nm { font-size: 14.5px; font-weight: 600; }

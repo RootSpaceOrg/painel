@@ -76,11 +76,11 @@
   .days { flex: 1; min-height: 90px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .day { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 1px 5px; min-width: 0; min-height: 0; border-radius: 12px; background: transparent; border-color: transparent; }
   .day:disabled { opacity: 1; }
-  .day.sel { background: rgba(190, 240, 225, 0.08); border-color: var(--line-strong); }
+  .day.sel { background: rgb(var(--tint) / 0.08); border-color: var(--line-strong); }
   .k { font-size: 10.5px; height: 14px; letter-spacing: -0.04em; }
   .col { position: relative; flex: 1; width: 100%; max-width: 34px; min-height: 0; }
   .col i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 8px; }
-  .goal { background: rgba(190, 240, 225, 0.09); border-top: 2px solid rgba(233, 244, 236, 0.55); }
+  .goal { background: rgb(var(--tint) / 0.09); border-top: 2px solid rgba(233, 244, 236, 0.55); }
   .eat { display: flex; flex-direction: column; gap: 1px; overflow: hidden; transition: height 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
   .g { font-size: 10px; color: var(--faint); letter-spacing: -0.04em; }
   .n { font-size: 12px; color: var(--muted); }
@@ -89,8 +89,8 @@
   .x .n { font-size: 15px; }
   .x .col { max-width: 80px; }
   .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
-  .chip { padding: 2px 10px; border-radius: 999px; font-weight: 600; background: rgba(190, 240, 225, 0.12); }
+  .chip { padding: 2px 10px; border-radius: 999px; font-weight: 600; background: rgb(var(--tint) / 0.12); }
   .chip.up { background: rgba(232, 194, 124, 0.22); color: var(--amber); }
-  .chip.down, .chip.ok { background: rgba(127, 224, 208, 0.18); color: var(--teal); }
+  .chip.down, .chip.ok { background: rgb(var(--accent) / 0.18); color: var(--teal); }
   .avg { display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; padding-top: 8px; border-top: 1px solid var(--line); }
 </style>

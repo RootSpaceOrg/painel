@@ -3,7 +3,7 @@
 // A chave de assinatura fica em segredos/ (fora do git). Perdeu a chave: o celular precisa desinstalar para instalar de novo.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url)), root = dirname(here), out 
 const bt = join(home, 'Sdk/build-tools/36.0.0'), jar = join(home, 'Sdk/platforms/android-36/android.jar'), jdk = join(home, 'jdk'), java = join(jdk, 'bin/java.exe');
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit', env: { ...process.env, JAVA_HOME: jdk } });
 const files = (dir, end) => readdirSync(dir, { recursive: true }).map(f => join(dir, f)).filter(f => f.endsWith(end));
-const version = JSON.parse(readFileSync(join(root, 'app/package.json'), 'utf8')).version, [a, b, c] = version.split('.').map(Number);
+const version = process.env.VERSAO || JSON.parse(readFileSync(join(root, 'app/package.json'), 'utf8')).version, // VERSAO: só para testar a atualização
+  [a, b, c] = version.split('.').map(Number);
 
 for (const d of ['gen', 'cls', 'dex', 'assets']) { rmSync(join(out, d), { recursive: true, force: true }); mkdirSync(join(out, d), { recursive: true }); }
 if (!existsSync(join(out, 'www/mobile.html'))) throw new Error('Rode antes: npm run build:celular, em app/');
@@ -36,4 +37,5 @@ run(java, ['-jar', join(bt, 'lib/apksigner.jar'), 'sign', '--ks', ks, '--ks-pass
 run(java, ['-jar', join(bt, 'lib/apksigner.jar'), 'verify', '--min-sdk-version', '28', apk]);
 mkdirSync(join(root, 'server/dist'), { recursive: true });
 copyFileSync(apk, join(root, 'server/dist/painel.apk')); // o servidor entrega em /app, com a frase
+writeFileSync(join(root, 'server/dist/painel.json'), JSON.stringify({ versao: version, codigo: a * 10000 + b * 100 + c, sha256: createHash('sha256').update(readFileSync(apk)).digest('hex') }));
 console.log(`${apk} (${Math.round(statSync(apk).size / 1024)} KB)`);

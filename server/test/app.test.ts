@@ -8,7 +8,7 @@ import { monday, shiftDay } from '../../app/src/lib/fit.ts';
 import { today } from '../../app/src/lib/util.ts';
 
 function setup() {
-  const h = app(memoryStore(), { secret: 's', phraseHash: hashPhrase('Mata verde, café 42') });
+  const h = app(memoryStore(), { secret: 's', phraseHash: hashPhrase('Mata verde, café 42') }, () => Buffer.from('apk'), () => ({ versao: '9.9.9', codigo: 90909, sha256: 'x' }));
   const call = async (method: string, path: string, body?: any, token?: string) => {
     const [p, q] = path.split('?');
     const r = await h({ method, path: p, query: new URLSearchParams(q), headers: { host: 'x.y', authorization: token && `Bearer ${token}` }, body: body instanceof URLSearchParams ? body.toString() : body ? JSON.stringify(body) : '' });
@@ -21,6 +21,13 @@ function setup() {
   };
   return { call, login, tool };
 }
+
+test('atualização do app do celular só com a chave do aparelho', async () => {
+  const { call, login } = setup(), t = await login();
+  for (const p of ['/api/app', '/api/app/apk']) assert.equal((await call('GET', p)).status, 401);
+  assert.equal((await call('GET', '/api/app', undefined, t)).json().codigo, 90909);
+  assert.equal((await call('GET', '/api/app/apk', undefined, t)).text, 'apk');
+});
 
 test('sem chave nada abre, e frase errada trava depois de 10', async () => {
   const { call } = setup();

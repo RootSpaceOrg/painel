@@ -13,6 +13,7 @@ export interface Res { status: number; headers: Record<string, string>; body: st
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, mcp-protocol-version, mcp-session-id', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const json = (v: unknown, status = 200, headers = {}): Res => ({ status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS, ...headers }, body: JSON.stringify(v) });
 const html = (body: string, status = 200): Res => ({ status, body, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer' } });
+const download = (body: Buffer): Res => ({ status: 200, body, headers: { 'content-type': 'application/vnd.android.package-archive', 'content-disposition': 'attachment; filename="painel.apk"', 'cache-control': 'no-store' } });
 const WAIT = 'Muitas tentativas. Espere 15 minutos.', WRONG = 'A frase não confere.';
 
 const INSTRUCTIONS = `Acompanhamento de alimentação e peso do Gustavo, que quer emagrecer. Os dados aparecem no painel do computador e no app do celular.
@@ -20,7 +21,7 @@ Quando ele contar o que comeu, calcule calorias e macros de cada item, grave com
 A semana vai de segunda a domingo. As metas por dia somam a meta da semana (distribuir_semana). Tudo é ajustável em conversa: mudar_metas, distribuir_semana. Mudança de meta só quando ele pedir ou aceitar.`;
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
-export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null) {
+export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null, release?: () => unknown) {
   const a = auth(cfg, store);
 
   async function rpc(m: any) {
@@ -95,7 +96,7 @@ export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null) {
         case 'POST /app': {
           const r = await a.checkPhrase(form().get('frase') ?? ''), file = r === 'ok' ? apk?.() : null;
           if (r !== 'ok' || !file) return html(phrasePage({ title: 'Painel no celular', text: 'Digite a frase de acesso para baixar o app para Android.', button: 'Baixar', error: r === 'espere' ? WAIT : r === 'errada' ? WRONG : 'O app ainda não está aqui.' }), r === 'ok' ? 404 : 401);
-          return { status: 200, headers: { 'content-type': 'application/vnd.android.package-archive', 'content-disposition': 'attachment; filename="painel.apk"', 'cache-control': 'no-store' }, body: file };
+          return download(file);
         }
         case 'POST /api/entrar': {
           const r = await a.checkPhrase(String(body().frase ?? ''));
@@ -103,9 +104,11 @@ export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null) {
         }
       }
       // daqui para baixo, só com chave
-      if (!['GET /api/resumo', 'GET /api/mudancas', 'POST /api/mudancas', 'POST /mcp', 'GET /mcp', 'DELETE /mcp'].includes(route)) return json({ erro: 'Não existe.' }, 404);
+      if (!['GET /api/app', 'GET /api/app/apk', 'GET /api/resumo', 'GET /api/mudancas', 'POST /api/mudancas', 'POST /mcp', 'GET /mcp', 'DELETE /mcp'].includes(route)) return json({ erro: 'Não existe.' }, 404);
       if (!a.valid(q.headers.authorization)) return json({ error: 'invalid_token' }, 401, { 'www-authenticate': `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource"` });
       switch (route) {
+        case 'GET /api/app': { const v = release?.(); return v ? json(v) : json({ erro: 'O app ainda não está aqui.' }, 404); } // atualização de dentro do app
+        case 'GET /api/app/apk': { const file = apk?.(); return file ? download(file) : json({ erro: 'O app ainda não está aqui.' }, 404); }
         case 'GET /api/resumo': { // para os widgets do celular: a semana já calculada
           const db = await allOf(store), days = daysOf(db), w = weekSummary(db, days, monday(today()), today());
           return json({

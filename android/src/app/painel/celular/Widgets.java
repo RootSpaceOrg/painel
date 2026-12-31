@@ -27,7 +27,7 @@ import org.json.JSONObject;
 
 /** Widgets da tela inicial, desenhados num bitmap (o Android não dá anel nem barra colorida pronta). Os números vêm calculados do servidor. */
 public final class Widgets {
-    static final int PROT = 0xFFFFD43B, FAT = 0xFFFF6B6B, CARB = 0xFF4DABF7, TEAL = 0xFF7FE0D0, AMBER = 0xFFE8C27C, TEXT = 0xFFE9F4EC, MUTED = 0xB3E1F2E8, TRACK = 0x24BEF0E1;
+    static final int PROT = 0xFFFFD43B, FAT = 0xFFFF6B6B, CARB = 0xFF4DABF7, GOOD = 0xFFF4F4F7, AMBER = 0xFFE8C27C, TEXT = 0xFFFAFAFA, MUTED = 0xC7FFFFFF, TRACK = 0x2BFFFFFF;
     static final String REFRESH = "app.painel.celular.ATUALIZAR";
     static final String[] DAYS = {"seg", "ter", "qua", "qui", "sex", "sáb", "dom"};
     private static final Class<?>[] ALL = {Hoje.class, Semana.class, Peso.class};
@@ -72,8 +72,12 @@ public final class Widgets {
     /** Desenha e devolve a descrição em texto (leitor de tela). */
     static String paint(Canvas c, int w, int h, Class<?> kind, String json) {
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bg.setShader(new LinearGradient(0, 0, w, h, new int[]{0xE0164048, 0xE00A2226, 0xE0201F3A}, null, Shader.TileMode.CLAMP));
+        // vidro neutro: cinza fumê que deixa passar a cor do papel de parede, com um fio de luz na borda
+        bg.setColor(0xBF161618);
         c.drawRoundRect(0, 0, w, h, 24, 24, bg);
+        bg.setStyle(Paint.Style.STROKE); bg.setStrokeWidth(1);
+        bg.setShader(new LinearGradient(0, 0, 0, h, 0x4DFFFFFF, 0x1AFFFFFF, Shader.TileMode.CLAMP));
+        c.drawRoundRect(0.5f, 0.5f, w - 0.5f, h - 0.5f, 23.5f, 23.5f, bg);
         try {
             if (json == null) return note(c, w, h, "Abra o Painel e ligue com a frase");
             JSONObject r = new JSONObject(json);
@@ -126,7 +130,7 @@ public final class Widgets {
         double max = 1, saldo = r.getDouble("saldo"), adjust = r.getDouble("ajuste");
         for (int i = 0; i < 7; i++) { JSONObject d = days.getJSONObject(i); max = Math.max(max, Math.max(d.getJSONObject("meta").getDouble("kcal"), d.getJSONObject("comido").getDouble("kcal"))); }
         String head = Math.abs(saldo) < 30 ? "Na meta até aqui" : n(Math.abs(saldo)) + " kcal " + (saldo > 0 ? "acima" : "abaixo");
-        text(c, head, 16, 27, 15, saldo > 30 ? AMBER : TEAL, true, Paint.Align.LEFT, w - 70);
+        text(c, head, 16, 27, 15, saldo > 30 ? AMBER : GOOD, true, Paint.Align.LEFT, w - 70);
         String tip = Math.abs(adjust) >= 20 ? "Para fechar: " + n(Math.abs(adjust)) + (adjust < 0 ? " a menos" : " a mais") + " por dia" : "";
         boolean showTip = h >= 130 && !tip.isEmpty();
         if (showTip) text(c, tip, 16, 44, 12, MUTED, false, Paint.Align.LEFT, w - 32);
@@ -145,8 +149,8 @@ public final class Widgets {
                 for (int k = 0; k < 3; k++) { float hh = (float) (parts[k] / kcal) * (bottom - ey); p.setColor(cs[k]); c.drawRect(l, yy - hh, rr, yy, p); yy -= hh; }
                 c.restore();
             }
-            p.setColor(0xA6E9F4EC); c.drawRect(l, gy - 1, rr, gy + 1, p);
-            text(c, DAYS[i], cx, h - 10, 11.5f, i == today ? TEAL : MUTED, i == today, Paint.Align.CENTER, col);
+            p.setColor(0xA6FFFFFF); c.drawRect(l, gy - 1, rr, gy + 1, p);
+            text(c, DAYS[i], cx, h - 10, 11.5f, i == today ? GOOD : MUTED, i == today, Paint.Align.CENTER, col);
         }
         return "Semana: " + head + ". " + tip;
     }
@@ -157,7 +161,7 @@ public final class Widgets {
         String avg = kg(cur.getDouble("avg"), 1), delta = cur.isNull("delta") ? "" : (cur.getDouble("delta") > 0 ? "+" : cur.getDouble("delta") < 0 ? "−" : "") + kg(Math.abs(cur.getDouble("delta")), 2) + " kg";
         text(c, "Média da semana", 16, 26, 12, MUTED, false, Paint.Align.LEFT, w - 64);
         text(c, avg, 16, 60, 32, TEXT, true, Paint.Align.LEFT, w * 0.5f);
-        text(c, delta, w - 16, 58, 16, cur.optDouble("delta", 0) > 0 ? AMBER : TEAL, true, Paint.Align.RIGHT, w * 0.45f);
+        text(c, delta, w - 16, 58, 16, cur.optDouble("delta", 0) > 0 ? AMBER : GOOD, true, Paint.Align.RIGHT, w * 0.45f);
         float top = 82, bottom = h - 26;
         if (bottom - top > 14) {
             double lo = 1e9, hi = -1e9;
@@ -168,7 +172,7 @@ public final class Widgets {
             for (int i = 0; i < ws.length(); i++) {
                 JSONObject x = ws.getJSONObject(i);
                 float y = top + (float) ((hi - x.getDouble("avg")) / span) * (bottom - top - 8), l = 12 + col * i;
-                p.setColor(x.optDouble("delta", 0) > 0 ? AMBER : TEAL);
+                p.setColor(x.optDouble("delta", 0) > 0 ? AMBER : GOOD);
                 c.drawRoundRect(l + 4, y, l + col - 4, y + 5, 2.5f, 2.5f, p);
                 String m = x.getString("mon");
                 text(c, m.substring(8) + "/" + m.substring(5, 7), l + col / 2, h - 10, 10.5f, MUTED, false, Paint.Align.CENTER, col);
