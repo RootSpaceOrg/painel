@@ -23,7 +23,7 @@ Depois de instalado, o Painel avisa no topo da tela quando sai versão nova (e h
 
 ### Academia no celular e por voz
 Um banco só, três portas: este painel, o app Android e um conector (MCP) para o Claude.
-- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets Hoje, Semana e Peso. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**.
+- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets Hoje, Semana e Peso. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**. O desfoque dos widgets é opcional e pede duas permissões (fotos e todos os arquivos), só para ler o papel de parede.
 - **Claude**: Configurações → Conectores → adicionar conector personalizado com `<endereço do servidor>/mcp`; autorize com a frase.
   Depois é só falar: "comi três ovos e 15 g de requeijão light no café", "pesei 86,4", "deixa 600 calorias a mais na sexta".
 

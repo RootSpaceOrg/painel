@@ -37,7 +37,7 @@ public final class Widgets {
     static class Base extends AppWidgetProvider {
         @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { Sync.schedule(c); Sync.now(c); for (int id : ids) draw(c, m, id, getClass()); }
         @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { draw(c, m, id, getClass()); }
-        @Override public void onReceive(Context c, Intent i) { if (REFRESH.equals(i.getAction())) Sync.now(c); else super.onReceive(c, i); }
+        @Override public void onReceive(Context c, Intent i) { if (REFRESH.equals(i.getAction())) { Glass.place(c, i); Sync.now(c); } else super.onReceive(c, i); }
     }
 
     static void drawAll(Context c) {
@@ -53,26 +53,24 @@ public final class Widgets {
         Canvas cv = new Canvas(b);
         cv.scale(d, d);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+        Glass.paint(cv, c, id, w, h);
         String say = paint(cv, w, h, kind, c.getSharedPreferences("painel", Context.MODE_PRIVATE).getString("resumo", null));
         v.setImageViewBitmap(R.id.img, b);
         v.setContentDescription(R.id.img, say);
-        int f = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT, code = kind == Peso.class ? 1 : 0;
-        Intent app = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (code == 1) app.putExtra("abrir", "peso");
+        // mutável: ao toque, o Android acrescenta onde o widget está na tela (Glass.place). O destino é sempre uma tela deste app
+        int f = PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0), code = id * 4;
+        Intent app = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("widget", id);
+        if (kind == Peso.class) app.putExtra("abrir", "peso");
         v.setOnClickPendingIntent(R.id.img, PendingIntent.getActivity(c, code, app, f));
-        v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(c, 2, new Intent(c, kind).setAction(REFRESH), f));
+        v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(c, code + 1, new Intent(c, kind).setAction(REFRESH).putExtra("widget", id).putExtra("largura", Math.round(w * c.getResources().getDisplayMetrics().density)), f));
         boolean talk = kind == Hoje.class && w >= 220 && h >= 150;
         v.setViewVisibility(R.id.talk, talk ? View.VISIBLE : View.GONE);
-        if (talk) v.setOnClickPendingIntent(R.id.talk, PendingIntent.getActivity(c, 3, MainActivity.claude(c), f));
+        if (talk) v.setOnClickPendingIntent(R.id.talk, PendingIntent.getActivity(c, code + 2, MainActivity.claude(c), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         m.updateAppWidget(id, v);
     }
 
     /** Desenha e devolve a descrição em texto (leitor de tela). */
     static String paint(Canvas c, int w, int h, Class<?> kind, String json) {
-        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        // vidro neutro: cinza fumê que deixa passar a cor do papel de parede. Sem borda: cada celular corta os cantos do seu jeito e ela ficava incompleta
-        bg.setColor(0xBF161618);
-        c.drawRoundRect(0, 0, w, h, 24, 24, bg);
         try {
             if (json == null) return note(c, w, h, "Abra o Painel e ligue com a frase");
             JSONObject r = new JSONObject(json);

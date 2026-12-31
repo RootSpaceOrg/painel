@@ -21,11 +21,25 @@
   (window as any).painelAbrir = (what: string) => { if (what === 'peso') fitUi.weight = true; if (what === 'refeicao') fitUi.log = { mealId: null }; };
   $effect(() => { if (fit.ready) native?.pronto(); });
 
+  // desfoque dos widgets: precisa de uma permissão do Android, que a pessoa liga uma vez
+  let glass = $state<string>(native?.vidro?.() ?? ''), later = $state(!!localStorage.getItem('vidro:depois'));
+  (window as any).painelVidro = (s: string) => (glass = s);
+  const notNow = () => { later = true; localStorage.setItem('vidro:depois', '1'); };
+
   // versão nova: o Android procura ao abrir e avisa aqui
   let update = $state({ version: '', step: '', error: '' });
   (window as any).painelVersao = (version: string) => { if (!update.step) update = { version, step: '', error: '' }; };
   (window as any).painelPasso = (step: string, error = '') => { update.step = step; update.error = error; };
 </script>
+
+{#snippet blur()}
+  <section class="glass card up">
+    <b>Desfoque nos widgets</b>
+    <span class="muted">O Android só deixa ler o papel de parede com duas permissões: fotos ("Permitir tudo") e acesso a todos os arquivos. O Painel usa só o papel de parede, e a imagem não sai do celular.</span>
+    <div class="row"><button class="primary" onclick={() => native.ligarVidro()}>Ligar</button>
+      {#if !later}<button class="ghost" onclick={notNow}>Agora não</button>{/if}</div>
+  </section>
+{/snippet}
 
 {#if !fit.ready}
   <div class="empty">Carregando…</div>
@@ -42,6 +56,7 @@
         {:else if update.step}<span class="muted">O app fecha para trocar de versão. É só abrir de novo.</span>{/if}
       </section>
     {/if}
+    {#if glass === 'pedir' && !later}{@render blur()}{/if}
     {#each WIDGETS as w (w.id)}
       <section class="glass card" style="height:{w.height}">
         {#if w.label}<button class="title label" onclick={() => (open = w.id)}>{w.label} <span aria-hidden="true">›</span></button>{/if}
@@ -49,6 +64,7 @@
       </section>
     {/each}
     <section class="glass card"><FitLink /></section>
+    {#if glass === 'pedir' && later}{@render blur()}{/if}
     {#if native?.versao}<span class="ver muted">Versão {native.versao()}</span>{/if}
   </main>
   <nav class="glass">

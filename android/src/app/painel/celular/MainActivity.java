@@ -59,12 +59,13 @@ public class MainActivity extends Activity {
         setContentView(web);
         glass();
         open = getIntent().getStringExtra("abrir");
+        Glass.place(this, getIntent());
         web.loadUrl("https://" + HOST + "/mobile.html");
         Sync.schedule(this);
     }
 
     @Override
-    protected void onNewIntent(Intent i) { super.onNewIntent(i); open = i.getStringExtra("abrir"); runShortcut(); }
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); open = i.getStringExtra("abrir"); Glass.place(this, i); runShortcut(); }
 
     /** Papel de parede desfocado e escurecido por igual. Sem desfoque (Android antigo, economia de bateria), escurece mais. */
     private void glass() {
@@ -79,7 +80,16 @@ public class MainActivity extends Activity {
         getWindowManager().addCrossWindowBlurEnabledListener(blur);
     }
 
-    /** Conta à tela sobre a atualização. */
+    // o desfoque dos widgets lê o papel de parede: primeiro fotos (janela do Android), depois arquivos (tela de ajustes)
+    private void askFiles() { if (!Glass.files()) settings(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION); }
+    private void settings(String screen) { startActivity(new Intent(screen, Uri.parse("package:" + getPackageName()))); }
+    @Override
+    public void onRequestPermissionsResult(int code, String[] what, int[] got) {
+        if (Glass.photos(this)) askFiles();
+        else if (got.length > 0 && !shouldShowRequestPermissionRationale(Glass.PHOTOS)) settings(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS); // o Android não pergunta mais
+    }
+
+    /** Conta à tela o que mudou. */
     static void tell(String fn, String... args) {
         MainActivity a = now;
         if (a == null) return;
@@ -94,7 +104,7 @@ public class MainActivity extends Activity {
         open = null;
     }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); now = this; Update.look(this); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); now = this; Update.look(this); tell("painelVidro", Glass.state(this)); }
     @Override protected void onDestroy() { if (now == this) now = null; if (blur != null) getWindowManager().removeCrossWindowBlurEnabledListener(blur); super.onDestroy(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); Sync.now(this); } // saiu do app: os widgets acompanham
 
@@ -116,6 +126,10 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void pronto() { runOnUiThread(() -> { ready = true; runShortcut(); Update.look(MainActivity.this); }); }
+        @JavascriptInterface
+        public String vidro() { return Glass.state(MainActivity.this); }
+        @JavascriptInterface
+        public void ligarVidro() { runOnUiThread(() -> { if (Glass.photos(MainActivity.this)) askFiles(); else requestPermissions(new String[]{Glass.PHOTOS}, 1); }); }
         @JavascriptInterface
         public String versao() { return Update.name(MainActivity.this); }
         @JavascriptInterface
