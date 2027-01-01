@@ -62,7 +62,7 @@
       <button class="primary" onclick={() => (picking = !picking)} aria-expanded={picking}>+ widget</button>
       {#if picking}
         <div class="menu glass">
-          {#each Object.entries(WIDGETS) as [k, d]}
+          {#each Object.entries(WIDGETS).filter(([, d]) => !d.velho) as [k, d]}
             <button class="ghost" onclick={() => add(k as WidgetType)}>{d.label}</button>
           {/each}
         </div>
@@ -96,7 +96,7 @@
   .pick > button { border-radius: 999px; }
   .menu {
     position: absolute; bottom: calc(100% + 10px); right: 0; display: flex; flex-direction: column;
-    padding: 6px; min-width: 170px; background: var(--glass-strong); z-index: 20;
+    padding: 6px; min-width: 170px; max-height: calc(100vh - 110px); overflow-y: auto; background: var(--glass-strong); z-index: 20;
   }
   .menu button { text-align: left; }
 </style>

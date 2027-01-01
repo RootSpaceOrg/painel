@@ -8,9 +8,25 @@ export interface Movimento {
   id: string; data: string; nome: string; descricao: string; valor: number; tipo: TipoMov; entrada: string | null;
   conta: string; conta_nome: string; cartao: boolean; fatura: string | null; parcela: number | null; parcelas: number | null; pendente: boolean;
   categoria: string | null; categoria_nome: string; categoria_por: QuemMarcou | null;
-  de_quem: string | null; de_outros: number; recebido: number; falta: number; // parte que é de outra pessoa, e quanto dela já voltou
+  de_quem: string | null; de_outros: number; recebido: number; falta: number; // o que é de outras pessoas, e quanto já voltou
+  partes: Parte[]; minha: number; minha_pct: number; icone: string | null;
   nota: string | null; manual: boolean; oculta: boolean; editada: boolean; pix: { id: string; valor: number }[];
 }
+/** O pedaço de uma compra que é de outra pessoa. */
+export interface Parte { quem: string | null; valor: number; pct: number; recebido: number; falta: number }
+export interface Devedor { quem: string; valor: number; recebido: number; falta: number }
+export interface Gasto { id: string; nome: string; total: number; outros: number; anterior: number; outros_antes: number } // total = seu
+export interface Futuros { total: number; minha: number; outros: number; meses: { mes: string; total: number; minha: number; outros: number }[]; pessoas: Devedor[]; itens: Movimento[] }
+export type Modo = 'meu' | 'tudo' | 'outros' | 'futuros';
+export const MODOS: { id: Modo; nome: string }[] = [{ id: 'meu', nome: 'Meu' }, { id: 'tudo', nome: 'Tudo' }, { id: 'outros', nome: 'Outras pessoas' }, { id: 'futuros', nome: 'Futuros' }];
+/** Quanto este gasto vale no modo escolhido. */
+export const noModo = (g: { total: number; outros: number }, modo: Modo) => (modo === 'meu' ? g.total : modo === 'outros' ? g.outros : g.total + g.outros);
+/** Quanto um movimento vale no modo, com sinal. Zero = não aparece nele. */
+export const noValor = (m: Movimento, modo: Modo) => {
+  if (modo === 'tudo' || modo === 'futuros') return m.valor;
+  const gasto = m.tipo === 'gasto' || (m.tipo === 'fatura' && !!m.categoria);
+  return modo === 'outros' ? (gasto ? -m.de_outros : 0) : m.tipo === 'estorno' && m.cartao ? m.valor : gasto ? -m.minha : 0;
+};
 export interface Categoria { id: string; nome: string; propria: boolean }
 export interface Caixa {
   entrou: number; saiu: number; sobra: number; guardou: number;
@@ -19,10 +35,11 @@ export interface Caixa {
 }
 export interface Fatura {
   ciclo: string; total: number; minha: number; outros: number; recebido: number; empresa: number; aberta: boolean; vence: string | null;
+  a_vir: number; gastos: { id: string; nome: string; total: number; outros: number }[]; pessoas: Devedor[]; // a_vir = parcelas desta fatura que ainda não entraram
   cartoes: { nome: string; final: string; total: number; vence: string | null }[];
 }
-export interface Divida { quem: string; falta: number; compras: { id: string; nome: string; data: string; falta: number }[] }
-export interface Palpite { pix: string; quem: string; valor: number; data: string; compras: { id: string; nome: string; data: string; valor: number }[] }
+export interface Divida { quem: string; falta: number; compras: { id: string; nome: string; data: string; falta: number; valor: number; pct: number; icone: string | null; categoria: string | null }[] }
+export interface Palpite { pix: string; quem: string; valor: number; data: string; compras: { id: string; nome: string; data: string; valor: number; quem?: string }[] }
 export interface Ativo {
   id: string; nome: string; codigo: string | null; tipo: string; tipo_nome: string; saldo: number; quantidade: number | null; aplicado: number | null; rendeu: number | null;
   emissao: string | null; vencimento: string | null; taxa: string | null; emissor: string | null; manual: boolean;
@@ -33,7 +50,8 @@ export interface Acesso { id: string; nome: string; criado: string; este: boolea
 export interface VistaFinancas {
   estado: Estado; hoje: string; mes: string; meses: string[]; saldo: number | null;
   caixa: Caixa; historico: { mes: string; entrou: number; saiu: number; faturas: number }[];
-  ciclo: string; faturas: Fatura[]; gastos: { id: string; nome: string; total: number; anterior: number }[];
+  ciclo: string; faturas: Fatura[]; gastos: Gasto[]; pessoas: Devedor[]; futuros: Futuros; icones: Record<string, string>; // ícone pronto: chave e versão
+  meses_tudo: { mes: string; total: number }[];
   passado: { mes: string; gastos: { nome: string; total: number }[] };
   receber: { total: number; pessoas: Divida[]; palpites: Palpite[] };
   movimentos: Movimento[]; ultimos: Movimento[]; categorias: Categoria[]; investido: Investido; acessos: Acesso[];

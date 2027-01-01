@@ -3,6 +3,7 @@ import { cleanId, shiftDay } from '../../../app/src/lib/fit.ts';
 import type { Estado } from '../../../app/src/lib/financas.ts';
 import type { FinDb, FinOp, FinStore } from './banco.ts';
 import { investido } from './contas.ts';
+import { completar } from './icones.ts';
 import { BancoFora, entrar, ler, type Leitura, type PluggyCfg } from './pluggy.ts';
 
 const H = 3600e3, VELHO = 6 * H, ESPERA = 0.5 * H; // a Pluggy lê o banco cerca de uma vez por dia: a cada 6 h chega
@@ -56,6 +57,12 @@ export function estado(db: FinDb, ligado: boolean, agora = Date.now()): Estado {
   const falta = e.consentimento ? Math.ceil((Date.parse(e.consentimento) - agora) / 864e5) : null;
   const vence = falta !== null && falta <= 20 ? (falta <= 0 ? 'A autorização do banco venceu. Autorize de novo no Meu Pluggy.' : `A autorização do banco vence em ${falta} ${falta === 1 ? 'dia' : 'dias'}. Renove no Meu Pluggy.`) : null;
   return { ligado, atualizar: ligado && faz(e.ultima) > VELHO && faz(e.tentou) > ESPERA, ultima: e.ultima ?? null, aviso: e.aviso ?? vence, consentimento: e.consentimento ?? null };
+}
+/** Lê o banco e, se sobrar tempo, busca os ícones das lojas novas. Ícone que falha não atrapalha nada. */
+export async function atualizar(c: { store: FinStore; chave: Chave }, hoje: string, http?: typeof fetch, icones: (s: FinStore) => Promise<unknown> = completar) {
+  const t = Date.now(), r = await sincronizar(c.store, c.chave, hoje, http);
+  if (r.ok && Date.now() - t < 15_000) await icones(c.store).catch(() => null);
+  return r;
 }
 export async function sincronizar(store: FinStore, chave: Chave, hoje: string, http?: typeof fetch): Promise<{ ok: boolean; mensagem: string }> {
   const cfg = await chave();

@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { cleanId } from '../../../app/src/lib/fit.ts';
 import { date, Invalid, num, str } from '../validate.ts';
 import type { FinDb, FinOp, FinStore } from './banco.ts';
-import { abrir, chaves, DA_COMPRA, r2, TIPOS_ATIVO } from './contas.ts';
+import { abrir, mesmo, type Chaves, DA_COMPRA, DONO, familias, type Livro, r2, regraDe, regrasDe, TIPOS_ATIVO } from './contas.ts';
 import { categorias, loja } from './categorias.ts';
 
 export type Por = 'pessoa' | 'claude';
@@ -19,13 +19,21 @@ class Obra {
   mantidos: string[] = []; // campos que a pessoa marcou e o Claude sozinho não pode trocar
   db: FinDb; por: Por;
   constructor(db: FinDb, por: Por) { this.db = db; this.por = por; }
+  private fam?: (id: string) => Chaves; private livro?: Livro;
+  chaves(id: string) { return (this.fam ??= familias(this.db))(id); }
+  /** O movimento como estava antes desta mudança, com as marcas. */
+  visto(id: string) { return (this.livro ??= abrir(this.db)).movs.find(m => m.id === id); }
   v(k: string) { return this.novo.has(k) ? this.novo.get(k) : this.db[k]; }
   poe(k: string, d: any | null) { this.novo.set(k, d); }
   /** Junta campos numa marca. null tira o campo e volta ao que o banco diz. */
   marca(k: string, campos: Record<string, any>, rotulo: string) {
     const cur = { ...(this.v(k) ?? {}) }, por = { ...(cur.por ?? {}) };
+    if (this.por === 'claude' && DONO.some(c => c in campos) && DONO.some(c => por[c] === 'pessoa')) { // o dono vale inteiro: trocar só um pedaço misturaria as duas marcas
+      const dono = `${rotulo}: de quem é`; if (!this.mantidos.includes(dono)) this.mantidos.push(dono);
+      campos = Object.fromEntries(Object.entries(campos).filter(([c]) => !DONO.includes(c)));
+    }
     for (const [c, x] of Object.entries(campos)) {
-      if (this.por === 'claude' && por[c] === 'pessoa') { this.mantidos.push(`${rotulo}: ${c}`); continue; }
+      if (this.por === 'claude' && por[c] === 'pessoa') { if (!this.mantidos.includes(`${rotulo}: ${c}`)) this.mantidos.push(`${rotulo}: ${c}`); continue; }
       if (x === null) { delete cur[c]; delete por[c]; } else { cur[c] = x; por[c] = this.por; }
     }
     this.poe(k, Object.keys(por).length ? { ...cur, por } : null);
@@ -46,18 +54,51 @@ export async function mudar(store: FinStore, por: Por, o_que: string, fn: (o: Ob
 const pega = (o: Obra, id: unknown) => { const i = idDe(id), m = o.v(`mov#${i}`); if (!m) throw new Invalid(`Não achei o movimento ${i}.`); return { id: i, m }; };
 
 // ---------- movimentos ----------
-export interface EdicaoMov { id: string; categoria?: string | null; de_quem?: string | null; valor_de_quem?: number | null; quitado?: boolean | null; tipo?: string | null; entrada?: string | null; nome?: string | null; valor?: number | null; data?: string | null; nota?: string | null; oculta?: boolean | null; sempre?: boolean }
+export interface Pessoa { quem: string; valor?: number; pct?: number }
+export interface EdicaoMov { id: string; categoria?: string | null; de_quem?: string | null; valor_de_quem?: number | null; pessoas?: Pessoa[] | null; partes_iguais?: boolean; quitado?: boolean | null; quitado_por?: string[] | null; tipo?: string | null; entrada?: string | null; nome?: string | null; valor?: number | null; data?: string | null; nota?: string | null; oculta?: boolean | null; sempre?: boolean }
+/** A divisão pedida, em frações da compra. O que não for de ninguém da lista é da pessoa. */
+function divide(ps: unknown, abs: number, iguais?: unknown): { quem: string; f: number }[] {
+  if (!Array.isArray(ps) || ps.length > 12) throw new Invalid('pessoas: mande uma lista de até 12.');
+  if (new Set(ps.map(p => cleanId(str(p?.quem, 'quem', 60)))).size !== ps.length) throw new Invalid('pessoas: o mesmo nome apareceu duas vezes.');
+  const out = ps.map(p => {
+    const quem = str(p.quem, 'quem', 60), temV = p.valor != null, temP = p.pct != null;
+    if (iguais === true) { if (temV || temP) throw new Invalid('partes_iguais: mande só os nomes, sem valor nem pct.'); return { quem, f: 1 / (ps.length + 1) }; }
+    if (temV && temP) throw new Invalid(`${quem}: mande valor ou pct, não os dois.`);
+    if (!temV && !temP && ps.length > 1) throw new Invalid(`${quem}: diga valor ou pct, ou use partes_iguais.`);
+    return { quem, f: temV ? num(p.valor, 'valor', 0.01, MAX) / abs : temP ? num(p.pct, 'pct', 0.01, 100) && Number(p.pct) / 100 : 1 };
+  });
+  const soma = out.reduce((a, p) => a + p.f, 0);
+  if (soma > 1 + 0.005 / abs + 1e-4) throw new Invalid('As partes somam mais do que a compra.');
+  return soma > 1 ? out.map(p => ({ ...p, f: p.f / soma })) : out;
+}
+/** O que gravar quando a edição fala de quem é a compra. undefined = nada muda. */
+function dono(o: Obra, e: EdicaoMov, m: any, abs: number): any[] | null | undefined {
+  const minha = () => (regraDe(regrasDe(o.db), m.desc)?.quem ? [] : null); // com regra da loja, "é minha" precisa ficar escrito
+  if (e.pessoas !== undefined) return e.pessoas === null || !e.pessoas.length ? minha() : divide(e.pessoas, abs, e.partes_iguais);
+  if (e.de_quem === undefined && e.valor_de_quem === undefined) return undefined;
+  if (e.de_quem === null) return minha();
+  const cur = o.visto(e.id), ps = (cur?.partes ?? []).filter(p => p.quem);
+  if (ps.length > 1) { // tela antiga, que só conhece uma pessoa, devolve os nomes juntos ao salvar outra coisa
+    if (e.de_quem === cur!.de_quem) return undefined;
+    if (e.de_quem === undefined) throw new Invalid('Esta compra é de mais de uma pessoa. Mande a divisão inteira em pessoas.');
+  }
+  const quem = e.de_quem !== undefined ? str(e.de_quem, 'de_quem', 60) : ps[0]?.quem;
+  if (!quem) throw new Invalid('valor_de_quem: diga também de quem é.');
+  if (e.valor_de_quem == null) return [{ quem, f: e.valor_de_quem === undefined && ps.length === 1 ? Math.min(1, ps[0].valor / abs) : 1 }];
+  return divide([{ quem, valor: e.valor_de_quem }], abs);
+}
 export const editar = (store: FinStore, por: Por, itens: EdicaoMov[]) => mudar(store, por, `editou ${itens?.length} movimento(s)`, o => {
   if (!Array.isArray(itens) || !itens.length || itens.length > 200) throw new Invalid('itens: mande de 1 a 200.');
   const cats = new Set(categorias(o.db).map(c => c.id));
   for (const e of itens) {
-    const { id, m } = pega(o, e.id), k = chaves(m, id), c: Record<string, any> = {}, so: Record<string, any> = {};
+    const { id, m } = pega(o, e.id), k = o.chaves(id), c: Record<string, any> = {}, so: Record<string, any> = {};
     const poe = (campo: string, v: any) => { (DA_COMPRA.includes(campo) ? c : so)[campo] = v; };
     const nn = <T>(v: T | null, f: (v: T) => any) => (v === null ? null : f(v as T));
     if (e.categoria !== undefined) poe('cat', nn(e.categoria, v => { if (!cats.has(v)) throw new Invalid(`Categoria "${v}" não existe.`); return v; }));
-    if (e.de_quem !== undefined) { poe('quem', nn(e.de_quem, v => str(v, 'de_quem', 60))); if (e.de_quem === null) poe('parte', null); }
-    if (e.valor_de_quem !== undefined) poe('parte', nn(e.valor_de_quem, v => num(v, 'valor_de_quem', 0.01, Math.abs(m.valor))));
-    if (e.quitado !== undefined) poe('quitado', e.quitado === false ? null : nn(e.quitado, v => sim(v, 'quitado')));
+    const ps = dono(o, e, m, Math.abs(num(e.valor ?? o.v(k.own)?.valor ?? m.valor, 'valor', -MAX, MAX)) || Math.abs(m.valor));
+    if (ps !== undefined) { c.partes = ps; c.quem = null; c.parte = null; }
+    if (e.quitado_por !== undefined) { if (e.quitado_por !== null && (!Array.isArray(e.quitado_por) || e.quitado_por.length > 12)) throw new Invalid('quitado_por: mande uma lista de nomes.'); poe('quitado', e.quitado_por?.length ? e.quitado_por.map(v => cleanId(str(v, 'quitado_por', 60))) : null); }
+    else if (e.quitado !== undefined) poe('quitado', e.quitado === false ? null : nn(e.quitado, v => sim(v, 'quitado')));
     if (e.tipo !== undefined) poe('tipo', nn(e.tipo, v => um(v, TIPOS, 'tipo')));
     if (e.entrada !== undefined) poe('entrada', nn(e.entrada, v => um(v, ENTRADAS, 'entrada')));
     if (e.nota !== undefined) poe('nota', nn(e.nota, v => str(v, 'nota', 300)));
@@ -68,8 +109,15 @@ export const editar = (store: FinStore, por: Por, itens: EdicaoMov[]) => mudar(s
     if (m.manual) { const { nome, ...resto } = campos, n = { ...m }; if (nome) n.desc = nome; for (const x in resto) if (resto[x] !== null) n[x] = resto[x]; o.poe(`mov#${id}`, n); }
     else for (const x in campos) poe(x, campos[x]);
     const rotulo = m.nome ?? m.desc;
-    if (k.own === k.compra) { if (Object.keys(c).length + Object.keys(so).length) o.marca(k.own, { ...c, ...so }, rotulo); }
-    else { if (Object.keys(c).length) o.marca(k.compra, c, rotulo); if (Object.keys(so).length) o.marca(k.own, so, rotulo); }
+    if (k.compra[0] === k.own) { if (Object.keys(c).length + Object.keys(so).length) o.marca(k.own, { ...c, ...so }, rotulo); }
+    else {
+      if (Object.keys(so).length) o.marca(k.own, so, rotulo);
+      if (Object.keys(c).length) { // parcelas: uma marca para todas. Se o banco já gerou mais de uma, todas ficam iguais
+        const ja = k.compra.filter(x => o.v(x));
+        for (const x of ja.length ? ja : [k.compra[0]]) o.marca(x, c, rotulo);
+        if (c.partes !== undefined) for (const x of k.irmas) if (DONO.some(f => o.v(x)?.[f] !== undefined)) o.marca(x, { quem: null, parte: null, partes: null }, rotulo);
+      }
+    }
     if (e.sempre) regra(o, loja(m.desc), { ...(e.categoria !== undefined ? { cat: e.categoria } : {}), ...(e.de_quem !== undefined ? { quem: e.de_quem } : {}), ...(e.tipo !== undefined ? { tipo: e.tipo } : {}) }, rotulo);
   }
 });
@@ -81,7 +129,8 @@ export const adicionar = (store: FinStore, por: Por, a: any) => mudar(store, por
   o.poe(`mov#${id}`, { conta, data: date(a.data), desc: str(a.nome, 'nome', 80), valor, manual: true });
   const c: Record<string, any> = {};
   if (a.categoria) { if (!categorias(o.db).some(x => x.id === a.categoria)) throw new Invalid(`Categoria "${a.categoria}" não existe.`); c.cat = a.categoria; }
-  if (a.de_quem) { c.quem = str(a.de_quem, 'de_quem', 60); if (a.valor_de_quem) c.parte = num(a.valor_de_quem, 'valor_de_quem', 0.01, Math.abs(valor)); }
+  if (a.pessoas?.length) c.partes = divide(a.pessoas, Math.abs(valor), a.partes_iguais);
+  else if (a.de_quem) c.partes = divide([{ quem: a.de_quem, ...(a.valor_de_quem ? { valor: a.valor_de_quem } : {}) }], Math.abs(valor));
   if (a.nota) c.nota = str(a.nota, 'nota', 300);
   if (a.tipo) c.tipo = um(a.tipo, TIPOS, 'tipo');
   if (Object.keys(c).length) o.marca(`marca#t:${id}`, c, a.nome);
@@ -104,7 +153,7 @@ function solta(o: Obra, id: string) {
 export const restaurar = (store: FinStore, por: Por, ids: unknown[]) => editar(store, por, (Array.isArray(ids) ? ids : []).map(id => ({ id: String(id), oculta: false })));
 
 /** Liga um Pix recebido às compras que ele pagou. Sem valor, cobre cada compra até o Pix acabar. Lista vazia desliga. */
-export const ligar = (store: FinStore, por: Por, pixId: unknown, compras: { id: string; valor?: number }[]) => mudar(store, por, 'ligou um Pix a compras', o => {
+export const ligar = (store: FinStore, por: Por, pixId: unknown, compras: { id: string; valor?: number; quem?: string }[]) => mudar(store, por, 'ligou um Pix a compras', o => {
   const { id, m } = pega(o, pixId);
   if (!Array.isArray(compras) || compras.length > 60) throw new Invalid('compras: mande uma lista de até 60.');
   const l = abrir(o.db), p = l.movs.find(x => x.id === id)!;
@@ -115,12 +164,16 @@ export const ligar = (store: FinStore, por: Por, pixId: unknown, compras: { id: 
     const x = l.movs.find(y => y.id === idDe(c.id, 'compra'));
     if (!x || x.valor >= 0) throw new Invalid(`A compra ${c.id} não existe ou não é uma saída.`);
     const outros = r2(x.pix.filter(q => q.id !== id).reduce((a, q) => a + q.valor, 0)), livre = r2(-x.valor - outros);
-    const valor = c.valor !== undefined ? num(c.valor, 'valor', 0.01, MAX) : r2(Math.min(resta, x.de_quem && x.de_outros > outros ? x.de_outros - outros : livre));
+    // numa compra dividida, este Pix é de quem? De quem foi dito, ou da pessoa da lista com o nome de quem pagou
+    const dela = x.partes.find(p => p.quem && (c.quem !== undefined ? cleanId(p.quem) === cleanId(str(c.quem, 'quem', 60)) : m.quem && mesmo(p.quem, m.quem)));
+    if (c.quem !== undefined && !dela) throw new Invalid(`"${x.nome}" não tem parte de ${c.quem}.`);
+    const meus = x.pix.filter(q => q.id === id).reduce((a, q) => a + q.valor, 0), daPessoa = dela && x.partes.length > 1 ? r2(Math.min(dela.falta + meus, livre)) : 0;
+    const valor = c.valor !== undefined ? num(c.valor, 'valor', 0.01, MAX) : r2(Math.min(resta, daPessoa || (x.de_quem && x.de_outros > outros ? x.de_outros - outros : livre)));
     if (valor <= 0) throw new Invalid(`O Pix não chega para "${x.nome}", ou ela já foi paga.`);
     if (valor > livre + 0.005) throw new Invalid(`"${x.nome}" só tem ${livre} em aberto.`);
     resta = r2(resta - valor);
-    if (!x.de_quem && m.quem) { const k = chaves(o.v(`mov#${x.id}`), x.id); o.marca(k.own, { quem: m.quem, parte: r2(outros + valor) }, x.nome); }
-    return { mov: x.id, valor };
+    if (!x.de_quem && m.quem) o.marca(o.chaves(x.id).own, { partes: [{ quem: m.quem, f: Math.min(1, r2(outros + valor) / -x.valor) }], quem: null, parte: null }, x.nome);
+    return { mov: x.id, valor, ...(dela && x.partes.length > 1 ? { quem: dela.quem } : {}) };
   });
   if (resta < -0.005) throw new Invalid('As compras somam mais do que o Pix.');
   if (new Set(itens.map(i => i.mov)).size !== itens.length) throw new Invalid('A mesma compra apareceu duas vezes.');
