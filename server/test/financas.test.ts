@@ -350,6 +350,31 @@ test('parcelas com o número colado no nome e datas de compra diferentes são a 
   assert.equal(abrir(await velha.all()).movs.find(m => m.id === 'p2')!.categoria, 'educacao');
 });
 
+test('quem já acertou é de cada parcela: a marca da compra não espalha nem apaga isso', async () => {
+  const dia = ['2026-04-12', '2026-04-12', '2026-05-13', '2026-06-13', '2026-07-14'], todos = ['Ana', 'Bia', 'Caio'], pagos = [todos, todos, ['Ana', 'Bia'], ['Bia'], []];
+  // como a 0.5.0 gravou, parcela por parcela: a divisão em uma chave por parcela, e quem acertou na própria parcela
+  const s = memoryFinStore({ ...structuredClone(base), ...Object.assign({}, ...dia.map((d, i) => ({
+    [`mov#p${i + 1}`]: { conta: 'card', data: d, desc: `ESCOLA MODELOTEST0${i + 1}/05`, valor: -100, parc: i + 1, total: 5, compra: d },
+    [`marca#c:card-escola-modelotest0${i + 1}-05-5-${d}`]: { partes: todos.map(quem => ({ quem, f: 0.25 })), por: { partes: 'pessoa' } },
+    ...(pagos[i].length ? { [`marca#t:p${i + 1}`]: { quitado: pagos[i].map(q => q.toLowerCase()), por: { quitado: 'pessoa' } } } : {}),
+  }))) });
+  const falta = async () => abrir(await s.all()).movs.filter(m => /^p\d$/.test(m.id)).sort((a, b) => a.id.localeCompare(b.id)).map(m => m.partes.filter(p => p.falta).map(p => p.quem).join());
+  const antes = ['', '', 'Caio', 'Ana,Caio', 'Ana,Bia,Caio'];
+  assert.deepEqual(await falta(), antes);
+  assert.deepEqual(vista(await s.all(), HOJE, E).receber.pessoas.map(p => [p.quem, p.falta]), [['Caio', 75], ['Ana', 50], ['Bia', 25]]);
+  // acertar uma parcela muda só ela
+  await M.editar(s, 'pessoa', [{ id: 'p4', quitado_por: ['Ana', 'Bia'] }]);
+  assert.deepEqual(await falta(), ['', '', 'Caio', 'Caio', 'Ana,Bia,Caio']);
+  await M.editar(s, 'pessoa', [{ id: 'p1', quitado_por: null }]);
+  assert.deepEqual(await falta(), ['Ana,Bia,Caio', '', 'Caio', 'Caio', 'Ana,Bia,Caio']);
+  await M.editar(s, 'pessoa', [{ id: 'p5', quitado: true }]);
+  assert.deepEqual(await falta(), ['Ana,Bia,Caio', '', 'Caio', 'Caio', '']);
+  // mudar a categoria ou a divisão da compra inteira não mexe em quem já acertou
+  await M.editar(s, 'pessoa', [{ id: 'p2', categoria: 'educacao', pessoas: todos.map(quem => ({ quem, pct: 20 })) }]);
+  assert.deepEqual(await falta(), ['Ana,Bia,Caio', '', 'Caio', 'Caio', '']);
+  assert.deepEqual(abrir(await s.all()).movs.filter(m => /^p\d$/.test(m.id)).map(m => [m.categoria, m.minha_pct]), Array(5).fill(['educacao', 40]));
+});
+
 test('meu, tudo e outras pessoas fecham; o futuro fica fora do mês até o dia chegar', async () => {
   const s = memoryFinStore({ ...structuredClone(base), ...loja3('a1', '2027-01-05', 1, 90), ...loja3('a2', '2027-02-05', 2, 90, { pend: true }), ...loja3('a3', '2027-03-05', 3, 90, { pend: true }), 'mov#ag': { conta: 'cc', data: '2027-01-25', desc: 'PIX AGENDADO MODELO', valor: -40, pend: true }, 'mov#hj': { conta: 'card', data: HOJE, desc: 'PADARIA', valor: -10, pend: true } });
   await M.editar(s, 'pessoa', [{ id: 'a1', pessoas: [{ quem: 'Ana', pct: 50 }] }]);
