@@ -27,7 +27,7 @@
           <polyline points="62,12 76,18 90,15 104,27 116,31" fill="none" stroke={t.main} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
           <circle cx="116" cy="31" r="3" fill={t.main} />
         </svg>
-        <span>{t.name}{#if theme === t.id} <b aria-hidden="true">✓</b>{/if}</span>
+        <span>{t.name}{#if theme === t.id}{' '}<b aria-hidden="true">✓</b>{/if}</span>
       </button>
     {/each}
   </div>
