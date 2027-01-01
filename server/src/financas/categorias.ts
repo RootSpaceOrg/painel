@@ -15,8 +15,11 @@ export function categorias(db: FinDb): Categoria[] {
   return [...nomes].map(([id, c]) => ({ id, ...c })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-/** Nome da loja como chave: sem parcela, número solto nem acento. "UBER *TRIP 1234 02/03" -> "uber-trip". */
-export function loja(desc: string): string {
+/** Nome da loja como chave: sem parcela, número solto nem acento. "UBER *TRIP 1234 02/03" -> "uber-trip".
+ *  O cartão corta nomes longos e cola a parcela neles: "ESCOLA MODELOTEST02/06" -> "escola-modelotest". */
+export const loja = (desc: string) => lojaCrua(desc.replace(/(?<=\p{L})\d{1,2}\/\d{1,2}\s*$/u, ' '));
+/** Como a chave era antes de tratar a parcela colada. As marcas já gravadas usam esta. */
+export function lojaCrua(desc: string): string {
   const s = desc.replace(/\b\d{1,2}\s*\/\s*\d{1,2}\b/g, ' ').replace(/\b(parc(ela)?|compra|cartao|pgto)\b\.?/gi, ' ').replace(/\b[\d.\-]*\d{3,}[\d.\-]*\b/g, ' ');
   return cleanId(s) === 'x' ? cleanId(desc) : cleanId(s);
 }
