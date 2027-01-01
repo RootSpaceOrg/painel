@@ -5,8 +5,9 @@ import { auth, type AuthCfg } from './auth.ts';
 import type { FinStore } from './financas/banco.ts';
 import { resumo, vista } from './financas/contas.ts';
 import { callFin, FIN_TOOLS, type FinCtx } from './financas/ferramentas.ts';
+import { completar, prontos } from './financas/icones.ts';
 import * as M from './financas/mudar.ts';
-import { estado, sincronizar, type Chave } from './financas/sync.ts';
+import { atualizar, estado, type Chave } from './financas/sync.ts';
 import { phrasePage } from './page.ts';
 import { TOOLS, callTool } from './tools.ts';
 import { Invalid, op } from './validate.ts';
@@ -51,7 +52,7 @@ export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null, relea
       case 'excluir': return M.excluir(c.store, 'pessoa', b.ids);
       case 'ligar': return M.ligar(c.store, 'pessoa', b.pix, b.compras);
       case 'desfazer': return M.desfazer(c.store, b.id);
-      case 'atualizar': return sincronizar(c.store, c.chave, today());
+      case 'atualizar': return atualizar(c, today());
       case 'revogar': await c.store.revoke(String(b.id)); return { mudou: 1 };
       default: throw new Invalid('acao desconhecida.');
     }
@@ -141,11 +142,12 @@ export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null, relea
         }
       }
       // daqui para baixo, só com chave
-      if (['GET /api/financas', 'GET /api/financas/resumo', 'POST /api/financas'].includes(route)) {
+      if (['GET /api/financas', 'GET /api/financas/resumo', 'GET /api/financas/icones', 'POST /api/financas'].includes(route)) {
         const c = await finance(q.headers.authorization);
         if (!c) return json({ error: 'invalid_token' }, 401);
         if (route === 'GET /api/financas') return json(await view(c, q.query.get('mes')));
         if (route === 'GET /api/financas/resumo') return json(resumo(await view(c)));
+        if (route === 'GET /api/financas/icones') { const ok = prontos(await c.store.all()); return json(Object.fromEntries(Object.entries(await c.store.icones()).filter(([id]) => ok[id]).map(([id, i]) => [id, `data:${i.tipo};base64,${i.b64}`]))); }
         const b = body(), feito = await change(c, b);
         return b.acao === 'revogar' && b.id === c.g ? json({ feito }) : json({ feito, vista: await view(c, b.mes) });
       }

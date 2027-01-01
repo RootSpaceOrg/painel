@@ -13,7 +13,7 @@
       <span class="label">{def.label}</span>
       <button class="ghost icon" aria-label="Fechar (Esc)" onclick={() => (ui.expanded = null)}><Icon name="x" /></button>
     </header>
-    <div class="body"><def.comp expanded /></div>
+    <div class="body"><def.comp expanded {...def.props ?? {}} /></div>
   </div>
 </div>
 

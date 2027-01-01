@@ -1,13 +1,15 @@
 // Estado das finanças: a vista pronta que o servidor manda. Fica só na memória da tela: o extrato não é gravado no aparelho.
 // A chave daqui é outra, não a da dieta: cada aparelho digita a frase uma vez para ver o extrato, e dá para desligar um por um.
 import { kvGet, kvSet } from './api';
-import { reais, type VistaFinancas } from './financas.ts';
+import { reais, type Modo, type VistaFinancas } from './financas.ts';
 
 const API: string = import.meta.env.VITE_API ?? '';
 export const din = $state({
   pronto: false, ligado: false, vista: null as VistaFinancas | null,
   erro: '', sem_rede: false, ocupado: false, atualizando: false,
   oculto: false, // esconde os valores nesta tela
+  modo: 'meu' as Modo, // de quem são os gastos no cartão do celular: abre sempre no seu
+  icones: {} as Record<string, string>, // ícone das lojas, só na memória
 });
 let token = '', mes = '', carregando: Promise<void> | null = null;
 
@@ -38,8 +40,17 @@ export async function recarregar() {
     const t = token, v = await pede(`/api/financas${mes ? `?mes=${mes}` : ''}`);
     if (t !== token) return;
     din.vista = v; din.sem_rede = false; din.erro = '';
+    buscarIcones();
     if (v.estado.atualizar && !din.atualizando) buscar();
   } catch (e) { if (token) { din.sem_rede = e instanceof TypeError || (e as Error).name === 'TimeoutError'; din.erro = din.sem_rede ? 'Sem conexão com o servidor.' : (e as Error).message; } }
+}
+let tenho = '';
+/** Traz os ícones quando o servidor diz que há algum novo. Sem eles, fica o da categoria. */
+async function buscarIcones() {
+  const quero = JSON.stringify(din.vista?.icones ?? {});
+  if (quero === tenho || quero === '{}') return;
+  tenho = quero;
+  try { din.icones = await pede('/api/financas/icones'); } catch { tenho = ''; }
 }
 /** Pede ao servidor para ler o banco. Pode levar alguns segundos; a tela continua usável. */
 export async function buscar() { din.atualizando = true; await agir({ acao: 'atualizar' }); din.atualizando = false; }
@@ -50,7 +61,7 @@ export async function agir(b: Record<string, unknown>): Promise<string> {
   if (manual) din.ocupado = true;
   try {
     const r = await pede('/api/financas', { ...b, mes });
-    if (r.vista) din.vista = r.vista;
+    if (r.vista) { din.vista = r.vista; buscarIcones(); }
     return '';
   } catch (e) { return e instanceof TypeError ? 'Sem conexão com o servidor.' : (e as Error).message; }
   finally { if (manual) din.ocupado = false; }
@@ -71,7 +82,7 @@ export async function entrarFinancas(frase: string, aparelho: string): Promise<s
 }
 /** Esquece a chave e os números neste aparelho, widgets da tela inicial inclusive. */
 export async function sairFinancas() {
-  token = ''; din.ligado = false; din.vista = null;
+  token = ''; tenho = ''; din.ligado = false; din.vista = null; din.icones = {};
   native()?.chaveFinancas?.('');
   await kvSet('fin:token', '');
 }

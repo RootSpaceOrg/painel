@@ -67,7 +67,7 @@ export function dynamoStore(table: string): Store {
   };
 }
 
-const FIN = 'financas', ACESSO = 'financas-acesso';
+const FIN = 'financas', ACESSO = 'financas-acesso', ICONES = 'financas-icones';
 /** Finanças: partição própria, sem o número `rev` nos itens, então o índice da sincronização da dieta nem os enxerga. */
 export function dynamoFinStore(table: string): FinStore {
   const db = DynamoDBDocumentClient.from(new DynamoDBClient({}), { marshallOptions: { removeUndefinedValues: true } });
@@ -100,6 +100,8 @@ export function dynamoFinStore(table: string): FinStore {
       try { for (let i = 0; i < lotes.length; i += 8) await Promise.all(lotes.slice(i, i + 8).map(um)); }
       finally { await bump(); } // mesmo pela metade: quem tem a leitura guardada precisa ler de novo
     },
+    icones: async () => Object.fromEntries((await query(ICONES)).map(i => [i.sk, i.data])),
+    poeIcone: async (id, i) => { await db.send(new PutCommand({ TableName: table, Item: { pk: ICONES, sk: id, data: i } })); },
     async lock(sec) {
       const t = Math.floor(Date.now() / 1000);
       try {

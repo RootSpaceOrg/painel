@@ -67,7 +67,7 @@
           <button class="title label" onclick={() => expand(w)}>{def.label}</button>
           <button class="ghost icon exp" aria-label="Expandir {def.label}" onclick={() => expand(w)}><Icon name="expand" /></button>
         </header>
-        <div class="body"><def.comp /></div>
+        <div class="body"><def.comp {...def.props ?? {}} /></div>
       {/if}
 
       {#if ui.editing}

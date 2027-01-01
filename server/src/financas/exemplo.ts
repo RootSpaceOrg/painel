@@ -36,6 +36,17 @@ export function exemplo(hoje: string): FinDb {
   mov('pix-ana', 'cc', d(1), 'PIX RECEBIDO ANA', 120, { op: 'PIX', quem: 'ANA INVENTADA', fisica: true });
   db['marca#t:curso'] = { quem: 'Empresa', por: { quem: 'pessoa' } };
   db['marca#t:ingresso'] = { quem: 'Ana Inventada', parte: 160, por: { quem: 'pessoa', parte: 'pessoa' } };
+  mov('presente', 'visa', d(4), 'PRESENTE DE CASAMENTO TESTE', -450);
+  db['marca#t:presente'] = { cat: 'presentes', partes: [{ quem: 'Ana Inventada', f: 1 / 3 }, { quem: 'João Exemplo', f: 1 / 3 }], por: { cat: 'pessoa', partes: 'pessoa' } };
+  // ainda vai acontecer: as parcelas que faltam e um Pix agendado
+  for (let n = 1, m = hoje.slice(0, 7); n <= 3; n++) {
+    m = shiftDay(`${m}-28`, 5).slice(0, 7);
+    db[`mov#som+${n}`] = { conta: 'visa', data: `${m}-16`, desc: `LOJA DO SOM ${String(7 + n).padStart(2, '0')}/10`, valor: -149.9, parc: 7 + n, total: 10, compra: `${mes(6)}-16`, pend: true };
+    if (n < 3) db[`mov#mala+${n}`] = { conta: 'master', data: `${m}-07`, desc: `MALAS MODELO 0${n + 1}/03`, valor: -210, parc: n + 1, total: 3, compra: d(10), pend: true };
+  }
+  mov('mala', 'master', d(10), 'MALAS MODELO 01/03', -210.02, { parc: 1, total: 3, compra: d(10) });
+  db[`marca#c:master-malas-modelo-3-${d(10)}`] = { partes: [{ quem: 'João Exemplo', f: 0.5 }], por: { partes: 'pessoa' } };
+  db['mov#agenda'] = { conta: 'cc', data: shiftDay(hoje, 6), desc: 'PIX AGENDADO CONDOMINIO', valor: -380, op: 'PIX', pend: true };
   const inv: [string, string, string, number, number, object?][] = [['f1', 'FII EXEMPLO LOGISTICA', 'fii', 5230.4, 5600, { codigo: 'EXEM11', qtd: 52 }], ['f2', 'FII EXEMPLO PAPEL', 'fii', 2980, 2900, { codigo: 'PAPL11', qtd: 30 }], ['a1', 'Companhia Modelo ON', 'acao', 3410.75, 2700, { codigo: 'MODL3', qtd: 150 }],
     ['t1', 'Tesouro IPCA+ 2035', 'tesouro', 7820.1, 7000, { vence: '2035-05-15', taxa: '6,2% ao ano IPCA', emissao: '2024-03-10' }], ['l1', 'LCA Banco Fictício', 'lci', 4100, 4000, { vence: '2027-09-20', emissao: '2026-09-20', taxa: '92% CDI', emissor: 'Banco Fictício' }]];
   for (const [id, nome, tipo, saldo, aplicado, x] of inv) db[`inv#${id}`] = { nome, tipo, saldo, aplicado, ...x };

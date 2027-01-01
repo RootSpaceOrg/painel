@@ -23,9 +23,10 @@ public final class FinWidgets {
     public static class Gastos extends Base { }
     public static class Receber extends Base { }
     public static class Extrato extends Base { }
+    public static class Futuros extends Base { }
     public static class Patrimonio extends Base { }
     public static class Carteira extends Base { }
-    static final Class<?>[] ALL = {Caixa.class, Fatura.class, Pagas.class, Gastos.class, Receber.class, Extrato.class, Patrimonio.class, Carteira.class};
+    static final Class<?>[] ALL = {Caixa.class, Fatura.class, Pagas.class, Gastos.class, Receber.class, Extrato.class, Futuros.class, Patrimonio.class, Carteira.class};
     static boolean is(Class<?> k) { return k.getEnclosingClass() == FinWidgets.class; }
     static boolean invest(Class<?> k) { return k == Patrimonio.class || k == Carteira.class; }
 
@@ -46,7 +47,8 @@ public final class FinWidgets {
             if (kind == Pagas.class) return pagas(c, w, h, r.getJSONArray("historico"));
             if (kind == Gastos.class) return gastos(c, w, h, r);
             if (kind == Receber.class) return receber(c, w, h, r.getJSONObject("receber"));
-            if (kind == Extrato.class) return extrato(c, w, h, r.getJSONArray("extrato"));
+            if (kind == Extrato.class) return extrato(c, w, h, r);
+            if (kind == Futuros.class) return futuros(c, w, h, r.getJSONObject("futuros"));
             return kind == Patrimonio.class ? patrimonio(c, w, h, r.getJSONObject("investido")) : carteira(c, w, h, r.getJSONObject("investido"));
         } catch (JSONException e) { return note(c, w, h, again != null ? again : "Toque em ↻ para atualizar"); }
     }
@@ -123,7 +125,7 @@ public final class FinWidgets {
         JSONArray ps = x.getJSONArray("pessoas");
         int ask = x.getInt("palpites");
         String more = ask == 0 || narrow(w) ? "" : ask == 1 ? "1 Pix a confirmar" : ask + " Pix a confirmar";
-        float y = head(c, w, h, "A receber", money(x.getDouble("total")), more, TEXT) + 6;
+        float y = head(c, w, h, narrow(w) ? "A receber" : "A receber de outras pessoas", money(x.getDouble("total")), more, TEXT) + 6;
         if (ps.length() == 0) { text(c, "Ninguém te deve nada", 16, y + 10, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "Ninguém te deve nada"; }
         if (!show) { text(c, ps.length() == 1 ? "1 pessoa" : ps.length() + " pessoas", 16, y + 10, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "A receber, valores escondidos"; }
         int n = Math.min(ps.length(), Math.max(1, (int) ((h - 8 - y) / 22)));
@@ -137,11 +139,14 @@ public final class FinWidgets {
         return say.toString();
     }
 
-    private static String extrato(Canvas c, int w, int h, JSONArray ms) throws JSONException {
-        text(c, narrow(w) ? "Movimentos" : "Últimos movimentos", 16, 26, 12, MUTED, false, Paint.Align.LEFT, titleRoom(w));
-        if (ms.length() == 0) return note(c, w, h, "Nenhum movimento ainda");
-        if (!show) return note(c, w, h, "Toque no olho para mostrar");
-        float y = 44;
+    /** Tudo: o total do mês com a parte das outras pessoas, para bater com o banco, e os últimos movimentos. */
+    private static String extrato(Canvas c, int w, int h, JSONObject r) throws JSONException {
+        JSONArray ms = r.getJSONArray("extrato");
+        JSONObject t = r.getJSONObject("tudo");
+        String mes = month(t.getString("mes")), total = money(t.getDouble("total"));
+        float y = head(c, w, h, narrow(w) ? "Tudo em " + mes.substring(0, 3) : "Todos os gastos em " + mes, total, "", TEXT) + 6;
+        if (ms.length() == 0) { text(c, "Nenhum movimento ainda", 16, y + 10, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "Nenhum movimento ainda"; }
+        if (!show) { text(c, "Toque no olho para mostrar", 16, y + 10, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "Tudo em " + mes + ", valores escondidos"; }
         int n = Math.min(ms.length(), Math.max(1, (int) ((h - 8 - y) / 23)));
         float room = Math.min(34, (h - 8 - y) / n);
         for (int i = 0; i < n; i++) {
@@ -153,7 +158,30 @@ public final class FinWidgets {
             text(c, cut(m.getString("nome"), 13, w - x - 12 - used - 16), x, b, 13, TEXT, false, Paint.Align.LEFT, w);
             text(c, (v > 0 ? "+" : "") + money(Math.abs(v)), w - 16, b, 13, v > 0 ? GOOD : TEXT, true, Paint.Align.RIGHT, w * 0.5f);
         }
-        return "Últimos movimentos: " + ms.getJSONObject(0).getString("nome") + " " + money(Math.abs(ms.getJSONObject(0).getDouble("valor")));
+        return "Gastos de todos em " + mes + ": " + total + ". Último movimento: " + ms.getJSONObject(0).getString("nome") + " " + money(Math.abs(ms.getJSONObject(0).getDouble("valor")));
+    }
+
+    /** Futuros: parcelas dos próximos meses e Pix agendado, que ainda não contam como gasto. */
+    private static String futuros(Canvas c, int w, int h, JSONObject x) throws JSONException {
+        JSONArray ms = x.getJSONArray("meses");
+        double total = x.getDouble("total"), mine = x.getDouble("minha"), others = x.getDouble("outros"), max = 1;
+        float y = head(c, w, h, narrow(w) ? "Futuros" : "Ainda vai acontecer", money(total), "", TEXT);
+        if (ms.length() == 0) { text(c, narrow(w) ? "Nada pela frente" : "Nenhuma parcela pela frente", 16, y + 14, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "Nenhuma parcela pela frente"; }
+        if (others > 0 && !narrow(w) && h >= 150) {
+            label(c, "Sua parte " + money(mine), 16, y + 4, GOOD, (w - 32) / 2f); label(c, "De outros " + money(others), w / 2f, y + 4, AMBER, (w - 32) / 2f);
+            y += 20;
+        }
+        int n = Math.min(ms.length(), Math.max(1, (int) ((h - 10 - y) / 27)));
+        float room = Math.min(38, (h - 10 - y) / n);
+        for (int i = 0; i < n; i++) max = Math.max(max, ms.getJSONObject(i).getDouble("total"));
+        StringBuilder say = new StringBuilder("Ainda vai acontecer: ").append(money(total)).append(". Sua parte ").append(money(mine)).append(", de outros ").append(money(others));
+        for (int i = 0; i < n; i++) {
+            JSONObject m = ms.getJSONObject(i);
+            String nome = month(m.getString("mes"));
+            row(c, w, y + room * i, room, nome.substring(0, 1).toUpperCase(BR) + nome.substring(1), money(m.getDouble("total")), (float) (m.getDouble("total") / max), GOOD);
+            say.append(". ").append(nome).append(" ").append(money(m.getDouble("total")));
+        }
+        return say.toString();
     }
 
     private static String patrimonio(Canvas c, int w, int h, JSONObject x) throws JSONException {

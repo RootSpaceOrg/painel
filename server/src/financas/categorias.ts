@@ -44,7 +44,7 @@ const PALAVRAS: [string, RegExp][] = [
   ['lazer', /cinema|cinemark|ingresso|sympla|eventim|teatro|show|boliche/],
   ['seguros', /seguro|porto-seguro|azul-seg/],
   ['impostos', /darf|receita-federal|gps|das-simples|iof|imposto|tributo/],
-  ['tarifas', /tarifa|anuidade|juros|multa|encargo|mora/],
+  ['tarifas', /tarifa|custodia|corretagem|emolument|anuidade|juros|multa|encargo|mora/],
   ['restaurante', /restaurante|rest-|lanchonete|burger|mcdonald|mc-donald|bk-|subway|pizza|sushi|bar-|cafe|cafeteria|churrasc|starbucks|outback|acai|sorvet|doceria/],
 ];
 const ramo = (m: number): string | null =>

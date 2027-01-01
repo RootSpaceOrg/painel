@@ -55,17 +55,21 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_pagas" />
         </receiver>
-        <receiver android:name=".FinWidgets$Gastos" android:label="Gastos por categoria" android:exported="false">
+        <receiver android:name=".FinWidgets$Gastos" android:label="Gastos: meu" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_gastos" />
         </receiver>
-        <receiver android:name=".FinWidgets$Receber" android:label="A receber de outras pessoas" android:exported="false">
+        <receiver android:name=".FinWidgets$Receber" android:label="Gastos: outras pessoas" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_receber" />
         </receiver>
-        <receiver android:name=".FinWidgets$Extrato" android:label="Últimos movimentos" android:exported="false">
+        <receiver android:name=".FinWidgets$Extrato" android:label="Gastos: tudo" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_extrato" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Futuros" android:label="Gastos: futuros" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_futuros" />
         </receiver>
         <receiver android:name=".FinWidgets$Patrimonio" android:label="Investimentos: evolução" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
