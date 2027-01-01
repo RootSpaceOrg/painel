@@ -112,6 +112,17 @@ test('semana: hambúrguer na sexta, exceção de uma semana e peso médio', asyn
   assert.ok((await tool(t, 'mudar_metas', { kcal_media: 1000 })).v.avisos.length);
 });
 
+test('resumo para os widgets do celular: pesagens por dia e semanas seguidas', async () => {
+  const { call, login, tool } = setup(), t = await login(), hoje = today(), mon = monday(hoje);
+  const vazio = (await call('GET', '/api/resumo', undefined, t)).json();
+  assert.deepEqual([vazio.pesagens, vazio.semanas], [[], []]);
+  await tool(t, 'registrar_peso', { kg: 81, data: shiftDay(mon, -14) });
+  await tool(t, 'registrar_peso', { kg: 80, data: hoje });
+  const r = (await call('GET', '/api/resumo', undefined, t)).json();
+  assert.deepEqual(r.pesagens, [{ date: shiftDay(mon, -14), kg: 81, delta: null }, { date: hoje, kg: 80, delta: -1 }]);
+  assert.deepEqual(r.semanas, [{ mon: shiftDay(mon, -14), avg: 81, delta: null }, { mon: shiftDay(mon, -7), avg: null, delta: null }, { mon, avg: 80, delta: -1 }]);
+});
+
 test('dado torto não entra', async () => {
   const { call, login, tool } = setup(), t = await login(), put = (sk: string, data: any) => call('POST', '/api/mudancas', { ops: [{ sk, data }] }, t);
   for (const [sk, d] of [['peso#2026-02-30', { kg: 80 }], ['peso#2026-02-10', { kg: 8000 }], ['config#2026-12-30', {}], ['outro#x', {}], ['refeicao#2026-12-30#a#b', null], ['refeicao#2026-12-30', null], ['refeicao#2026-12-30#a', { name: 'x', items: [] }]] as const)

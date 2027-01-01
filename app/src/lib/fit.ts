@@ -97,6 +97,12 @@ export function weekWeights(days: Days): WeekWeight[] {
     return w;
   });
 }
+/** Semanas seguidas até a mais nova com pesagem, no máximo `n`. A que ficou sem pesagem vem com w = null. */
+export function weekRow(days: Days, n: number): { mon: string; w: WeekWeight | null }[] {
+  const all = weekWeights(days), by = new Map(all.map(w => [w.mon, w])), out: { mon: string; w: WeekWeight | null }[] = [];
+  if (all.length) for (let m = all[all.length - 1].mon; out.length < n && m >= all[0].mon; m = shiftDay(m, -7)) out.unshift({ mon: m, w: by.get(m) ?? null });
+  return out;
+}
 export interface DayWeight { date: string; kg: number; delta: number | null } // delta: contra a pesagem anterior
 /** Pesagens dia a dia, da mais antiga à mais nova: os `span` dias até a última (ou as duas últimas, se forem mais espaçadas). Dia sem pesagem não entra. */
 export function dayWeights(days: Days, end: string, span: number): DayWeight[] {

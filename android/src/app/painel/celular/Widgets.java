@@ -8,9 +8,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
@@ -25,14 +27,19 @@ import org.json.JSONObject;
 
 /** Widgets da tela inicial, desenhados num bitmap (o Android não dá anel nem barra colorida pronta). Os números vêm calculados do servidor. */
 public final class Widgets {
-    static final int PROT = 0xFFFFD43B, FAT = 0xFFFF6B6B, CARB = 0xFF4DABF7, GOOD = 0xFFF4F4F7, AMBER = 0xFFE8C27C, TEXT = 0xFFFAFAFA, MUTED = 0xC7FFFFFF, TRACK = 0x2BFFFFFF;
+    static final int TEXT = 0xFFFAFAFA, MUTED = 0xC7FFFFFF, TRACK = 0x2BFFFFFF;
+    private static int PROT, CARB, FAT, GOOD, AMBER; // do tema escolhido (Theme)
+    static void colors(int[] v) { PROT = v[0]; CARB = v[1]; FAT = v[2]; GOOD = v[3]; AMBER = v[4]; }
+    private static int fade(int color, int alpha) { return color & 0xFFFFFF | alpha << 24; }
     static final String REFRESH = "app.painel.celular.ATUALIZAR";
     static final String[] DAYS = {"seg", "ter", "qua", "qui", "sex", "sáb", "dom"};
-    private static final Class<?>[] ALL = {Hoje.class, Semana.class, Peso.class};
+    private static final Class<?>[] ALL = {Hoje.class, Semana.class, Peso.class, PesoDia.class, PesoSemana.class};
 
     public static class Hoje extends Base { }
     public static class Semana extends Base { }
     public static class Peso extends Base { }
+    public static class PesoDia extends Base { }
+    public static class PesoSemana extends Base { }
 
     static class Base extends AppWidgetProvider {
         @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { Sync.schedule(c); Sync.now(c); for (int id : ids) draw(c, m, id, getClass()); }
@@ -45,7 +52,7 @@ public final class Widgets {
         for (Class<?> k : ALL) for (int id : m.getAppWidgetIds(new ComponentName(c, k))) draw(c, m, id, k);
     }
 
-    private static void draw(Context c, AppWidgetManager m, int id, Class<?> kind) {
+    private static synchronized void draw(Context c, AppWidgetManager m, int id, Class<?> kind) {
         Bundle o = m.getAppWidgetOptions(id);
         int w = Math.max(110, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)), h = Math.max(80, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 130));
         float d = Math.min(c.getResources().getDisplayMetrics().density, (float) Math.sqrt(1_500_000f / (w * h))); // cabe no limite de memória dos widgets
@@ -54,13 +61,14 @@ public final class Widgets {
         cv.scale(d, d);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         Glass.paint(cv, c, id, w, h);
+        colors(Theme.of(c));
         String say = paint(cv, w, h, kind, c.getSharedPreferences("painel", Context.MODE_PRIVATE).getString("resumo", null));
         v.setImageViewBitmap(R.id.img, b);
         v.setContentDescription(R.id.img, say);
         // mutável: ao toque, o Android acrescenta onde o widget está na tela (Glass.place). O destino é sempre uma tela deste app
         int f = PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0), code = id * 4;
         Intent app = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("widget", id);
-        if (kind == Peso.class) app.putExtra("abrir", "peso");
+        if (kind == Peso.class || kind == PesoDia.class || kind == PesoSemana.class) app.putExtra("abrir", "peso");
         v.setOnClickPendingIntent(R.id.img, PendingIntent.getActivity(c, code, app, f));
         v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(c, code + 1, new Intent(c, kind).setAction(REFRESH).putExtra("widget", id).putExtra("largura", Math.round(w * c.getResources().getDisplayMetrics().density)), f));
         boolean talk = kind == Hoje.class && w >= 220 && h >= 150;
@@ -79,6 +87,8 @@ public final class Widgets {
             int i = 0;
             while (i < 7 && !days.getJSONObject(i).getString("data").equals(today)) i++;
             if (kind == Peso.class) return weight(c, w, h, r.getJSONArray("pesos"));
+            if (kind == PesoDia.class) return daily(c, w, h, r.getJSONArray("pesagens"), today);
+            if (kind == PesoSemana.class) return weekly(c, w, h, r.getJSONArray("semanas"));
             if (i == 7) return note(c, w, h, "Semana nova. Toque em ↻");
             return kind == Hoje.class ? today(c, w, h, days.getJSONObject(i)) : week(c, w, h, days, i, r);
         } catch (JSONException e) { return note(c, w, h, "Toque em ↻ para atualizar"); }
@@ -173,6 +183,113 @@ public final class Widgets {
         }
         return "Peso médio da semana: " + avg + " quilos. " + delta;
     }
+
+    // ---------- gráficos de peso (os mesmos do painel: FitWeightDay e FitWeightWeek) ----------
+    /** Peso por dia: linha preenchida embaixo. O eixo é o calendário: dia sem pesagem vira um trecho mais longo. */
+    private static String daily(Canvas c, int w, int h, JSONArray ps, String today) throws JSONException {
+        int n = ps.length();
+        if (n == 0) return note(c, w, h, "Toque para registrar o peso");
+        JSONObject last = ps.getJSONObject(n - 1);
+        String from = ps.getJSONObject(0).getString("date"), to = last.getString("date");
+        String say = header(c, w, h, to.equals(today) ? "Peso de hoje" : "Peso em " + dm(to), last.getDouble("kg"), last.isNull("delta") ? null : last.getDouble("delta"), 1);
+        double[] v = new double[n];
+        for (int i = 0; i < n; i++) v[i] = ps.getJSONObject(i).getDouble("kg");
+        Plot g = new Plot(c, w, h, v, 0.4);
+        long first = day(from), span = day(to) - first;
+        float[] x = new float[n], y = new float[n];
+        for (int i = 0; i < n; i++) { x[i] = span == 0 ? (g.x0 + g.x1) / 2 : g.x0 + 5 + (g.x1 - g.x0 - 10) * (day(ps.getJSONObject(i).getString("date")) - first) / span; y[i] = g.y(v[i]); }
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new LinearGradient(0, g.top, 0, g.bottom, fade(GOOD, 0x73), fade(GOOD, 0x0F), Shader.TileMode.CLAMP));
+        if (n == 1) { float s = Math.min(14, (g.bottom - y[0]) / 2); c.drawRoundRect(x[0] - s, y[0], x[0] + s, g.bottom, s, s, p); }
+        else {
+            Path line = new Path(), area = new Path();
+            line.moveTo(x[0], y[0]); area.moveTo(x[0], g.bottom); area.lineTo(x[0], y[0]);
+            for (int i = 1; i < n; i++) { line.lineTo(x[i], y[i]); area.lineTo(x[i], y[i]); }
+            area.lineTo(x[n - 1], g.bottom); area.close();
+            c.drawPath(area, p);
+            p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2); p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(GOOD);
+            c.drawPath(line, p);
+        }
+        p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(GOOD);
+        if (span > 0 && (g.x1 - g.x0) / span >= 7) for (int i = 0; i < n; i++) c.drawCircle(x[i], y[i], 2.2f, p);
+        c.drawCircle(x[n - 1], y[n - 1], 4, p);
+        p.setColor(fade(GOOD, 0x40)); c.drawCircle(x[n - 1], y[n - 1], 7.5f, p);
+        if (n == 1) text(c, dm(to), x[0], h - 10, 10.5f, MUTED, false, Paint.Align.CENTER, 60);
+        else { text(c, dm(from), g.x0, h - 10, 10.5f, MUTED, false, Paint.Align.LEFT, 60); text(c, dm(to), g.x1, h - 10, 10.5f, MUTED, false, Paint.Align.RIGHT, 60); }
+        return say;
+    }
+
+    /** Peso por semana: uma barra com a média de cada semana. Semana sem pesagem fica vazia. */
+    private static String weekly(Canvas c, int w, int h, JSONArray ws) throws JSONException {
+        int all = ws.length();
+        if (all == 0) return note(c, w, h, "Toque para registrar o peso");
+        JSONObject cur = ws.getJSONObject(all - 1);
+        String say = header(c, w, h, "Média da semana", cur.getDouble("avg"), cur.isNull("delta") ? null : cur.getDouble("delta"), 2);
+        int n = Math.min(all, Math.max(2, (int) ((w - (Plot.wide(w, h) ? 60 : 28)) / 32f))), m = 0; // em widget estreito, só as mais novas
+        double[] v = new double[n];
+        for (int i = 0; i < n; i++) { JSONObject k = ws.getJSONObject(all - n + i); if (!k.isNull("avg")) v[m++] = k.getDouble("avg"); }
+        Plot g = new Plot(c, w, h, java.util.Arrays.copyOf(v, m), 0.8);
+        float col = Math.min((g.x1 - g.x0) / n, 64), left = (g.x0 + g.x1 - col * n) / 2, bw = col - 6;
+        for (int i = 0; i < n; i++) {
+            JSONObject k = ws.getJSONObject(all - n + i);
+            float l = left + col * i + 3, cx = l + bw / 2;
+            boolean now = i == n - 1;
+            text(c, dm(k.getString("mon")), cx, h - 10, 10.5f, now ? GOOD : MUTED, now, Paint.Align.CENTER, col - 2);
+            if (k.isNull("avg")) { text(c, "–", cx, g.bottom - 4, 11, MUTED, false, Paint.Align.CENTER, col); continue; }
+            float y = g.y(k.getDouble("avg"));
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setShader(new LinearGradient(0, y, 0, g.bottom, now ? fade(GOOD, 0xE6) : fade(GOOD, 0x80), now ? fade(GOOD, 0x59) : fade(GOOD, 0x29), Shader.TileMode.CLAMP));
+            c.drawRoundRect(l, y, l + bw, g.bottom, 6, 6, p);
+            text(c, kg(k.getDouble("avg"), 1), cx, y - 5, 10.5f, TEXT, now, Paint.Align.CENTER, col - 1);
+        }
+        return say;
+    }
+
+    /** Título, peso e mudança. Em widget baixo cabe só uma linha, e o gráfico fica com o resto. */
+    private static String header(Canvas c, int w, int h, String title, double v, Double delta, int digits) {
+        String num = kg(v, 1), change = delta == null ? "" : (delta > 0 ? "+" : delta < 0 ? "−" : "") + kg(Math.abs(delta), digits) + " kg";
+        int color = delta != null && delta > 0 ? AMBER : GOOD;
+        if (Plot.tall(h)) {
+            text(c, title, 16, 26, 12, MUTED, false, Paint.Align.LEFT, w - 64);
+            text(c, num, 16, 60, 32, TEXT, true, Paint.Align.LEFT, w * 0.5f);
+            text(c, change, w - 16, 58, 16, color, true, Paint.Align.RIGHT, w * 0.4f);
+        } else {
+            text(c, num + " kg", 14, 26, 17, TEXT, true, Paint.Align.LEFT, w - 62);
+            if (w >= 200) text(c, change, w - 46, 26, 13, color, true, Paint.Align.RIGHT, w - 140);
+        }
+        return title + ": " + num + " quilos. " + change;
+    }
+
+    /** Área do gráfico e a escala: não começa no zero, para 100 g aparecerem, e as marcas dizem onde está (weightScale, em fit.ts). */
+    private static final class Plot {
+        final float x0, x1, top, bottom;
+        private final double lo, hi;
+        static boolean tall(int h) { return h >= 150; }
+        static boolean wide(int w, int h) { return tall(h) && w >= 200; }
+        Plot(Canvas c, int w, int h, double[] v, double below) {
+            double min = 1e9, max = -1e9;
+            for (double a : v) { min = Math.min(min, a); max = Math.max(max, a); }
+            double range = Math.max(max - min, 0.8);
+            lo = min - range * below; hi = max + range * 0.2;
+            top = tall(h) ? 78 : 44; bottom = h - 26; x0 = wide(w, h) ? 44 : 14; x1 = w - 14;
+            if (!wide(w, h)) return;
+            double step = 20;
+            int most = Math.max(2, Math.min(6, (int) ((bottom - top) / 16))); // sem uma marca em cima da outra
+            for (double s : new double[]{0.2, 0.5, 1, 2, 5, 10}) if ((hi - lo) / s <= most) { step = s; break; }
+            Paint p = new Paint();
+            p.setColor(0x1FFFFFFF);
+            for (long i = (long) Math.ceil(lo / step); i * step <= hi; i++) {
+                float y = y(i * step);
+                c.drawRect(x0, y - 0.5f, x1, y + 0.5f, p);
+                text(c, kg(i * step, 1), x0 - 6, y + 3.5f, 10, MUTED, false, Paint.Align.RIGHT, 34);
+            }
+        }
+        float y(double v) { return (float) (top + (hi - v) / (hi - lo) * (bottom - top)); }
+    }
+    private static String dm(String d) { return d.substring(8) + "/" + d.substring(5, 7); }
+    private static long day(String d) { return java.time.LocalDate.parse(d).toEpochDay(); }
 
     // ---------- desenho ----------
     /** Calorias comidas divididas por macro (carbo, proteína, gordura), somando o total. */

@@ -6,11 +6,18 @@
   import FitLink from '../components/FitLink.svelte';
   import FitLogModal from '../components/FitLogModal.svelte';
   import FitWeightModal from '../components/FitWeightModal.svelte';
+  import Looks from './Looks.svelte';
+  import { paintTheme, savedTheme } from './themes';
 
   loadFit();
   const native = (window as any).PainelApp;
   let open = $state<string | null>(null);
   const card = $derived(WIDGETS.find(w => w.id === open));
+
+  // cores dos gráficos. O papel de parede pode ter mudado enquanto o app estava fechado
+  let theme = $state(savedTheme());
+  paintTheme(theme);
+  (window as any).painelCores = () => paintTheme(theme);
 
   // botão voltar do Android: fecha o que estiver aberto; true = já tratei
   (window as any).painelVoltar = () => {
@@ -63,7 +70,7 @@
         <div class="body"><w.comp {...w.props} /></div>
       </section>
     {/each}
-    <section class="glass card"><FitLink /></section>
+    <button class="glass looks" onclick={() => (open = 'aparencia')}><span class="grow">Aparência</span><i class="sw" aria-hidden="true"><b></b><b></b><b></b></i><span aria-hidden="true">›</span></button>
     {#if glass === 'pedir' && later}{@render blur()}{/if}
     {#if native?.versao}<span class="ver muted">Versão {native.versao()}</span>{/if}
   </main>
@@ -75,6 +82,9 @@
   {#if card}
     <div class="full"><header><b>{card.label}</b><button class="ghost icon" aria-label="Fechar" onclick={() => (open = null)}><Icon name="x" /></button></header>
       <div class="fb"><card.comp expanded {...card.props} /></div></div>
+  {:else if open === 'aparencia'}
+    <div class="full"><header><b>Aparência</b><button class="ghost icon" aria-label="Fechar" onclick={() => (open = null)}><Icon name="x" /></button></header>
+      <div class="fb"><Looks bind:theme off={() => (open = null)} /></div></div>
   {/if}
   {#if fitUi.log}<FitLogModal />{/if}
   {#if fitUi.weight}<FitWeightModal />{/if}
@@ -91,6 +101,12 @@
   .card { flex: none; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .card :global(.acts) { display: none; } /* a barra de baixo já tem os dois */
   .body { flex: 1; min-width: 0; min-height: 0; }
+  .body, .fb { --teal: var(--chart); --accent: var(--chart-rgb); --amber: var(--warn); } /* o tema pinta os gráficos, não os botões */
+  .looks { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: var(--radius); font-size: 14px; text-align: left; }
+  .sw { display: flex; gap: 4px; }
+  .sw b { width: 12px; height: 12px; border-radius: 50%; background: var(--prot); }
+  .sw b:nth-child(2) { background: var(--carb); }
+  .sw b:nth-child(3) { background: var(--fat); }
   .title { align-self: flex-start; background: none; border: 0; padding: 4px 0; font-size: 12px; color: var(--muted); }
   .up { font-size: 14px; }
   .up button { padding: 10px 16px; }

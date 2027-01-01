@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
         open = null;
     }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); now = this; Update.look(this); tell("painelVidro", Glass.state(this)); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); now = this; Update.look(this); tell("painelVidro", Glass.state(this)); tell("painelCores"); }
     @Override protected void onDestroy() { if (now == this) now = null; if (blur != null) getWindowManager().removeCrossWindowBlurEnabledListener(blur); super.onDestroy(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); Sync.now(this); } // saiu do app: os widgets acompanham
 
@@ -126,6 +126,11 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void pronto() { runOnUiThread(() -> { ready = true; runShortcut(); Update.look(MainActivity.this); }); }
+        /** Cores dos gráficos (Theme): "papel", as cinco cores ou vazio. */
+        @JavascriptInterface
+        public void tema(String cores) { Theme.save(MainActivity.this, cores); Widgets.drawAll(MainActivity.this); }
+        @JavascriptInterface
+        public String papel() { return Theme.describe(MainActivity.this); }
         @JavascriptInterface
         public String vidro() { return Glass.state(MainActivity.this); }
         @JavascriptInterface
