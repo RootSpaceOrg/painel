@@ -1,60 +1,94 @@
 <script lang="ts">
-  // Minha conta · Futuros: parcelas dos próximos meses e Pix agendado. Nada disto está no gasto do mês ainda.
+  // Minha conta · Futuros: o dinheiro que já se sabe que vai entrar (o que os outros devem) e sair (faturas e Pix agendado), mês a mês. Tocar em um mês mostra de onde vem.
   import FinGate from '../components/FinGate.svelte';
+  import TxIcon from '../components/TxIcon.svelte';
   import TxLine from '../components/TxLine.svelte';
   import { din, rs, semDados } from '../lib/financas.svelte';
-  import { mesLongo } from '../lib/financas.ts';
+  import { diaMes, mesCurto, mesLongo, type Previsao } from '../lib/financas.ts';
   let { expanded = false }: { expanded?: boolean } = $props();
-  const f = $derived(din.vista?.futuros), max = $derived(Math.max(1, ...(f?.meses ?? []).map(m => m.total)));
-  const meses = $derived(f ? (expanded ? f.meses : f.meses.slice(0, 6)) : []);
-  let aberto = $state('');
+
+  const p = $derived(din.vista?.previsto), ms = $derived(p ? p.meses.slice(0, expanded ? 12 : 6) : []);
+  const maior = $derived(Math.max(1, ...ms.flatMap(m => [m.entra, m.sai])));
+  let escolhido = $state('');
+  const m = $derived(ms.find(x => x.mes === escolhido) ?? ms.find(x => x.entra || x.sai));
+  const entram = $derived(m?.itens.filter(i => i.tipo === 'entra') ?? []), saem = $derived(m?.itens.filter(i => i.tipo === 'sai') ?? []);
+  const parcelas = $derived(m ? (din.vista?.futuros.itens ?? []).filter(x => x.cartao && x.fatura === m.mes) : []);
+  const corta = <T,>(xs: T[], n: number) => (expanded ? xs : xs.slice(0, n));
+  const semData = $derived(p?.sem_data ?? []), totalSem = $derived(semData.reduce((a, x) => a + x.valor, 0));
 </script>
 
-<FinGate vazio={semDados() ? 'Nada do banco ainda.' : f?.itens.length ? '' : 'Nenhuma parcela nem Pix agendado pela frente.'}>
-  {#if f}
+{#snippet linha(i: Previsao)}
+  {#snippet dentro()}
+    <TxIcon icone={i.icone} categoria={i.categoria} tipo={i.id ? 'gasto' : 'fatura'} />
+    <span class="main"><span class="quebra">{i.quem ?? i.nome}</span><span class="s quebra">{[i.quem ? i.nome : i.data ? (i.id ? diaMes(i.data) : `vence ${diaMes(i.data)}`) : '', i.atrasada ? 'atrasado' : ''].filter(Boolean).join(' · ')}</span></span>
+    <b class="mono" class:in={i.tipo === 'entra'} class:out={i.tipo === 'sai'}>{i.tipo === 'entra' ? '+' : ''}{rs(i.valor)}</b>
+  {/snippet}
+  {#if i.id}<button class="t" onclick={() => (din.aberta = i.id)}>{@render dentro()}</button>{:else}<div class="t">{@render dentro()}</div>{/if}
+{/snippet}
+
+<FinGate vazio={semDados() ? 'Nada do banco ainda.' : p?.meses.length || semData.length ? '' : 'Nada marcado para entrar ou sair.'}>
+  {#if p}
     <div class="w">
-      <div class="big"><span class="n mono">{rs(f.total)}</span><span class="s">ainda vai acontecer</span></div>
-      {#if f.outros > 0}
-        <div class="two">
-          <div><span class="k"><i></i>Sua parte</span><b class="mono">{rs(f.minha)}</b></div>
-          <div><span class="k"><i class="o"></i>De outras pessoas</span><b class="mono">{rs(f.outros)}</b></div>
+      <div class="two">
+        <div><span class="k"><i class="bin"></i>Vai entrar</span><b class="mono in">{rs(p.entra)}</b></div>
+        <div><span class="k"><i class="bout"></i>Vai sair</span><b class="mono out">{rs(p.sai)}</b></div>
+      </div>
+      {#if ms.length}
+        <div class="bars" role="group" aria-label="Meses">
+          {#each ms as x (x.mes)}
+            <button class="m" class:on={x.mes === m?.mes} aria-pressed={x.mes === m?.mes} aria-label="{mesLongo(x.mes)}: entra {rs(x.entra, false)}, sai {rs(x.sai, false)}" onclick={() => (escolhido = x.mes)}>
+              <span class="p"><i class="bin" style="height:{(x.entra / maior) * 100}%"></i><i class="bout" style="height:{(x.sai / maior) * 100}%"></i></span><span class="l">{mesCurto(x.mes).slice(0, 3)}</span></button>
+          {/each}
         </div>
       {/if}
-      <ul>
-        {#each meses as m (m.mes)}
-          <li>
-            {#snippet cab()}<span class="mes">{mesLongo(m.mes)}</span><b class="mono">{rs(m.total)}</b><span class="bar"><i style="width:{(m.minha / max) * 100}%"></i><i class="o" style="width:{(m.outros / max) * 100}%"></i></span>{/snippet}
-            {#if expanded}<button class="g" aria-expanded={aberto === m.mes} onclick={() => (aberto = aberto === m.mes ? '' : m.mes)}>{@render cab()}</button>
-              {#if aberto === m.mes}<div class="ms">{#each f.itens.filter(x => x.data.startsWith(m.mes)) as x (x.id)}<div class="t"><TxLine m={x} data /></div>{/each}</div>{/if}
-            {:else}<div class="g">{@render cab()}</div>{/if}
-          </li>
-        {/each}
-      </ul>
-      {#if f.meses.length > meses.length}<span class="s">e mais {f.meses.length - meses.length} meses</span>{/if}
-      {#if f.pessoas.length}<div class="ps"><span class="s">Ainda vai vencer das outras pessoas</span>{#each expanded ? f.pessoas : f.pessoas.slice(0, 3) as p (p.quem)}<div class="l"><span class="quebra">{p.quem}</span><b class="mono">{rs(p.valor)}</b></div>{/each}</div>{/if}
+      {#if m}
+        <div class="det">
+          <div class="cab"><span class="mes">{mesLongo(m.mes)}</span><span class="mono">{#if m.entra}<b class="in">+{rs(m.entra)}</b>{/if} {#if m.sai}<b class="out">−{rs(m.sai)}</b>{/if}</span></div>
+          {#each corta(entram, 4) as i, n (n)}{@render linha(i)}{/each}
+          {#if entram.length > 4 && !expanded}<span class="s">e mais {entram.length - 4} a receber</span>{/if}
+          {#each corta(saem, 4) as i, n (n)}{@render linha(i)}{/each}
+          {#if expanded && parcelas.length}<span class="s sub">Parcelas que ainda vão entrar nessas faturas</span>{#each parcelas as x (x.id)}<button class="t" onclick={() => (din.aberta = x.id)}><TxLine m={x} data /></button>{/each}{/if}
+        </div>
+      {/if}
+      {#if semData.length}
+        <div class="det"><div class="cab"><span>Sem data combinada</span><b class="mono in">{rs(totalSem)}</b></div>
+          {#each corta(semData, 3) as i, n (n)}{@render linha(i)}{/each}
+          {#if semData.length > 3 && !expanded}<span class="s">e mais {semData.length - 3}</span>{/if}
+          <span class="s">Fica fora do gráfico. Toque em uma para dizer quando paga.</span></div>
+      {/if}
+      {#if expanded}<span class="s">Conta o que já está marcado: faturas inteiras, parcelas, Pix agendado e o que te devem. Salário e gastos novos não entram.</span>{/if}
     </div>
   {/if}
 </FinGate>
 
 <style>
   .w { height: 100%; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
-  .big { display: flex; flex-direction: column; }
-  .n { font-size: 30px; font-weight: 300; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
-  .s { font-size: 12px; color: var(--muted); }
+  .w > * { flex: none; }
   .two { display: flex; gap: 8px 22px; flex-wrap: wrap; }
   .two > div { display: flex; flex-direction: column; gap: 2px; }
-  .two b { font-size: 16px; }
+  .two b { font-size: 21px; font-weight: 400; }
   .k { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  .k i { width: 9px; height: 9px; border-radius: 3px; background: var(--teal); }
-  ul { flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
-  .g { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 5px 10px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 13.5px; text-align: left; }
+  .k i { width: 9px; height: 9px; border-radius: 3px; }
+  .bin { background: var(--entra); }
+  .bout { background: var(--sai); }
+  .in { color: var(--entra); }
+  .out { color: var(--sai); }
+  .s { font-size: 12px; color: var(--muted); }
+  b { font-weight: 500; white-space: nowrap; letter-spacing: -0.04em; }
+  .bars { height: 130px; display: flex; gap: 4px; }
+  .m { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 4px 2px; border: 0; border-radius: 10px; background: none; color: inherit; }
+  .on { background: rgb(var(--tint) / 0.08); }
+  .p { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; min-height: 0; border-bottom: 1px solid var(--line); }
+  .p i { width: 38%; max-width: 20px; border-radius: 4px 4px 0 0; opacity: 0.6; }
+  .on .p i { opacity: 1; }
+  .l { font-size: 11px; color: var(--muted); }
+  .on .l { color: var(--text); font-weight: 600; }
+  .det { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding-bottom: 4px; font-size: 14px; font-weight: 600; }
+  .cab .mono { font-size: 13px; }
   .mes::first-letter { text-transform: uppercase; }
-  b { font-weight: 500; white-space: nowrap; letter-spacing: -0.03em; }
-  .bar { grid-column: 1 / -1; display: flex; gap: 1px; height: 6px; border-radius: 3px; background: rgb(var(--tint) / 0.08); overflow: hidden; }
-  .bar i { background: var(--teal); }
-  .bar .o, .k .o { background: var(--amber); }
-  .ms { margin: 8px 0 4px; padding: 4px 10px; border-radius: 12px; background: rgb(var(--tint) / 0.06); }
-  .t { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
-  .ps { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .l { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+  .t { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 5px 0; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 14px; text-align: left; }
+  .t b { font-size: 13.5px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .sub { padding-top: 8px; }
 </style>

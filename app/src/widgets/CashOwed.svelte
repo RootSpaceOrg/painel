@@ -5,7 +5,7 @@
   import FinMonth from '../components/FinMonth.svelte';
   import TxIcon from '../components/TxIcon.svelte';
   import { agir, din, rs, semDados } from '../lib/financas.svelte';
-  import { diaMes } from '../lib/financas.ts';
+  import { diaMes, mesCurto } from '../lib/financas.ts';
   let { expanded = false, mes = true }: { expanded?: boolean; mes?: boolean } = $props();
 
   const r = $derived(din.vista?.receber), gs = $derived(din.vista?.gastos ?? []), doMes = $derived(gs.reduce((a, g) => a + g.outros, 0));
@@ -28,8 +28,8 @@
       {#if erro}<span class="err" role="alert">{erro}</span>{/if}
       <ul>
         {#each r.pessoas as p (p.quem)}
-          <li><div class="l"><span class="quebra">{p.quem}</span><b class="mono">{rs(p.falta)}</b></div>
-            {#if expanded}{#each p.compras as c (c.id)}<div class="c"><TxIcon icone={c.icone} categoria={c.categoria} /><span class="quebra">{diaMes(c.data)} · {c.nome}{c.pct < 99.95 ? ` · ${pct(c.pct)} da compra` : ''}</span><span class="mono">{rs(c.falta)}</span></div>{/each}
+          <li><div class="l"><span class="quebra">{p.quem}</span><b class="mono in">{rs(p.falta)}</b></div>
+            {#if expanded}{#each p.compras as c (c.id)}<button class="c" onclick={() => (din.aberta = c.id)}><TxIcon icone={c.icone} categoria={c.categoria} /><span class="quebra">{diaMes(c.data)} · {c.nome}{c.pct < 99.95 ? ` · ${pct(c.pct)} da compra` : ''}{c.quando.length ? ` · paga em ${c.quando.map(q => mesCurto(q.mes)).join(', ')}` : ''}</span><span class="mono">{rs(c.falta)}</span></button>{/each}
             {:else}<span class="s">{p.compras.length} {p.compras.length === 1 ? 'compra' : 'compras'}</span>{/if}</li>
         {/each}
       </ul>
@@ -53,7 +53,8 @@
   li { display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
   .l { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   b { font-weight: 500; white-space: nowrap; letter-spacing: -0.03em; }
-  .c { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--muted); }
+  .in, .c .mono { color: var(--entra); }
+  .c { width: 100%; min-height: 36px; display: flex; align-items: center; gap: 9px; padding: 2px 0; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 12.5px; color: var(--muted); }
   .c .quebra { flex: 1; }
   .c .mono { white-space: nowrap; letter-spacing: -0.04em; }
   .sep { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid var(--line); }

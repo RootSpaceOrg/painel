@@ -53,7 +53,7 @@ export const WIDGETS: Record<WidgetType, WidgetDef> = {
   cashCats: { label: 'Gastos: meu', comp: CashCats, props: { modo: 'meu' }, size: [4, 5], min: [3, 3] },
   cashAll: { label: 'Gastos: tudo', comp: CashCats, props: { modo: 'tudo' }, size: [4, 5], min: [3, 3] },
   cashOwed: { label: 'Gastos: outras pessoas', comp: CashOwed, size: [4, 5], min: [3, 3] },
-  cashNext: { label: 'Gastos: futuros', comp: CashNext, size: [4, 5], min: [3, 3] },
+  cashNext: { label: 'Futuros', comp: CashNext, size: [4, 5], min: [3, 3] },
   cashBill: { label: 'Fatura do cartão', comp: CashBill, size: [4, 4], min: [3, 3] },
   cashPaid: { label: 'Faturas pagas', comp: CashPaid, size: [4, 4], min: [3, 3] },
   cashMonth: { label: 'Entradas e saídas', comp: CashMonth, size: [4, 5], min: [3, 4] },

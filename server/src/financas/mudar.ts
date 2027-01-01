@@ -152,6 +152,32 @@ function solta(o: Obra, id: string) {
 }
 export const restaurar = (store: FinStore, por: Por, ids: unknown[]) => editar(store, por, (Array.isArray(ids) ? ids : []).map(id => ({ id: String(id), oculta: false })));
 
+/** Em que meses uma pessoa vai pagar o que deve. Sem ids, vale para tudo o que ela deve hoje, da compra mais antiga para a mais nova. mes null desfaz o combinado. */
+export const combinar = (store: FinStore, por: Por, a: { quem: string; mes?: string | null; vezes?: number; por_mes?: number; ids?: unknown[] }, hoje: string) => mudar(store, por, 'combinou um pagamento', o => {
+  const pedido = str(a.quem, 'quem', 60), l = abrir(o.db), ids = a.ids?.length ? a.ids.map(x => pega(o, x).id) : null;
+  const devem = l.visiveis.filter(m => (ids ? ids.includes(m.id) : m.data <= hoje)).flatMap(m => m.partes.filter(p => p.quem && p.falta > 0).map(p => ({ m, p, k: cleanId(p.quem!) })));
+  const nomes = new Map(devem.map(d => [d.k, d.p.quem!])), certos = nomes.has(cleanId(pedido)) ? [cleanId(pedido)] : [...nomes].filter(([, n]) => mesmo(n, pedido)).map(([k]) => k);
+  if (certos.length !== 1) throw new Invalid(certos.length ? `Há mais de uma pessoa com esse nome: ${certos.map(k => nomes.get(k)).join(', ')}.` : `${pedido} não deve nada ${ids ? 'nessas compras' : 'hoje'}.${nomes.size ? ` Quem deve: ${[...nomes.values()].join(', ')}.` : ''}`);
+  const k = certos[0], dela = devem.filter(d => d.k === k).sort((x, y) => x.m.data.localeCompare(y.m.data) || (x.m.parcela ?? 0) - (y.m.parcela ?? 0) || x.m.id.localeCompare(y.m.id)), total = r2(dela.reduce((s, d) => s + d.p.falta, 0));
+  const meses: { mes: string; valor: number }[] = [];
+  if (a.mes !== null) {
+    const mes = str(a.mes, 'mes', 7); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) throw new Invalid('mes: use AAAA-MM.');
+    if (mes < hoje.slice(0, 7)) throw new Invalid('mes: escolha este mês ou um adiante.');
+    if (a.vezes !== undefined && a.por_mes !== undefined) throw new Invalid('Mande vezes ou por_mes, não os dois.');
+    const em = (n: number) => { const t = +mes.slice(0, 4) * 12 + +mes.slice(5, 7) - 1 + n; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`; };
+    if (a.por_mes !== undefined) { const v = num(a.por_mes, 'por_mes', 0.01, MAX); if (total / v > 120) throw new Invalid('por_mes: passaria de 10 anos.'); for (let r = total, n = 0; r > 0; r = r2(r - v), n++) meses.push({ mes: em(n), valor: r2(Math.min(v, r)) }); }
+    else { const n = a.vezes === undefined ? 1 : num(a.vezes, 'vezes', 1, 120); if (!Number.isInteger(n)) throw new Invalid('vezes: use um número inteiro.'); for (let i = 0, antes = 0; i < n; i++) { const ate = r2((total * (i + 1)) / n); meses.push({ mes: em(i), valor: r2(ate - antes) }); antes = ate; } }
+  }
+  const fila = meses.map(x => ({ ...x }));
+  for (const d of dela) {
+    const plano: { mes: string; valor: number }[] = [];
+    for (let r = d.p.falta; r > 0 && fila.length;) { const v = Math.min(r, fila[0].valor); if (v > 0) plano.push({ mes: fila[0].mes, valor: r2(v) }); r = r2(r - v); fila[0].valor = r2(fila[0].valor - v); if (fila[0].valor <= 0) fila.shift(); }
+    const key = o.chaves(d.m.id).own, { [k]: _, ...outros } = o.v(key)?.combinado ?? {}, novo = plano.length ? { ...outros, [k]: plano } : outros;
+    o.marca(key, { combinado: Object.keys(novo).length ? novo : null }, d.m.nome);
+  }
+  return { quem: nomes.get(k), total, meses, compras: dela.length };
+});
+
 /** Liga um Pix recebido às compras que ele pagou. Sem valor, cobre cada compra até o Pix acabar. Lista vazia desliga. */
 export const ligar = (store: FinStore, por: Por, pixId: unknown, compras: { id: string; valor?: number; quem?: string }[]) => mudar(store, por, 'ligou um Pix a compras', o => {
   const { id, m } = pega(o, pixId);

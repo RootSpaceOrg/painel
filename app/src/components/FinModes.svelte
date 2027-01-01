@@ -1,11 +1,11 @@
 <script lang="ts">
-  // Meu · Tudo · Outras pessoas · Futuros: de quem são os gastos que a tela mostra.
+  // Meu · Tudo · Outras pessoas: de quem são os gastos que a tela mostra.
   import { MODOS, type Modo } from '../lib/financas.ts';
-  let { modo = $bindable(), quais = ['meu', 'tudo', 'outros', 'futuros'] }: { modo: Modo; quais?: Modo[] } = $props();
+  let { modo = $bindable() }: { modo: Modo } = $props();
 </script>
 
 <div class="modos" role="group" aria-label="De quem são os gastos">
-  {#each MODOS.filter(m => quais.includes(m.id)) as m (m.id)}<button class:on={modo === m.id} aria-pressed={modo === m.id} onclick={() => (modo = m.id)}>{m.nome}</button>{/each}
+  {#each MODOS as m (m.id)}<button class:on={modo === m.id} aria-pressed={modo === m.id} onclick={() => (modo = m.id)}>{m.nome}</button>{/each}
 </div>
 
 <style>

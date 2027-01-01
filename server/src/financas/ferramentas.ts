@@ -29,7 +29,7 @@ const TIPO = S('gasto, estorno, entrada, fatura (pagamento de fatura), interna (
 const out = (m: Movimento) => Object.fromEntries(Object.entries({
   id: m.id, data: m.data, nome: m.nome, descricao_do_banco: m.descricao !== m.nome ? m.descricao : null, valor: m.valor, tipo: m.tipo, entrada: m.entrada, conta: m.conta_nome, fatura: m.fatura, parcela: m.parcelas ? `${m.parcela}/${m.parcelas}` : null,
   categoria: m.categoria, categoria_por: m.categoria_por, de_quem: m.de_quem, de_outros: m.de_outros || null, ja_voltou: m.recebido || null, falta_voltar: m.falta || null,
-  ...(m.partes.length ? { divisao: m.partes.map(p => ({ quem: p.quem, valor: p.valor, pct: p.pct, ja_voltou: p.recebido, falta: p.falta })), parte_da_pessoa: { valor: m.minha, pct: m.minha_pct } } : {}), futuro: m.data > today() || null, ligado_a: m.pix.length ? m.pix : null,
+  ...(m.partes.length ? { divisao: m.partes.map(p => ({ quem: p.quem, valor: p.valor, pct: p.pct, ja_voltou: p.recebido, falta: p.falta, ...(p.quando.length ? { combinou_pagar: p.quando } : {}) })), parte_da_pessoa: { valor: m.minha, pct: m.minha_pct } } : {}), futuro: m.data > today() || null, ligado_a: m.pix.length ? m.pix : null,
   nota: m.nota, pendente: m.pendente || null, manual: m.manual || null, excluida: m.oculta || null, editada: m.editada || null,
 }).filter(([, v]) => v !== null));
 const feito = (f: M.Feito) => ({ itens_mudados: f.mudou, ...(f.mantidos.length ? { mantidos: f.mantidos, aviso: 'A pessoa marcou estes à mão. Só troque se ela pedir.' } : {}), ...(f.desfazer ? { desfazer: f.desfazer } : {}), ...(f.extra ?? {}) });
@@ -46,8 +46,9 @@ export const FIN_TOOLS: Tool[] = [
     async run(a, c) {
       const { db, e, atualizado } = await estadoDe(c), v = vista(db, today(), e, a.mes), f = v.faturas.find(x => x.ciclo === v.ciclo);
       return {
-        mes: v.mes, atualizado, saldo_em_conta: v.saldo, caixa: v.caixa, gastos_do_mes: somas(v.gastos), gastos_da_pessoa_por_categoria: v.gastos, outras_pessoas_no_mes: v.pessoas, futuros: { total: v.futuros.total, da_pessoa: v.futuros.minha, de_outras_pessoas: v.futuros.outros, por_mes: v.futuros.meses, por_pessoa: v.futuros.pessoas }, sem_categoria: v.movimentos.filter(m => meu(m) && !m.categoria).length,
-        explicacao: 'caixa = dinheiro que passou pela conta (pagar a fatura é saída). gastos = compras pela data; não some os dois. Em cada categoria, total = da pessoa e outros = de outras pessoas. futuros = parcelas e Pix com data adiante: ainda não aconteceram e não estão nos gastos nem no a_receber.',
+        mes: v.mes, atualizado, saldo_em_conta: v.saldo, caixa: v.caixa, gastos_do_mes: somas(v.gastos), gastos_da_pessoa_por_categoria: v.gastos, outras_pessoas_no_mes: v.pessoas, futuros: { total: v.futuros.total, da_pessoa: v.futuros.minha, de_outras_pessoas: v.futuros.outros, por_mes: v.futuros.meses, por_pessoa: v.futuros.pessoas },
+        previsto: { entra: v.previsto.entra, sai: v.previsto.sai, por_mes: v.previsto.meses.map(({ mes, entra, sai }) => ({ mes, entra, sai })), a_receber_sem_data: v.previsto.sem_data.map(({ quem, nome, valor, id }) => ({ quem, nome, valor, id })) }, sem_categoria: v.movimentos.filter(m => meu(m) && !m.categoria).length,
+        explicacao: 'caixa = dinheiro que passou pela conta (pagar a fatura é saída). gastos = compras pela data; não some os dois. Em cada categoria, total = da pessoa e outros = de outras pessoas. futuros = parcelas e Pix com data adiante: ainda não aconteceram e não estão nos gastos nem no a_receber. previsto = o gráfico Futuros: dinheiro que já se sabe que vai passar pela conta em cada mês. Sai: faturas a vencer, inteiras, e Pix agendado. Entra: o que os outros devem, no mês combinado (combinar_pagamento); sem combinado fica em a_receber_sem_data.',
         fatura_atual: f ?? null, a_receber: { total: v.receber.total, pessoas: v.receber.pessoas.map(p => ({ quem: p.quem, falta: p.falta })), palpites_de_pix: v.receber.palpites.length }, investido: v.investido.total,
         contas: de(db, 'conta').map(x => ({ id: x.id, nome: x.nome, final: x.final, tipo: x.tipo, saldo: x.tipo === 'cartao' ? undefined : x.saldo, limite: x.limite, limite_livre: x.livre })), meses_com_dados: v.meses,
       };
@@ -95,8 +96,14 @@ export const FIN_TOOLS: Tool[] = [
   },
   {
     name: 'ver_a_receber', title: 'Quem deve à pessoa', annotations: read, inputSchema: obj({}),
-    description: 'Compras de outras pessoas que ainda não voltaram, por pessoa (valor e pct da parte dela), o que ainda vai vencer de cada uma, e palpites de qual Pix recebido pagou qual compra. Confirme o palpite com a pessoa e use ligar_pix.',
-    async run(_a, c) { const { db, atualizado } = await estadoDe(c), l = abrir(db); return { atualizado, ...receber(l, today()), ainda_vai_vencer: futuros(l, today()).pessoas.map(p => ({ quem: p.quem, valor: p.valor })) }; },
+    description: 'Compras de outras pessoas que ainda não voltaram, por pessoa (valor e pct da parte dela), o que ainda vai vencer de cada uma (fora o que já foi acertado), em que mês combinou pagar (quando), e palpites de qual Pix recebido pagou qual compra. Confirme o palpite com a pessoa e use ligar_pix.',
+    async run(_a, c) { const { db, atualizado } = await estadoDe(c), l = abrir(db); return { atualizado, ...receber(l, today()), ainda_vai_vencer: futuros(l, today()).pessoas.filter(p => p.falta > 0).map(p => ({ quem: p.quem, valor: p.falta })) }; },
+  },
+  {
+    name: 'combinar_pagamento', title: 'Combinar quando alguém paga', annotations: write,
+    description: 'Diz em que mês ou meses uma pessoa vai pagar o que deve; aparece no gráfico Futuros como dinheiro a entrar. Sem ids, vale para tudo o que ela deve hoje, começando pela compra mais antiga. Ex.: deve 300 e paga 100 por mês a partir de fevereiro: mes 2027-02 e vezes 3 (ou por_mes 100). Troca o combinado anterior dessas compras. Quando ela paga (ligar_pix, quitado_por), o que vence antes sai primeiro.' + DESFAZ,
+    inputSchema: obj({ quem: S('Nome, como em ver_a_receber'), mes: Sn('Primeiro mês, AAAA-MM. null desfaz o combinado.'), vezes: N('Em quantos meses, em partes iguais. Sem isso, tudo no primeiro.'), por_mes: N('Ou quanto por mês, até acabar'), ids: { type: 'array', items: { type: 'string' }, maxItems: 100, description: 'Só estas compras. Aceita também parcela futura.' }, pedido_da_pessoa: PEDIDO }, ['quem', 'mes']),
+    run: async (a, c) => feito(await M.combinar(c.store, por(a), a, today())),
   },
   {
     name: 'editar_movimentos', title: 'Editar movimentos', annotations: write,
