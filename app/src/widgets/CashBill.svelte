@@ -5,9 +5,10 @@
   import FinModes from '../components/FinModes.svelte';
   import { din, rs } from '../lib/financas.svelte';
   import { diaMes, mesLongo, noModo, type Modo } from '../lib/financas.ts';
-  let { expanded = false }: { expanded?: boolean } = $props();
+  let { expanded = false, controle = true }: { expanded?: boolean; controle?: boolean } = $props();
 
-  let ciclo = $state(''), modo = $state<Modo>('meu');
+  let ciclo = $state(''), daqui = $state<Modo>('meu');
+  const modo = $derived(controle ? daqui : din.modo); // no celular vale o controle do topo
   const fs = $derived(din.vista?.faturas ?? []);
   const i = $derived(Math.max(0, fs.findIndex(f => f.ciclo === (ciclo || din.vista?.ciclo))));
   const f = $derived(fs[i]);
@@ -39,7 +40,7 @@
         <ul>{#each f.pessoas as p (p.quem)}<li><span class="quebra">{p.quem} <span class="muted">{p.falta <= 0 ? 'já acertou' : p.recebido > 0 ? `falta ${rs(p.falta)}` : ''}</span></span><b class="mono">{rs(p.valor)}</b></li>{/each}</ul>
       {/if}
       {#if expanded && f.gastos.length}
-        <div class="cats"><FinModes bind:modo quais={['meu', 'tudo', 'outros']} /><b class="mono t">{rs(porCat)}</b><FinBars gs={f.gastos} {modo} expanded /></div>
+        <div class="cats">{#if controle}<FinModes bind:modo={daqui} />{/if}<b class="mono t">{rs(porCat)}</b><FinBars gs={f.gastos} {modo} expanded /></div>
       {/if}
     </div>
   {/if}

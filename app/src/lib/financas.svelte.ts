@@ -1,7 +1,7 @@
 // Estado das finanças: a vista pronta que o servidor manda. Fica só na memória da tela: o extrato não é gravado no aparelho.
 // A chave daqui é outra, não a da dieta: cada aparelho digita a frase uma vez para ver o extrato, e dá para desligar um por um.
 import { kvGet, kvSet } from './api';
-import { reais, type Modo, type VistaFinancas } from './financas.ts';
+import { reais, type Modo, type Movimento, type VistaFinancas } from './financas.ts';
 
 const API: string = import.meta.env.VITE_API ?? '';
 export const din = $state({
@@ -9,6 +9,7 @@ export const din = $state({
   erro: '', sem_rede: false, ocupado: false, atualizando: false,
   oculto: false, // esconde os valores nesta tela
   modo: 'meu' as Modo, // de quem são os gastos no cartão do celular: abre sempre no seu
+  aberta: null as string | null, // a transação aberta na janela
   icones: {} as Record<string, string>, // ícone das lojas, só na memória
 });
 let token = '', mes = '', carregando: Promise<void> | null = null;
@@ -82,7 +83,7 @@ export async function entrarFinancas(frase: string, aparelho: string): Promise<s
 }
 /** Esquece a chave e os números neste aparelho, widgets da tela inicial inclusive. */
 export async function sairFinancas() {
-  token = ''; tenho = ''; din.ligado = false; din.vista = null; din.icones = {};
+  token = ''; tenho = ''; din.ligado = false; din.vista = null; din.aberta = null; din.icones = {};
   native()?.chaveFinancas?.('');
   await kvSet('fin:token', '');
 }
@@ -91,6 +92,8 @@ export async function desligarFinancas() { // avisa o servidor também, para a c
   if (eu) await agir({ acao: 'revogar', id: eu });
   await sairFinancas();
 }
+/** A transação de uma linha qualquer da tela: do mês, futura ou uma compra antiga que ainda falta receber. */
+export const achar = (id: string | null): Movimento | undefined => { const v = din.vista; return id && v ? [v.movimentos, v.futuros.itens, v.devidas, v.ultimos].flatMap(l => l.filter(m => m.id === id))[0] : undefined; };
 const native = () => (window as any).PainelApp;
 export const esconder = (v: boolean) => { din.oculto = v; kvSet('fin:oculto', v ? '1' : ''); };
 /** Valor como a tela mostra agora: escondido vira pontinhos. */

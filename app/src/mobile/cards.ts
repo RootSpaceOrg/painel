@@ -7,6 +7,7 @@ import FitEaten from '../widgets/FitEaten.svelte';
 import FitPlan from '../widgets/FitPlan.svelte';
 import CashMonth from '../widgets/CashMonth.svelte';
 import CashBill from '../widgets/CashBill.svelte';
+import CashNext from '../widgets/CashNext.svelte';
 import CashPaid from '../widgets/CashPaid.svelte';
 import CashSpend from '../widgets/CashSpend.svelte';
 import CashTx from '../widgets/CashTx.svelte';
@@ -15,7 +16,7 @@ import InvTypes from '../widgets/InvTypes.svelte';
 import InvList from '../widgets/InvList.svelte';
 
 // alturas em em: crescem junto com o tamanho de letra do Android
-export interface Card { id: string; label: string; comp: Component<any>; height: string; props?: object }
+export interface Card { id: string; label: string; comp: Component<any>; height: string; props?: object; modos?: boolean } // modos = segue o controle Meu, Tudo, Outras pessoas do topo
 export const DIETA: Card[] = [
   { id: 'hoje', label: '', comp: FitToday, height: 'auto', props: { compact: true } },
   { id: 'refeicoes', label: 'Refeições', comp: FitEaten, height: 'auto' },
@@ -25,9 +26,10 @@ export const DIETA: Card[] = [
   { id: 'metas', label: 'Metas', comp: FitPlan, height: '20em' },
 ];
 export const CONTA: Card[] = [
-  { id: 'gastos', label: 'Gastos', comp: CashSpend, height: 'auto' },
-  { id: 'movimentos', label: 'Movimentos', comp: CashTx, height: 'auto' },
-  { id: 'fatura', label: 'Fatura do cartão', comp: CashBill, height: 'auto' },
+  { id: 'gastos', label: 'Gastos', comp: CashSpend, height: 'auto', modos: true },
+  { id: 'movimentos', label: 'Movimentos', comp: CashTx, height: 'auto', props: { controle: false }, modos: true },
+  { id: 'futuros', label: 'Futuros', comp: CashNext, height: 'auto' },
+  { id: 'fatura', label: 'Fatura do cartão', comp: CashBill, height: 'auto', props: { controle: false }, modos: true },
   { id: 'caixa', label: 'Entradas e saídas', comp: CashMonth, height: '25.5em' },
   { id: 'pagas', label: 'Faturas pagas', comp: CashPaid, height: 'auto' },
 ];

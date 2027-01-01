@@ -9,6 +9,8 @@
   import FinLink from '../components/FinLink.svelte';
   import FitLogModal from '../components/FitLogModal.svelte';
   import FitWeightModal from '../components/FitWeightModal.svelte';
+  import FinModes from '../components/FinModes.svelte';
+  import TxModal from '../components/TxModal.svelte';
   import Looks from './Looks.svelte';
   import { paintTheme, savedTheme } from './themes';
 
@@ -26,7 +28,7 @@
   const atual = $derived(ABAS.find(a => a.id === aba)!);
   const card = $derived(atual.cards.find(w => w.id === open));
   const dinheiro = $derived(aba === 'conta' || aba === 'investe');
-  async function vai(a: Aba) { open = null; aba = a; await tick(); pagina?.scrollTo(0, 0); }
+  async function vai(a: Aba) { open = null; din.aberta = null; aba = a; await tick(); pagina?.scrollTo(0, 0); }
   $effect(() => { if (fit.linked && (dinheiro || aba === 'aparencia')) abrirFinancas(); });
 
   $effect(() => { const h = titulo; void [aba, largura, !!din.vista]; curto = false; if (h) tick().then(() => (curto = h.scrollWidth > h.clientWidth + 1)); });
@@ -38,7 +40,7 @@
 
   // botão voltar do Android: fecha o que estiver aberto, depois volta para a Dieta; true = já tratei
   (window as any).painelVoltar = () => {
-    if (fitUi.log) fitUi.log = null; else if (fitUi.weight) fitUi.weight = false; else if (open) open = null; else if (aba !== 'dieta') vai('dieta'); else return false;
+    if (din.aberta) din.aberta = null; else if (fitUi.log) fitUi.log = null; else if (fitUi.weight) fitUi.weight = false; else if (open) open = null; else if (aba !== 'dieta') vai('dieta'); else return false;
     return true;
   };
   // atalhos dos widgets da tela inicial
@@ -127,6 +129,7 @@
               <div class="row"><button class="primary" onclick={() => recarregar()}>Verificar de novo</button></div>{/if}
           </section>
         {:else}
+          {#if aba === 'conta'}<div class="modo glass"><FinModes bind:modo={din.modo} /></div>{/if}
           {@render cartoes(atual.cards)}
           <div class="read muted"><span>{din.atualizando ? 'Lendo o banco…' : din.vista.estado.ultima ? `Banco lido em ${lida(din.vista.estado.ultima)}` : ''}</span>
             {#if din.vista.estado.ligado && !din.atualizando}<button class="ghost" onclick={() => buscar()}>Ler agora</button>{/if}</div>
@@ -147,8 +150,10 @@
 
   {#if card}
     <div class="full"><header><button class="ghost icon" aria-label="Voltar" onclick={() => (open = null)}><Icon name="back" /></button><b>{card.label}</b></header>
+      {#if card.modos}<div class="fm"><FinModes bind:modo={din.modo} /></div>{/if}
       <div class="fb"><card.comp expanded {...card.props ?? {}} /></div></div>
   {/if}
+  <TxModal />
   {#if fitUi.log}<FitLogModal />{/if}
   {#if fitUi.weight}<FitWeightModal />{/if}
 {/if}
@@ -170,6 +175,8 @@
   .talk { flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--teal); color: var(--ink); border: 0; font-size: 13px; font-weight: 700; }
   .curto { padding: 0 12px; }
   .card { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .modo { position: sticky; top: 0; z-index: 5; padding: 5px; border-radius: 19px; background: rgba(28, 28, 31, 0.88); } /* fica à vista ao rolar */
+  .fm { padding: 0 16px 10px; }
   .body { flex: 1; min-width: 0; min-height: 0; }
   .body, .fb { --teal: var(--chart); --accent: var(--chart-rgb); --amber: var(--warn); } /* o tema pinta os gráficos, não os botões */
   .body :global(button.primary), .fb :global(button.primary) { background: rgb(var(--tint) / 0.16); border-color: rgb(var(--tint) / 0.34); color: var(--text); }

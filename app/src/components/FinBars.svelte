@@ -2,8 +2,8 @@
   // Gastos por categoria em barras, no modo escolhido. Tocar na categoria abre as transações que somam o número dela.
   import TxIcon from './TxIcon.svelte';
   import TxLine from './TxLine.svelte';
-  import { rs } from '../lib/financas.svelte';
-  import { contado, daCategoria, noModo, type Modo, type Movimento } from '../lib/financas.ts';
+  import { din, rs } from '../lib/financas.svelte';
+  import { contado, corDe, daCategoria, noModo, type Modo, type Movimento } from '../lib/financas.ts';
   let { gs, modo, expanded = false, quantas = 7, ms = [] }: { gs: { id: string; nome: string; total: number; outros: number; anterior?: number; outros_antes?: number }[]; modo: Modo; expanded?: boolean; quantas?: number; ms?: Movimento[] } = $props();
 
   const todas = $derived(gs.map(g => ({ id: g.id, nome: g.nome, v: noModo(g, modo), antes: noModo({ total: g.anterior ?? 0, outros: g.outros_antes ?? 0 }, modo) })).filter(g => g.v > 0).sort((a, b) => b.v - a.v));
@@ -23,14 +23,14 @@
   <span class="d">{#if muda(g)}{delta(g) > 0 ? '▲' : '▼'} {Math.min(999, Math.abs(delta(g)))}%{/if}</span>
   <b class="mono">{rs(g.v)}</b>
   {#if ms.length}<span class="seta" class:vira={aberta === g.id} aria-hidden="true">›</span>{/if}
-  <span class="bar"><i class:sem={!g.id} style="width:{(g.v / max) * 100}%"></i></span>
+  <span class="bar"><i style="width:{(g.v / max) * 100}%;background:{corDe(g.id)}"></i></span>
 {/snippet}
 
 <ul class:x={expanded}>
   {#each lista as g (g.id)}
     <li>{#if ms.length}<button class="g" aria-expanded={aberta === g.id} onclick={() => (aberta = aberta === g.id ? null : g.id)}>{@render linha(g)}</button>
       {#if aberta === g.id}{@const dela = daCategoria(ms, g.id, modo)}
-        <div class="ms">{#each dela as m (m.id)}<div class="t"><TxLine {m} {modo} data /></div>{/each}
+        <div class="ms">{#each dela as m (m.id)}<button class="t" onclick={() => (din.aberta = m.id)}><TxLine {m} {modo} data /></button>{/each}
           <span class="s">{dela.length === 1 ? '1 transação' : `${dela.length} transações`}, {rs(dela.reduce((a, m) => a + contado(m, modo), 0))}</span></div>{/if}
     {:else}<div class="g">{@render linha(g)}</div>{/if}</li>
   {/each}
@@ -48,9 +48,8 @@
   .d { font-size: 11px; color: var(--muted); white-space: nowrap; }
   b { font-weight: 500; white-space: nowrap; letter-spacing: -0.03em; }
   .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgb(var(--tint) / 0.08); overflow: hidden; }
-  .bar i { display: block; height: 100%; border-radius: 3px; background: var(--teal); }
-  .bar .sem { opacity: 0.4; }
+  .bar i { display: block; height: 100%; border-radius: 3px; }
   .s { font-size: 12px; color: var(--muted); }
   .ms { margin: 8px 0 4px; padding: 4px 10px; border-radius: 12px; background: rgb(var(--tint) / 0.06); }
-  .t { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+  .t { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; }
 </style>

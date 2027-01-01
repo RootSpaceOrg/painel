@@ -13,17 +13,21 @@ export interface Movimento {
   nota: string | null; manual: boolean; oculta: boolean; editada: boolean; pix: { id: string; valor: number }[];
 }
 /** O pedaço de uma compra que é de outra pessoa. */
-export interface Parte { quem: string | null; valor: number; pct: number; recebido: number; falta: number }
+export interface Parte { quem: string | null; valor: number; pct: number; recebido: number; falta: number; quando: Combinado[] } // quando = em que mês ela combinou pagar o que falta
+export interface Combinado { mes: string; valor: number }
+/** Um dinheiro que ainda vai entrar ou sair, no mês em que passa pela conta. */
+export interface Previsao { tipo: 'entra' | 'sai'; id: string | null; nome: string; quem: string | null; valor: number; data: string | null; atrasada: boolean; icone: string | null; categoria: string | null }
+export interface Previsto { entra: number; sai: number; meses: { mes: string; entra: number; sai: number; itens: Previsao[] }[]; sem_data: Previsao[] }
 export interface Devedor { quem: string; valor: number; recebido: number; falta: number }
 export interface Gasto { id: string; nome: string; total: number; outros: number; anterior: number; outros_antes: number } // total = seu
 export interface Futuros { total: number; minha: number; outros: number; meses: { mes: string; total: number; minha: number; outros: number }[]; pessoas: Devedor[]; itens: Movimento[] }
-export type Modo = 'meu' | 'tudo' | 'outros' | 'futuros';
-export const MODOS: { id: Modo; nome: string }[] = [{ id: 'meu', nome: 'Meu' }, { id: 'tudo', nome: 'Tudo' }, { id: 'outros', nome: 'Outras pessoas' }, { id: 'futuros', nome: 'Futuros' }];
+export type Modo = 'meu' | 'tudo' | 'outros';
+export const MODOS: { id: Modo; nome: string }[] = [{ id: 'meu', nome: 'Meu' }, { id: 'tudo', nome: 'Tudo' }, { id: 'outros', nome: 'Outras pessoas' }];
 /** Quanto este gasto vale no modo escolhido. */
 export const noModo = (g: { total: number; outros: number }, modo: Modo) => (modo === 'meu' ? g.total : modo === 'outros' ? g.outros : g.total + g.outros);
 /** Quanto um movimento vale no modo, com sinal. Zero = não aparece nele. */
 export const noValor = (m: Movimento, modo: Modo) => {
-  if (modo === 'tudo' || modo === 'futuros') return m.valor;
+  if (modo === 'tudo') return m.valor;
   const gasto = m.tipo === 'gasto' || (m.tipo === 'fatura' && !!m.categoria);
   return modo === 'outros' ? (gasto ? -m.de_outros : 0) : m.tipo === 'estorno' && m.cartao ? m.valor : gasto ? -m.minha : 0;
 };
@@ -44,9 +48,9 @@ export interface Caixa {
 export interface Fatura {
   ciclo: string; total: number; minha: number; outros: number; recebido: number; empresa: number; aberta: boolean; vence: string | null;
   a_vir: number; gastos: { id: string; nome: string; total: number; outros: number }[]; pessoas: Devedor[]; // a_vir = parcelas desta fatura que ainda não entraram
-  cartoes: { nome: string; final: string; total: number; vence: string | null }[];
+  cartoes: { nome: string; final: string; total: number; vence: string | null; paga: boolean }[];
 }
-export interface Divida { quem: string; falta: number; compras: { id: string; nome: string; data: string; falta: number; valor: number; pct: number; icone: string | null; categoria: string | null }[] }
+export interface Divida { quem: string; falta: number; compras: { id: string; nome: string; data: string; falta: number; valor: number; pct: number; icone: string | null; categoria: string | null; quando: Combinado[] }[] }
 export interface Palpite { pix: string; quem: string; valor: number; data: string; compras: { id: string; nome: string; data: string; valor: number; quem?: string }[] }
 export interface Ativo {
   id: string; nome: string; codigo: string | null; tipo: string; tipo_nome: string; saldo: number; quantidade: number | null; aplicado: number | null; rendeu: number | null;
@@ -58,13 +62,21 @@ export interface Acesso { id: string; nome: string; criado: string; este: boolea
 export interface VistaFinancas {
   estado: Estado; hoje: string; mes: string; meses: string[]; saldo: number | null;
   caixa: Caixa; historico: { mes: string; entrou: number; saiu: number; faturas: number }[];
-  ciclo: string; faturas: Fatura[]; gastos: Gasto[]; pessoas: Devedor[]; futuros: Futuros; icones: Record<string, string>; // ícone pronto: chave e versão
+  ciclo: string; faturas: Fatura[]; gastos: Gasto[]; pessoas: Devedor[]; futuros: Futuros; previsto: Previsto; icones: Record<string, string>; // ícone pronto: chave e versão
   meses_tudo: { mes: string; total: number }[];
-  passado: { mes: string; gastos: { nome: string; total: number }[] };
+  passado: { mes: string; gastos: { id: string; nome: string; total: number }[] };
   receber: { total: number; pessoas: Divida[]; palpites: Palpite[] };
-  movimentos: Movimento[]; ultimos: Movimento[]; categorias: Categoria[]; investido: Investido; acessos: Acesso[];
+  // devidas = compras de outros meses que ainda têm parte a receber
+  movimentos: Movimento[]; ultimos: Movimento[]; devidas: Movimento[]; categorias: Categoria[]; investido: Investido; acessos: Acesso[];
 }
 
+/** Cor de cada categoria, clara o bastante para o fundo escuro de todos os temas. Verde e vermelho ficam para o dinheiro que entra e sai. */
+const CORES: Record<string, string> = {
+  mercado: '#c5e063', restaurante: '#ffa45c', delivery: '#ff80b5', transporte: '#45d0c8', combustivel: '#c9a27a', moradia: '#6bb5ff', contas: '#ffd84d', saude: '#7fe3d4', academia: '#a8b545', educacao: '#8f9dff', assinaturas: '#b990ff', ferramentas: '#9db2bf',
+  lazer: '#ee82ee', viagem: '#4fc3f7', roupas: '#f7aed0', compras: '#ffbf47', eletronicos: '#63e0f2', casa: '#dcb27c', pets: '#ffb8a0', presentes: '#f48fb1', seguros: '#8cc7bd', impostos: '#c4b0a8', tarifas: '#ccd5db', pessoas: '#a5aee0', 'outro-cartao': '#b59a8f',
+};
+const SOBRAS = ['#d6a2e8', '#8fd3ff', '#e6c84f', '#f2a07b', '#9fd8c0', '#c2c9f5', '#e59bbf'];
+export const corDe = (id: string | null) => (!id ? '#9a9aa2' : CORES[id] ?? SOBRAS[[...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % SOBRAS.length]);
 export const reais = (v: number, centavos = true) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: centavos ? 2 : 0, maximumFractionDigits: centavos ? 2 : 0 });
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 export const mesCurto = (m: string) => `${MESES[+m.slice(5, 7) - 1].slice(0, 3)}/${m.slice(2, 4)}`;

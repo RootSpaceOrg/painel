@@ -35,7 +35,8 @@ export function exemplo(hoje: string): FinDb {
   mov('pix-joao', 'cc', d(2), 'PIX RECEBIDO JOAO', 92.5, { op: 'PIX', quem: 'JOAO EXEMPLO', fisica: true });
   mov('pix-ana', 'cc', d(1), 'PIX RECEBIDO ANA', 120, { op: 'PIX', quem: 'ANA INVENTADA', fisica: true });
   db['marca#t:curso'] = { quem: 'Empresa', por: { quem: 'pessoa' } };
-  db['marca#t:ingresso'] = { quem: 'Ana Inventada', parte: 160, por: { quem: 'pessoa', parte: 'pessoa' } };
+  const depois = (n: number) => { let m = hoje.slice(0, 7); for (let i = 0; i < n; i++) m = shiftDay(`${m}-28`, 5).slice(0, 7); return m; };
+  db['marca#t:ingresso'] = { quem: 'Ana Inventada', parte: 160, combinado: { 'ana-inventada': [{ mes: depois(1), valor: 80 }, { mes: depois(2), valor: 80 }] }, por: { quem: 'pessoa', parte: 'pessoa', combinado: 'pessoa' } };
   mov('presente', 'visa', d(4), 'PRESENTE DE CASAMENTO TESTE', -450);
   db['marca#t:presente'] = { cat: 'presentes', partes: [{ quem: 'Ana Inventada', f: 1 / 3 }, { quem: 'João Exemplo', f: 1 / 3 }], por: { cat: 'pessoa', partes: 'pessoa' } };
   // ainda vai acontecer: as parcelas que faltam e um Pix agendado
