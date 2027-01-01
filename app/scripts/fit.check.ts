@@ -1,6 +1,6 @@
 // node scripts/fit.check.ts — contas da Academia (painel, app e conector usam as mesmas)
 import assert from 'node:assert';
-import { baseTargets, configFor, dayTargets, daysOf, defaultConfig, deltas, fromLegacy, itemFor, monday, realMaintenance, refWeight, shiftDay, weekPlan, weekSummary, weekWeights, weekday, type Db } from '../src/lib/fit.ts';
+import { baseTargets, configFor, dayTargets, daysOf, dayWeights, defaultConfig, deltas, fromLegacy, itemFor, monday, realMaintenance, refWeight, shiftDay, weekPlan, weekSummary, weekWeights, weekday, type Db } from '../src/lib/fit.ts';
 
 const N = null;
 // semana de segunda a domingo (2027-01-01 é sexta)
@@ -46,6 +46,11 @@ assert.deepEqual([s.balance, s.ahead, s.adjust, s.missing, s.eaten], [200, 4, -5
 for (const [d, kg] of Object.entries({ '2026-12-07': 90, '2026-12-13': 89, '2026-12-14': 89, '2026-12-28': 88.2, '2026-12-29': 88 })) db[`peso#${d}`] = { kg };
 const days = daysOf(db);
 assert.deepEqual(weekWeights(days).map(w => [w.mon, w.avg, w.n, w.delta]), [['2026-12-07', 89.5, 2, N], ['2026-12-14', 89, 1, -0.5], ['2026-12-28', 88.1, 2, -0.9]]);
+// peso dia a dia: só dia com pesagem, no período até a última, e a diferença vale mesmo contra uma pesagem de fora dele
+assert.deepEqual(dayWeights(days, '2026-12-31', 30).map(w => [w.date, w.kg, w.delta]), [['2026-12-07', 90, N], ['2026-12-13', 89, -1], ['2026-12-14', 89, 0], ['2026-12-28', 88.2, -0.8], ['2026-12-29', 88, -0.2]]);
+assert.deepEqual(dayWeights(days, '2026-12-31', 2).map(w => [w.date, w.delta]), [['2026-12-28', -0.8], ['2026-12-29', -0.2]]);
+assert.equal(dayWeights(days, '2026-12-13', 30).length, 2);
+assert.deepEqual(dayWeights({}, '2026-12-31', 30), []);
 // a referência é a semana fechada: pesar hoje não mexe na meta desta semana
 assert.equal(refWeight(days, '2026-12-28', cfg), 89);
 assert.equal(refWeight({}, '2026-12-28', { ...cfg, startWeight: 91 }), 91);
