@@ -39,5 +39,13 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_peso" />
         </receiver>
+        <receiver android:name=".Widgets$PesoDia" android:label="Peso por dia: linha" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_peso_dia" />
+        </receiver>
+        <receiver android:name=".Widgets$PesoSemana" android:label="Peso por semana: barras" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_peso_semana" />
+        </receiver>
     </application>
 </manifest>
