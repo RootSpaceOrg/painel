@@ -1,5 +1,5 @@
 // Rotas. Um pedido entra, uma resposta sai: serve ao Lambda e ao servidor local (dev.ts).
-import { daysOf, monday, weekSummary, weekWeights } from '../../app/src/lib/fit.ts';
+import { dayWeights, daysOf, monday, weekRow, weekSummary, weekWeights } from '../../app/src/lib/fit.ts';
 import { today } from '../../app/src/lib/util.ts';
 import { auth, type AuthCfg } from './auth.ts';
 import { phrasePage } from './page.ts';
@@ -114,6 +114,7 @@ export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null, relea
           return json({
             dias: w.days.map(d => ({ data: d.date, meta: d.target, comido: d.eaten })), saldo: w.balance, ajuste: w.adjust,
             pesos: weekWeights(days).slice(-6).map(({ mon, avg, delta }) => ({ mon, avg, delta })),
+            pesagens: dayWeights(days, today(), 30), semanas: weekRow(days, 7).map(({ mon, w }) => ({ mon, avg: w?.avg ?? null, delta: w?.delta ?? null })),
           });
         }
         case 'GET /api/mudancas': {

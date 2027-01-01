@@ -90,7 +90,7 @@
   .x .col { max-width: 80px; }
   .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
   .chip { padding: 2px 10px; border-radius: 999px; font-weight: 600; background: rgb(var(--tint) / 0.12); }
-  .chip.up { background: rgba(232, 194, 124, 0.22); color: var(--amber); }
+  .chip.up { background: color-mix(in srgb, var(--amber) 22%, transparent); color: var(--amber); }
   .chip.down, .chip.ok { background: rgb(var(--accent) / 0.18); color: var(--teal); }
   .avg { display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; padding-top: 8px; border-top: 1px solid var(--line); }
 </style>

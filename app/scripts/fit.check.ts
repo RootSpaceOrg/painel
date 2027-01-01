@@ -1,6 +1,6 @@
 // node scripts/fit.check.ts — contas da Academia (painel, app e conector usam as mesmas)
 import assert from 'node:assert';
-import { baseTargets, configFor, dayTargets, daysOf, dayWeights, defaultConfig, deltas, fromLegacy, itemFor, monday, realMaintenance, refWeight, shiftDay, weekPlan, weekSummary, weekWeights, weekday, weightScale, type Db } from '../src/lib/fit.ts';
+import { baseTargets, configFor, dayTargets, daysOf, dayWeights, defaultConfig, deltas, fromLegacy, itemFor, monday, realMaintenance, refWeight, shiftDay, weekPlan, weekRow, weekSummary, weekWeights, weekday, weightScale, type Db } from '../src/lib/fit.ts';
 
 const N = null;
 // semana de segunda a domingo (2027-01-01 é sexta)
@@ -52,6 +52,9 @@ assert.deepEqual(dayWeights(days, '2026-12-31', 2).map(w => [w.date, w.delta]), 
 assert.equal(dayWeights(days, '2026-12-13', 30).length, 2);
 assert.deepEqual(dayWeights(days, '2026-12-28', 7).map(w => w.date), ['2026-12-14', '2026-12-28']); // pesagens espaçadas: ao menos duas, para ter linha
 assert.deepEqual(dayWeights({}, '2026-12-31', 30), []);
+// semanas em barras: seguidas, e a que ficou sem pesagem vem vazia
+assert.deepEqual(weekRow(days, 7).map(k => [k.mon, k.w?.avg ?? N]), [['2026-12-07', 89.5], ['2026-12-14', 89], ['2026-12-21', N], ['2026-12-28', 88.1]]);
+assert.deepEqual([weekRow(days, 2).length, weekRow({}, 7).length], [2, 0]);
 // escala: tudo cabe, 100 g aparecem, e um valor só não quebra
 for (const kgs of [[80], [80, 80.1], [80, 86, 92.5]]) {
   const s = weightScale(kgs);

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Academia · Peso por semana: uma barra com a média de cada semana (segunda a domingo) e, embaixo, quanto mudou.
   import { fit, fitUi, loadFit } from '../lib/fit.svelte';
-  import { monday, shiftDay, weekWeights, weightScale } from '../lib/fit.ts';
+  import { monday, weekRow, weekWeights, weightScale } from '../lib/fit.ts';
 
   let { expanded = false }: { expanded?: boolean } = $props();
   $effect(() => { loadFit(); });
@@ -14,12 +14,7 @@
 
   // semanas seguidas até a mais nova; a que ficou sem pesagem aparece vazia
   const max = $derived(expanded ? 16 : 7);
-  const weeks = $derived.by(() => {
-    if (!cur) return [];
-    const by = new Map(all.map(w => [w.mon, w])), out: string[] = [];
-    for (let m = cur.mon; out.length < max && m >= all[0].mon; m = shiftDay(m, -7)) out.unshift(m);
-    return out.map(mon => ({ mon, w: by.get(mon) }));
-  });
+  const weeks = $derived(weekRow(fit.days, max));
   const scale = $derived(weightScale(weeks.flatMap(k => (k.w ? [k.w.avg] : [])), 0.8)); // mais folga embaixo: a menor barra ainda tem corpo
 </script>
 
