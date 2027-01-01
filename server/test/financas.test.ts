@@ -398,7 +398,7 @@ test('as transações de cada categoria somam o número dela, em todos os modos'
 
 test('previsto: cada um paga no mês combinado, quem adianta quita primeiro o que vence antes, e a fatura sai uma vez só', async () => {
   const conta = (x: object) => memoryFinStore({ 'conta#cc': { tipo: 'conta', nome: 'Conta', saldo: 1000 }, 'conta#card': { tipo: 'cartao', nome: 'Cartão', final: '9999', vence: '2027-02-10' }, ...x });
-  const s = conta({ ...Object.assign({}, ...[1, 2, 3, 4].map(i => loja3(`v${i}`, `2026-${8 + i}-05`, i, 400, { total: 4 }))), ...loja3('f2', '2027-02-05', 2, 90, { pend: true }), ...loja3('f3', '2027-03-05', 3, 90, { pend: true }),
+  const s = conta({ ...Object.assign({}, ...[1, 2, 3, 4].map(i => loja3(`v${i}`, `2026-${String(8 + i).padStart(2, '0')}-05`, i, 400, { total: 4 }))), ...loja3('f2', '2027-02-05', 2, 90, { pend: true }), ...loja3('f3', '2027-03-05', 3, 90, { pend: true }),
     'mov#ag': { conta: 'cc', data: '2027-02-15', desc: 'PIX AGENDADO MODELO', valor: -40, pend: true }, 'mov#em': { conta: 'cc', data: '2026-12-20', desc: 'PIX ENVIADO', valor: -150 }, 'mov#pg': { conta: 'cc', data: '2027-01-15', desc: 'PIX RECEBIDO', valor: 250, quem: 'Ana Teste', fisica: true } });
   const p = async () => vista(await s.all(), HOJE, E).previsto, meses = async (k: 'entra' | 'sai') => (await p()).meses.map(x => [x.mes.slice(5), x[k]]);
   await M.editar(s, 'pessoa', [{ id: 'v1', pessoas: [{ quem: 'Ana', valor: 170 }] }, { id: 'f2', pessoas: [{ quem: 'Bia', pct: 50 }] }, { id: 'em', de_quem: 'Caio' }, { id: 'v1', quitado_por: ['Ana'] }]);
@@ -431,6 +431,12 @@ test('previsto: cada um paga no mês combinado, quem adianta quita primeiro o qu
   x = await p();
   for (const m of x.meses) for (const t of ['entra', 'sai'] as const) assert.ok(Math.abs(m.itens.filter(i => i.tipo === t).reduce((a, i) => a + i.valor, 0) - m[t]) < 0.005);
   assert.ok(x.meses.flatMap(m => m.itens).some(i => i.id === 'ag' && i.valor === 40));
+  // o que sai se divide no que é seu e no que é dos outros, e bate com a fatura de cada mês
+  for (const f of vista(await s.all(), HOJE, E).faturas.filter(f => f.ciclo > '2027-01')) assert.equal(x.meses.find(m => m.mes === f.ciclo)!.sai_outros, f.outros, f.ciclo);
+  assert.ok(x.meses.some(m => m.sai_outros > 0) && x.meses.every(m => m.sai_outros >= 0 && m.sai_outros <= m.sai + 0.005));
+  assert.ok(Math.abs(x.meses.reduce((a, m) => a + m.sai_outros, 0) - x.sai_outros) < 0.005);
+  await M.editar(s, 'pessoa', [{ id: 'ag', pessoas: [{ quem: 'Bia', pct: 25 }] }]);
+  assert.equal((await p()).meses.flatMap(m => m.itens).find(i => i.id === 'ag' && i.tipo === 'sai')!.outros, 10);
   // fatura fechada: sai até ser paga, e o pagamento agendado dela não conta de novo
   const fat = (extra: object) => vista({ 'conta#cc': { tipo: 'conta', nome: 'Conta', saldo: 1 }, 'conta#card': { tipo: 'cartao', nome: 'Cartão' }, 'mov#c': { conta: 'card', data: '2027-01-02', desc: 'LOJA MODELO', valor: -500, fatura: 'x' }, 'fatura#x': { conta: 'card', vence: '2027-01-25', fecha: '2027-01-15', total: 500, pagos: [] }, ...extra }, HOJE, E).previsto.sai;
   assert.equal(fat({}), 500);

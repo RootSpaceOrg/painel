@@ -54,7 +54,7 @@
   .nav span::first-letter { text-transform: uppercase; }
   .icon { font-size: 18px; color: var(--muted); }
   .big { display: flex; flex-direction: column; }
-  .n { font-size: 32px; font-weight: 300; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+  .n { font-size: 32px; font-weight: 600; font-variant-numeric: normal; line-height: 1.1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
   .x .n { font-size: 46px; }
   .s { font-size: 12px; color: var(--muted); }
   .bar { display: flex; gap: 2px; height: 10px; }

@@ -15,9 +15,9 @@ export interface Movimento {
 /** O pedaço de uma compra que é de outra pessoa. */
 export interface Parte { quem: string | null; valor: number; pct: number; recebido: number; falta: number; quando: Combinado[] } // quando = em que mês ela combinou pagar o que falta
 export interface Combinado { mes: string; valor: number }
-/** Um dinheiro que ainda vai entrar ou sair, no mês em que passa pela conta. */
-export interface Previsao { tipo: 'entra' | 'sai'; id: string | null; nome: string; quem: string | null; valor: number; data: string | null; atrasada: boolean; icone: string | null; categoria: string | null }
-export interface Previsto { entra: number; sai: number; meses: { mes: string; entra: number; sai: number; itens: Previsao[] }[]; sem_data: Previsao[] }
+/** Um dinheiro que ainda vai entrar ou sair, no mês em que passa pela conta. outros = quanto do que sai é de outras pessoas. */
+export interface Previsao { tipo: 'entra' | 'sai'; id: string | null; nome: string; quem: string | null; valor: number; outros: number; data: string | null; atrasada: boolean; icone: string | null; categoria: string | null }
+export interface Previsto { entra: number; sai: number; sai_outros: number; meses: { mes: string; entra: number; sai: number; sai_outros: number; itens: Previsao[] }[]; sem_data: Previsao[] }
 export interface Devedor { quem: string; valor: number; recebido: number; falta: number }
 export interface Gasto { id: string; nome: string; total: number; outros: number; anterior: number; outros_antes: number } // total = seu
 export interface Futuros { total: number; minha: number; outros: number; meses: { mes: string; total: number; minha: number; outros: number }[]; pessoas: Devedor[]; itens: Movimento[] }
@@ -48,7 +48,7 @@ export interface Caixa {
 export interface Fatura {
   ciclo: string; total: number; minha: number; outros: number; recebido: number; empresa: number; aberta: boolean; vence: string | null;
   a_vir: number; gastos: { id: string; nome: string; total: number; outros: number }[]; pessoas: Devedor[]; // a_vir = parcelas desta fatura que ainda não entraram
-  cartoes: { nome: string; final: string; total: number; vence: string | null; paga: boolean }[];
+  cartoes: { nome: string; final: string; total: number; outros: number; vence: string | null; paga: boolean }[];
 }
 export interface Divida { quem: string; falta: number; compras: { id: string; nome: string; data: string; falta: number; valor: number; pct: number; icone: string | null; categoria: string | null; quando: Combinado[] }[] }
 export interface Palpite { pix: string; quem: string; valor: number; data: string; compras: { id: string; nome: string; data: string; valor: number; quem?: string }[] }

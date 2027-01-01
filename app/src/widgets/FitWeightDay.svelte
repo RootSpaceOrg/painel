@@ -84,7 +84,7 @@
   .wd { height: 100%; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
   .top { display: flex; align-items: flex-end; gap: 8px 18px; flex-wrap: wrap; }
   .top > div { display: flex; flex-direction: column; }
-  .v { font-size: 38px; font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
+  .v { font-size: 38px; font-weight: 600; font-variant-numeric: normal; line-height: 1; letter-spacing: -0.04em; }
   .x .v { font-size: 68px; }
   small { margin-left: 4px; font-size: 13px; color: var(--muted); }
   .d { font-size: 20px; line-height: 1.2; letter-spacing: -0.03em; }

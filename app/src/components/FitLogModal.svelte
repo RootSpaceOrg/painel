@@ -186,7 +186,7 @@
   {/if}
 {/snippet}
 
-<div class="overlay" role="presentation" onpointerdown={e => e.target === e.currentTarget && close()}>
+<div class="overlay dentro" role="presentation" onpointerdown={e => e.target === e.currentTarget && close()}>
   <div class="panel glass" role="dialog" aria-modal="true" aria-label={editing ? 'Editar refeição' : 'Lançar refeição'}>
     <header>
       <span class="label">{editing ? 'Editar refeição' : 'Lançar refeição'} · {dayHeading(parseDay(d))}</span>
@@ -383,7 +383,7 @@
   .lk { font-size: 13px; color: var(--muted); width: 72px; text-align: right; flex: none; white-space: nowrap; }
   .totals { display: grid; grid-template-columns: 1.3fr 1.1fr 1fr 1fr; gap: 8px; padding: 12px 0 4px; border-top: 1px solid var(--line); }
   .totals > div { display: flex; flex-direction: column; }
-  .tv { font-size: 34px; font-weight: 300; line-height: 1; }
+  .tv { font-size: 34px; font-weight: 600; font-variant-numeric: normal; line-height: 1; }
   .tv.p { color: var(--prot); }
   .tv.sm2 { font-size: 22px; }
   .tv.cb { color: var(--carb); }

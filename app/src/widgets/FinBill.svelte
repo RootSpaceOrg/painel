@@ -62,7 +62,7 @@
   .nav { display: flex; align-items: center; gap: 2px; margin: -8px 0 -4px -8px; }
   .nav button { width: 28px; height: 28px; font-size: 18px; color: var(--muted); }
   .mes { font-size: 13px; color: var(--muted); min-width: 52px; text-align: center; }
-  .total { font-size: 38px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; }
+  .total { font-size: 38px; font-weight: 600; font-variant-numeric: normal; letter-spacing: -0.02em; line-height: 1.05; }
   .x .total { font-size: 60px; }
   .bar { height: 5px; border-radius: 3px; background: var(--teal); opacity: 0.85; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--amber); }

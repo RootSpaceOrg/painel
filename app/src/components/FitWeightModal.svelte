@@ -41,7 +41,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="overlay" role="presentation" onpointerdown={e => e.target === e.currentTarget && (fitUi.weight = false)}>
+<div class="overlay dentro" role="presentation" onpointerdown={e => e.target === e.currentTarget && (fitUi.weight = false)}>
   <div class="panel glass" role="dialog" aria-modal="true" aria-label="Registrar peso">
     <div class="row between">
       <span class="label">Peso · {dayHeading(parseDay(d))}</span>
@@ -66,7 +66,7 @@
   .panel { width: min(380px, 94vw); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px; background: var(--glass-strong); }
   .between { justify-content: space-between; }
   .disp { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .val { font-size: 58px; font-weight: 300; letter-spacing: -0.02em; }
+  .val { font-size: 58px; font-weight: 600; font-variant-numeric: normal; letter-spacing: -0.02em; }
   .val small { font-size: 20px; color: var(--muted); }
   .val.bad { color: var(--faint); }
   .step { width: 52px; height: 52px; border-radius: 50%; font-size: 26px; padding: 0; }

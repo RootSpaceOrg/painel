@@ -12,4 +12,7 @@
   .modos { flex: none; display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 14px; background: rgb(var(--tint) / 0.07); }
   button { flex: 1 1 auto; min-height: 34px; padding: 4px 9px; border: 0; border-radius: 11px; background: none; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
   .on { background: rgb(var(--tint) / 0.16); color: var(--text); font-weight: 600; }
+  :global(.dentro) .modos { gap: 8px; padding: 0; background: none; }
+  :global(.dentro) .modos button { min-height: 42px; border-radius: 999px; background: var(--pill); font-size: 13px; }
+  :global(.dentro) .modos button.on { background: #fff; color: #0b0b0d; }
 </style>

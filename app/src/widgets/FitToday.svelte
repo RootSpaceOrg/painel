@@ -79,7 +79,7 @@
   .dh { min-width: 150px; text-align: center; font-size: 15px; }
   .dh::first-letter { text-transform: uppercase; }
   .bl { font-size: 13px; color: var(--muted); }
-  .bn { font-size: 50px; font-weight: 300; line-height: 1.05; letter-spacing: -0.03em; }
+  .bn { font-size: 50px; font-weight: 600; font-variant-numeric: normal; line-height: 1.05; letter-spacing: -0.03em; }
   .x .bn { font-size: 76px; }
   .bn.over { color: var(--amber); }
   .bs { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -105,10 +105,10 @@
   .c .macs { gap: 6px; }
   .c .mac { grid-template-columns: minmax(0, 1fr); padding: 9px 9px; }
   .c .mac > span { white-space: nowrap; letter-spacing: -0.02em; }
-  .c .mac > .mg { letter-spacing: -0.04em; word-spacing: -0.35em; }
+  .c .mac > .mg { letter-spacing: -0.03em; word-spacing: -0.08em; }
   .c .mv { font-size: 20px; }
   .acts { width: 100%; display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
-  .act { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; font-size: 14px; border-radius: 14px; }
+  .act { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; font-size: 14px; border-radius: var(--act, 14px); }
   .act :global(svg) { width: 18px; height: 18px; }
   .sc { font-size: 17px; }
   .ok { color: var(--leaf); }

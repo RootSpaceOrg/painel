@@ -16,25 +16,25 @@ import InvTypes from '../widgets/InvTypes.svelte';
 import InvList from '../widgets/InvList.svelte';
 
 // alturas em em: crescem junto com o tamanho de letra do Android
-export interface Card { id: string; label: string; comp: Component<any>; height: string; props?: object; modos?: boolean } // modos = segue o controle Meu, Tudo, Outras pessoas do topo
+export interface Card { id: string; label: string; comp: Component<any>; height: string; props?: object; modos?: boolean; linha?: boolean } // linha = gráfico de linha, na cor das linhas; modos = segue o controle Meu, Tudo, Outras pessoas do topo
 export const DIETA: Card[] = [
   { id: 'hoje', label: '', comp: FitToday, height: 'auto', props: { compact: true } },
   { id: 'refeicoes', label: 'Refeições', comp: FitEaten, height: 'auto' },
-  { id: 'semana', label: 'Semana', comp: FitBalance, height: '23.5em' },
-  { id: 'peso-dia', label: 'Peso por dia', comp: FitWeightDay, height: '22.5em' },
-  { id: 'peso-semana', label: 'Peso por semana', comp: FitWeightWeek, height: '22.5em' },
-  { id: 'metas', label: 'Metas', comp: FitPlan, height: '20em' },
+  { id: 'semana', label: 'Semana', comp: FitBalance, height: '24.5em' },
+  { id: 'peso-dia', label: 'Peso por dia', comp: FitWeightDay, height: '23.5em', linha: true },
+  { id: 'peso-semana', label: 'Peso por semana', comp: FitWeightWeek, height: '23.5em' },
+  { id: 'metas', label: 'Metas', comp: FitPlan, height: '21em' },
 ];
 export const CONTA: Card[] = [
   { id: 'gastos', label: 'Gastos', comp: CashSpend, height: 'auto', modos: true },
   { id: 'movimentos', label: 'Movimentos', comp: CashTx, height: 'auto', props: { controle: false }, modos: true },
   { id: 'futuros', label: 'Futuros', comp: CashNext, height: 'auto' },
   { id: 'fatura', label: 'Fatura do cartão', comp: CashBill, height: 'auto', props: { controle: false }, modos: true },
-  { id: 'caixa', label: 'Entradas e saídas', comp: CashMonth, height: '25.5em' },
+  { id: 'caixa', label: 'Entradas e saídas', comp: CashMonth, height: '27em' },
   { id: 'pagas', label: 'Faturas pagas', comp: CashPaid, height: 'auto' },
 ];
 export const INVESTE: Card[] = [
-  { id: 'evolucao', label: 'Evolução', comp: InvLine, height: '22em' },
+  { id: 'evolucao', label: 'Evolução', comp: InvLine, height: '23em', linha: true },
   { id: 'tipos', label: 'Por tipo', comp: InvTypes, height: 'auto' },
   { id: 'carteira', label: 'Carteira', comp: InvList, height: 'auto' },
 ];

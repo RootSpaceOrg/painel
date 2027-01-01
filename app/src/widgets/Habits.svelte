@@ -141,7 +141,7 @@
   .trk { stroke: rgba(190, 240, 225, 0.12); }
   .val { stroke: var(--leaf); stroke-linecap: round; transition: stroke-dashoffset 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); filter: drop-shadow(0 0 4px rgba(207, 224, 142, 0.5)); }
   .tight { gap: 0; }
-  .big { font-size: 22px; font-weight: 300; line-height: 1.1; }
+  .big { font-size: 22px; font-weight: 600; font-variant-numeric: normal; line-height: 1.1; }
   .list { flex: 1; display: flex; flex-direction: column; gap: 8px; }
   .hrow {
     display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; min-width: 0;

@@ -28,7 +28,7 @@
 <style>
   .w { height: 100%; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
   .big { display: flex; flex-direction: column; }
-  .n { font-size: 32px; font-weight: 300; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+  .n { font-size: 32px; font-weight: 600; font-variant-numeric: normal; line-height: 1.1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
   .x .n { font-size: 46px; }
   .s { font-size: 12px; color: var(--muted); }
   .bars { flex: 1; min-height: 7.5em; max-height: 420px; display: flex; gap: 8px; }
@@ -39,4 +39,6 @@
   .on .p i { opacity: 1; }
   .l { font-size: 11px; color: var(--muted); }
   .on .l { color: var(--text); font-weight: 600; }
+  :global(.dentro) .p { border-bottom: 0; }
+  :global(.dentro) .p i { border-radius: 7px; }
 </style>
