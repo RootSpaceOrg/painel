@@ -2,7 +2,7 @@ import { spInit, spRefresh } from './spotify.svelte';
 import { kvGet, kvSet, onMedia, onSys, mediaArt, wallpaperGet, type MediaState, type SysSample } from './api';
 
 export type WidgetType = 'clock' | 'media' | 'todo' | 'habits' | 'agenda' | 'hardware' | 'mixer' | 'bluetooth'
-  | 'fitToday' | 'fitBalance' | 'fitWeek' | 'fitEaten' | 'fitPlan'
+  | 'fitToday' | 'fitBalance' | 'fitWeek' | 'fitWeightDay' | 'fitWeightWeek' | 'fitEaten' | 'fitPlan'
   | 'finBill' | 'finCats' | 'finTx' | 'finAsk' | 'finChat';
 export interface Placed { id: string; type: WidgetType; x: number; y: number; w: number; h: number }
 export interface Tab { id: string; name: string; widgets: Placed[] }
@@ -17,6 +17,8 @@ const w = (type: WidgetType, x: number, y: number, ww: number, h: number): Place
 // Academia: Hoje à esquerda | Semana e Peso em cima, Refeições e Metas embaixo
 const fitWidgets = () => [w('fitToday', 0, 0, 4, 8), w('fitBalance', 4, 0, 4, 4), w('fitWeek', 8, 0, 4, 4), w('fitEaten', 4, 4, 5, 4), w('fitPlan', 9, 4, 3, 4)];
 const fitTab = (): Tab => ({ id: uid(), name: 'Academia', widgets: fitWidgets() });
+// Peso: um gráfico por widget. Aba própria porque a Academia já está cheia
+const weightTab = (): Tab => ({ id: uid(), name: 'Peso', widgets: [w('fitWeightDay', 0, 0, 7, 8), w('fitWeightWeek', 7, 0, 5, 8)] });
 // Finanças: Fatura + Gastos à esquerda | Transações no meio | Dúvidas + Chat à direita
 const finWidgets = () => [w('finBill', 0, 0, 4, 4), w('finCats', 0, 4, 4, 4), w('finTx', 4, 0, 5, 8), w('finAsk', 9, 0, 3, 3), w('finChat', 9, 3, 3, 5)];
 const finTab = (): Tab => ({ id: uid(), name: 'Finanças', widgets: finWidgets() });
@@ -30,6 +32,7 @@ const defaultTabs = (): Tab[] => [
   },
   { id: uid(), name: 'Sistema', widgets: [w('hardware', 0, 0, 8, 8), w('mixer', 8, 0, 4, 5), w('clock', 8, 5, 4, 3)] },
   fitTab(),
+  weightTab(),
   finTab(),
 ];
 
@@ -120,6 +123,15 @@ export async function boot() {
     for (const t of ui.tabs) if (t.name === 'Academia' && t.widgets.some(x => x.type.startsWith('fit'))) t.widgets = fitWidgets();
     saveLayout();
     kvSet('migr:fit4', '1');
+  }
+  // layout salvo antes dos gráficos de peso: acrescenta a aba Peso uma vez, ao lado da Academia
+  if (layout && !(await kvGet('migr:peso'))) {
+    if (!ui.tabs.some(t => t.widgets.some(x => x.type.startsWith('fitWeight')))) {
+      const i = ui.tabs.findIndex(t => t.widgets.some(x => x.type.startsWith('fit')));
+      ui.tabs.splice(i < 0 ? ui.tabs.length : i + 1, 0, weightTab());
+      saveLayout();
+    }
+    kvSet('migr:peso', '1');
   }
   // layout salvo antes da aba Finanças existir: acrescenta uma vez
   if (layout && !(await kvGet('migr:fin'))) {

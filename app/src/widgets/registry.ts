@@ -11,6 +11,8 @@ import Bluetooth from './Bluetooth.svelte';
 import FitToday from './FitToday.svelte';
 import FitBalance from './FitBalance.svelte';
 import FitWeek from './FitWeek.svelte';
+import FitWeightDay from './FitWeightDay.svelte';
+import FitWeightWeek from './FitWeightWeek.svelte';
 import FitPlan from './FitPlan.svelte';
 import FitEaten from './FitEaten.svelte';
 import FinBill from './FinBill.svelte';
@@ -33,6 +35,8 @@ export const WIDGETS: Record<WidgetType, WidgetDef> = {
   fitToday: { label: 'Hoje', comp: FitToday, size: [4, 8], min: [4, 6] },
   fitBalance: { label: 'Semana', comp: FitBalance, size: [4, 4], min: [3, 3] },
   fitWeek: { label: 'Peso', comp: FitWeek, size: [4, 4], min: [3, 3] },
+  fitWeightDay: { label: 'Peso por dia', comp: FitWeightDay, size: [4, 4], min: [3, 3] },
+  fitWeightWeek: { label: 'Peso por semana', comp: FitWeightWeek, size: [4, 4], min: [3, 3] },
   fitEaten: { label: 'Refeições', comp: FitEaten, size: [5, 4], min: [3, 3] },
   fitPlan: { label: 'Metas', comp: FitPlan, size: [3, 4], min: [3, 3] },
   finBill: { label: 'Fatura', comp: FinBill, size: [4, 4], min: [3, 3] },

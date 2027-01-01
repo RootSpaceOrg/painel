@@ -16,8 +16,9 @@ Depois de instalado, o Painel avisa no topo da tela quando sai versão nova (e h
 - **Abas**: dock embaixo; `←`/`→` ou `1`–`9` trocam.
 - **Editar layout**: lápis no dock → arraste os cards, redimensione pelo canto, `+ widget`, `+ aba`, renomeie a aba no próprio dock.
 - **Academia** (aba própria): quanto falta hoje de calorias, proteína, carboidrato e gordura; a semana de segunda a domingo
-  (cada dia pode ter a sua meta, a soma fecha a da semana); peso dia a dia, em linha, ou pela média da semana; refeições e metas. Para sincronizar com o
+  (cada dia pode ter a sua meta, a soma fecha a da semana); peso pela média da semana; refeições e metas. Para sincronizar com o
   celular e com o Claude, digite a frase de acesso em ⚙ → Academia. Sem internet funciona igual e envia depois.
+- **Peso** (aba própria): um gráfico por widget, a linha com uma pesagem por dia e as barras com a média de cada semana.
 - **Engrenagem**: monitor/tela cheia, wallpaper, escurecer/desfoque, agendas ICS, Spotify.
 - Fechar a janela só esconde. Sair: ícone na bandeja.
 
