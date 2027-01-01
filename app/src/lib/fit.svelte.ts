@@ -26,7 +26,6 @@ export const fitUi = $state({
   date: '',
   log: null as null | { mealId: string | null }, // modal de lançar (mealId = editando um lançamento)
   weight: false, // modal de peso
-  weightBy: 'dia' as 'dia' | 'semana', // o que o card Peso mostra
 });
 export const fitDay = () => fitUi.date || fit.today;
 export const setFitDay = (d: string) => (fitUi.date = d >= fit.today ? '' : d);
