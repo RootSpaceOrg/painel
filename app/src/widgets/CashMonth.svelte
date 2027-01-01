@@ -15,16 +15,16 @@
   {#if v && c}
     <div class="w" class:x={expanded}>
       <FinMonth />
-      <div class="big"><span class="n mono" class:neg={c.sobra < 0}>{rs(Math.abs(c.sobra))}</span><span class="s">{c.sobra < 0 ? 'saiu a mais do que entrou' : 'sobrou no mês'}</span></div>
+      <div class="big"><span class="n mono {c.sobra < 0 ? 'tsai' : 'tentra'}">{rs(Math.abs(c.sobra))}</span><span class="s">{c.sobra < 0 ? 'saiu a mais do que entrou' : 'sobrou no mês'}</span></div>
       <div class="two">
-        <div><span class="k"><i class="in"></i>Entrou</span><b class="mono">{rs(c.entrou)}</b></div>
-        <div><span class="k"><i class="out"></i>Saiu</span><b class="mono">{rs(c.saiu)}</b></div>
+        <div><span class="k"><i class="in"></i>Entrou</span><b class="mono tentra">{rs(c.entrou)}</b></div>
+        <div><span class="k"><i class="out"></i>Saiu</span><b class="mono tsai">{rs(c.saiu)}</b></div>
       </div>
       {#if expanded}
         <ul class="det">
-          {#each Object.entries(c.entradas).filter(([, x]) => x) as [k, x]}<li><span>{nomes[k as keyof typeof nomes]}</span><b class="mono">+ {rs(x)}</b></li>{/each}
-          {#if c.saidas.faturas}<li><span>Faturas de cartão</span><b class="mono">− {rs(c.saidas.faturas)}</b></li>{/if}
-          {#if c.saidas.outras}<li><span>Pix, boletos e débito</span><b class="mono">− {rs(c.saidas.outras)}</b></li>{/if}
+          {#each Object.entries(c.entradas).filter(([, x]) => x) as [k, x]}<li><span>{nomes[k as keyof typeof nomes]}</span><b class="mono tentra">+ {rs(x)}</b></li>{/each}
+          {#if c.saidas.faturas}<li><span>Faturas de cartão</span><b class="mono tsai">− {rs(c.saidas.faturas)}</b></li>{/if}
+          {#if c.saidas.outras}<li><span>Pix, boletos e débito</span><b class="mono tsai">− {rs(c.saidas.outras)}</b></li>{/if}
           {#if c.guardou}<li class="muted"><span>{c.guardou > 0 ? 'Foi para investimentos' : 'Voltou de investimentos'}</span><b class="mono">{rs(Math.abs(c.guardou))}</b></li>{/if}
         </ul>
       {/if}
@@ -45,7 +45,8 @@
   .big { display: flex; flex-direction: column; }
   .n { font-size: 32px; font-weight: 300; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
   .x .n { font-size: 46px; }
-  .neg { color: var(--amber); }
+  .tentra { color: var(--entra); }
+  .tsai { color: var(--sai); }
   .s, .foot { font-size: 12px; color: var(--muted); }
   .foot b { color: var(--text); font-weight: 500; }
   .two { display: flex; gap: 8px 22px; flex-wrap: wrap; }
@@ -53,8 +54,8 @@
   .two b { font-size: 16px; font-weight: 500; letter-spacing: -0.04em; }
   .k { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
   .k i { width: 9px; height: 9px; border-radius: 3px; }
-  .in { background: var(--teal); }
-  .out { background: var(--amber); }
+  .in { background: var(--entra); }
+  .out { background: var(--sai); }
   .bars { flex: 1; min-height: 78px; max-height: 260px; display: flex; gap: 6px; }
   .m { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
   .p { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; min-height: 0; border-bottom: 1px solid var(--line); }

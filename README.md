@@ -24,7 +24,7 @@ Depois de instalado, o Painel avisa no topo da tela quando sai versão nova (e h
 
 ### Academia no celular e por voz
 Um banco só, três portas: este painel, o app Android e um conector (MCP) para o Claude.
-- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets: Hoje, Semana, Peso por dia e Peso por semana; Entradas e saídas, Fatura, Faturas pagas, Gastos (meu, tudo, outras pessoas e futuros), Evolução e Investimentos por tipo. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**. O desfoque dos widgets é opcional e pede duas permissões (fotos e todos os arquivos), só para ler o papel de parede.
+- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets: Hoje, Semana, Peso por dia e Peso por semana; Entradas e saídas, Fatura, Faturas pagas, Gastos (meu, tudo, outras pessoas), Futuros, Evolução e Investimentos por tipo. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**. O desfoque dos widgets é opcional e pede duas permissões (fotos e todos os arquivos), só para ler o papel de parede.
 - **Claude**: Configurações → Conectores → adicionar conector personalizado com `<endereço do servidor>/mcp`; autorize com a frase.
   Depois é só falar: "comi três ovos e 15 g de requeijão light no café", "pesei 86,4", "deixa 600 calorias a mais na sexta".
 
@@ -35,8 +35,9 @@ Só leitura: nada aqui paga, transfere, compra ou vende.
 - **Ver num aparelho**: no app, em Minha conta; no painel, em ⚙ → Finanças. Pede a frase de novo, porque a chave da dieta não abre o extrato.
 - **Ver no Claude**: desconecte e conecte o Painel nos conectores e, na página da frase, marque *Ver também minhas finanças*.
 - **Tirar o acesso**: no app, Aparência → *Quem vê suas finanças*. Vale na hora, um aparelho por vez.
-- **Gastos em quatro modos**: *Meu* (só a sua parte), *Tudo* (bate com o banco), *Outras pessoas* (quem te deve) e *Futuros* (parcelas e Pix agendado, que ainda não contam no mês).
-- **Compra de outra pessoa ou dividida**: toque nela em Movimentos e diga de quem é, em reais ou em porcentagem (ou conte ao Claude). Vale para todas as parcelas. Quando o Pix voltar, *Outras pessoas* sugere a ligação.
+- **Gastos em três modos**: *Meu* (só a sua parte), *Tudo* (bate com o banco) e *Outras pessoas* (quem te deve). No celular, um controle só, no topo de Minha conta, vale para tudo. Toque em uma categoria para ver as transações contadas ali; toque em uma transação para abrir a janela dela.
+- **Futuros**: o dinheiro que já se sabe que vai entrar (o que te devem) e sair (faturas, parcelas e Pix agendado), mês a mês. Na janela da compra, ou pelo Claude, diga em que mês e em quantas vezes cada pessoa paga. Quem adianta quita primeiro o mês mais próximo; o que não tem data fica à parte.
+- **Compra de outra pessoa ou dividida**: toque nela e diga de quem é, em reais ou em porcentagem (ou conte ao Claude). Vale para todas as parcelas. Quando o Pix voltar, *Outras pessoas* sugere a ligação.
 - **Ícones**: lojas conhecidas mostram o ícone do próprio site, baixado uma vez pelo servidor e guardado; as outras mostram o da categoria. Peça ao Claude para guardar o de uma loja que se repete.
 - **Tela inicial**: os valores começam escondidos; o olho no widget mostra e esconde.
 

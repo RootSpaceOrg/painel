@@ -10,6 +10,7 @@ import { loja, palpite } from '../src/financas/categorias.ts';
 import { abrir, caixa, gastos, resumo, tipoAtivo, vista } from '../src/financas/contas.ts';
 import { exemplo } from '../src/financas/exemplo.ts';
 import { baixar, candidatos, completar, dominio, iconeDe, publico, salvarIcone, tipoDeImagem } from '../src/financas/icones.ts';
+import { contado, corDe, daCategoria, noModo } from '../../app/src/lib/financas.ts';
 import * as M from '../src/financas/mudar.ts';
 import { dia, mov } from '../src/financas/pluggy.ts';
 import { estado, sincronizar } from '../src/financas/sync.ts';
@@ -373,6 +374,96 @@ test('quem já acertou é de cada parcela: a marca da compra não espalha nem ap
   await M.editar(s, 'pessoa', [{ id: 'p2', categoria: 'educacao', pessoas: todos.map(quem => ({ quem, pct: 20 })) }]);
   assert.deepEqual(await falta(), ['Ana,Bia,Caio', '', 'Caio', 'Caio', '']);
   assert.deepEqual(abrir(await s.all()).movs.filter(m => /^p\d$/.test(m.id)).map(m => [m.categoria, m.minha_pct]), Array(5).fill(['educacao', 40]));
+});
+
+test('as transações de cada categoria somam o número dela, em todos os modos', async () => {
+  const s = memoryFinStore({ ...structuredClone(base), // o que aparece perto de um gasto sem contar como gasto: estorno na conta, pagamento de fatura
+    'mov#ec': { conta: 'cc', data: '2027-01-11', desc: 'ESTORNO TARIFA', valor: 12 }, 'mov#pf': { conta: 'cc', data: '2027-01-12', desc: 'PAGTO FATURA CARTAO', valor: -700 }, 'mov#nc': { conta: 'card', data: '2027-01-13', desc: 'XYZ 9', valor: -33.33 }, 'mov#er': { conta: 'card', data: '2027-01-14', desc: 'ESTORNO XYZ 9', valor: 3.33 } });
+  await M.editar(s, 'pessoa', [{ id: 'nc', pessoas: [{ quem: 'Ana' }, { quem: 'Bia' }], partes_iguais: true }]);
+  for (const [db, hoje] of [[await s.all(), HOJE], [exemplo(HOJE), HOJE], [exemplo('2027-01-31'), '2027-01-31']] as const) for (const mes of [undefined, '2026-12']) {
+    const v = vista(db, hoje, E, mes);
+    assert.ok(v.gastos.length);
+    for (const g of v.gastos) for (const modo of ['meu', 'tudo', 'outros'] as const) {
+      const ms = daCategoria(v.movimentos, g.id, modo), soma = ms.reduce((a, m) => a + contado(m, modo), 0);
+      assert.ok(Math.abs(soma - noModo(g, modo)) < 0.005, `${g.nome} ${modo}: ${soma} e ${noModo(g, modo)}`);
+      assert.ok(ms.every(m => m.data.slice(0, 7) === v.mes));
+    }
+    // nada contado fica de fora das categorias mostradas
+    const ids = new Set(v.gastos.map(g => g.id));
+    assert.ok(v.movimentos.filter(m => contado(m, 'tudo') > 0).every(m => ids.has(m.categoria ?? '')));
+  }
+  const sem = daCategoria(vista(await s.all(), HOJE, E).movimentos, '', 'tudo').map(m => m.id);
+  assert.ok(sem.includes('nc') && !sem.includes('pf') && !sem.includes('ec'));
+});
+
+test('previsto: cada um paga no mês combinado, quem adianta quita primeiro o que vence antes, e a fatura sai uma vez só', async () => {
+  const conta = (x: object) => memoryFinStore({ 'conta#cc': { tipo: 'conta', nome: 'Conta', saldo: 1000 }, 'conta#card': { tipo: 'cartao', nome: 'Cartão', final: '9999', vence: '2027-02-10' }, ...x });
+  const s = conta({ ...Object.assign({}, ...[1, 2, 3, 4].map(i => loja3(`v${i}`, `2026-${8 + i}-05`, i, 400, { total: 4 }))), ...loja3('f2', '2027-02-05', 2, 90, { pend: true }), ...loja3('f3', '2027-03-05', 3, 90, { pend: true }),
+    'mov#ag': { conta: 'cc', data: '2027-02-15', desc: 'PIX AGENDADO MODELO', valor: -40, pend: true }, 'mov#em': { conta: 'cc', data: '2026-12-20', desc: 'PIX ENVIADO', valor: -150 }, 'mov#pg': { conta: 'cc', data: '2027-01-15', desc: 'PIX RECEBIDO', valor: 250, quem: 'Ana Teste', fisica: true } });
+  const p = async () => vista(await s.all(), HOJE, E).previsto, meses = async (k: 'entra' | 'sai') => (await p()).meses.map(x => [x.mes.slice(5), x[k]]);
+  await M.editar(s, 'pessoa', [{ id: 'v1', pessoas: [{ quem: 'Ana', valor: 170 }] }, { id: 'f2', pessoas: [{ quem: 'Bia', pct: 50 }] }, { id: 'em', de_quem: 'Caio' }, { id: 'v1', quitado_por: ['Ana'] }]);
+  // sem combinado, o passado fica sem data; a parte de uma parcela futura entra no mês em que ela é paga
+  let x = await p();
+  assert.deepEqual(x.sem_data.map(d => [d.quem, d.valor]), [['Ana', 170], ['Ana', 170], ['Ana', 170], ['Caio', 150]]);
+  assert.ok(x.meses.flatMap(m => m.itens).filter(i => i.tipo === 'entra').every(i => i.quem === 'Bia' && i.valor === 45));
+  const r = await M.combinar(s, 'pessoa', { quem: 'ana', mes: '2027-01', vezes: 3 }, HOJE);
+  assert.deepEqual([r.mudou, (r.extra as any).total], [3, 510]);
+  assert.deepEqual((await meses('entra')).slice(0, 3), [['01', 170], ['02', 170], ['03', 215]]);
+  assert.deepEqual((await p()).sem_data.map(d => d.quem), ['Caio']);
+  // uma despesa paga em mais de um mês, e a parcela adiantada: some o que vencia antes
+  await M.combinar(s, 'pessoa', { quem: 'Caio', mes: '2027-02', por_mes: 60 }, HOJE);
+  const caio = async () => (await p()).meses.flatMap(m => m.itens.filter(i => i.quem === 'Caio').map(i => [m.mes, i.valor]));
+  assert.deepEqual(await caio(), [['2027-02', 60], ['2027-03', 60], ['2027-04', 30]]);
+  await M.ligar(s, 'pessoa', 'pg', [{ id: 'em', valor: 75 }]);
+  assert.deepEqual(await caio(), [['2027-03', 45], ['2027-04', 30]]);
+  await M.editar(s, 'pessoa', [{ id: 'v2', quitado_por: ['Ana'] }]);
+  const ana = async (hoje = HOJE) => vista(await s.all(), hoje, E).previsto.meses.flatMap(m => m.itens.filter(i => i.quem === 'Ana').map(i => [m.mes, i.valor, i.atrasada]));
+  assert.deepEqual(await ana(), [['2027-02', 170, false], ['2027-03', 170, false]]);
+  assert.deepEqual(await ana('2027-03-20'), [['2027-03', 170, true], ['2027-03', 170, false]]); // o mês passou sem pagar: continua à vista, como atrasado
+  // desfazer o combinado, e as marcas de outras coisas ficam
+  await M.combinar(s, 'pessoa', { quem: 'Ana', mes: null, ids: ['v3'] }, HOJE);
+  assert.deepEqual((await ana()).length, 1); assert.equal((await p()).sem_data.find(d => d.quem === 'Ana')!.id, 'v3');
+  assert.equal(abrir(await s.all()).movs.find(m => m.id === 'v2')!.falta, 0);
+  // o Claude sozinho não troca o que a pessoa combinou
+  assert.deepEqual([(await M.combinar(s, 'claude', { quem: 'Caio', mes: '2027-08' }, HOJE)).mantidos.length, (await caio()).length], [1, 2]);
+  for (const a of [{ quem: 'Ninguém', mes: '2027-02' }, { quem: 'Ana', mes: '2026-12' }, { quem: 'Ana', mes: '2027-13' }, { quem: 'Ana', mes: '2027-02', vezes: 1.5 }, { quem: 'Ana', mes: '2027-02', vezes: 2, por_mes: 5 }]) await assert.rejects(M.combinar(s, 'pessoa', a, HOJE), /./, JSON.stringify(a));
+  // cada mês soma os seus itens, e o que sai é a fatura inteira mais o Pix agendado
+  x = await p();
+  for (const m of x.meses) for (const t of ['entra', 'sai'] as const) assert.ok(Math.abs(m.itens.filter(i => i.tipo === t).reduce((a, i) => a + i.valor, 0) - m[t]) < 0.005);
+  assert.ok(x.meses.flatMap(m => m.itens).some(i => i.id === 'ag' && i.valor === 40));
+  // fatura fechada: sai até ser paga, e o pagamento agendado dela não conta de novo
+  const fat = (extra: object) => vista({ 'conta#cc': { tipo: 'conta', nome: 'Conta', saldo: 1 }, 'conta#card': { tipo: 'cartao', nome: 'Cartão' }, 'mov#c': { conta: 'card', data: '2027-01-02', desc: 'LOJA MODELO', valor: -500, fatura: 'x' }, 'fatura#x': { conta: 'card', vence: '2027-01-25', fecha: '2027-01-15', total: 500, pagos: [] }, ...extra }, HOJE, E).previsto.sai;
+  assert.equal(fat({}), 500);
+  assert.equal(fat({ 'mov#ap': { conta: 'cc', data: '2027-01-25', desc: 'PAGTO FATURA CARTAO', valor: -500, pend: true } }), 500);
+  assert.equal(fat({ 'mov#pp': { conta: 'cc', data: '2027-01-18', desc: 'PAGTO FATURA CARTAO', valor: -500 } }), 0);
+  assert.equal(fat({ 'fatura#x': { conta: 'card', vence: '2027-01-25', fecha: '2027-01-15', total: 500, pagos: [{ data: '2027-01-17', valor: 500 }] } }), 0);
+});
+
+test('o que já foi acertado não aparece como ainda por vencer, e o combinado chega pelas ferramentas', async () => {
+  const { tool, oauth } = servidor(), c = (await oauth(true)).access_token, pede = async (n: string, x = {}) => (await tool(c, n, x)).v, r = await pede('ver_a_receber');
+  assert.ok(Array.isArray(r.ainda_vai_vencer));
+  const quem = r.pessoas.find((p: any) => p.quem !== 'Empresa').quem, h = (await pede('ver_financas', {})).previsto.por_mes[0].mes;
+  const f = await pede('combinar_pagamento', { quem, mes: h, vezes: 2, pedido_da_pessoa: true });
+  assert.ok(f.desfazer && f.meses.length === 2);
+  assert.ok((await pede('ver_a_receber', {})).pessoas.find((p: any) => p.quem === quem).compras.some((x: any) => x.quando.length));
+});
+
+test('a janela do app combina o mês da pessoa, mesmo com outro mês aberto na tela', async () => {
+  const { call } = servidor(), tk = (await call('POST', '/api/entrar', { frase: 'mata verde 42', financas: true })).json().token, hoje = today().slice(0, 7);
+  const v = (await call('GET', '/api/financas', undefined, tk)).json(), m = v.movimentos.concat(v.devidas).find((x: any) => x.partes.some((p: any) => p.quem && p.falta > 0 && !p.quando.length)), quem = m.partes.find((p: any) => p.quem && p.falta > 0).quem;
+  const r = (await call('POST', '/api/financas', { acao: 'combinar', quem, desde: hoje, vezes: 2, ids: [m.id], mes: v.meses[2] }, tk)).json();
+  assert.ok(r.vista.previsto.meses[0].itens.some((i: any) => i.id === m.id && i.quem === quem), JSON.stringify(r).slice(0, 200));
+  const d = (await call('POST', '/api/financas', { acao: 'combinar', quem, desde: null, ids: [m.id] }, tk)).json();
+  assert.ok(d.vista.previsto.sem_data.some((i: any) => i.id === m.id && i.quem === quem));
+});
+
+// categorias com cores próprias, todas legíveis no fundo escuro do app
+test('cor de categoria: contraste de pelo menos 4,5 no fundo mais claro dos cartões, e a mesma sempre', () => {
+  const lum = (h: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const razao = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const ids = vista(exemplo(HOJE), HOJE, E).categorias.map(c => c.id);
+  for (const id of [...ids, 'minha-categoria', '']) assert.ok(razao(corDe(id), '#3a3a40') >= 4, `${id} ${corDe(id)} ${razao(corDe(id), '#3a3a40')}`);
+  assert.equal(new Set(ids.map(corDe)).size, ids.length); assert.equal(corDe('minha-categoria'), corDe('minha-categoria'));
 });
 
 test('meu, tudo e outras pessoas fecham; o futuro fica fora do mês até o dia chegar', async () => {

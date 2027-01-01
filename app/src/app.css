@@ -17,6 +17,9 @@
   --blossom: #f3a9c4;
   --amber: #e8c27c;
   --danger: #f29a9a;
+  /* dinheiro: entra verde, sai vermelho, em todo tema */
+  --entra: #6fdc8c;
+  --sai: #ff9189;
   /* acompanhamento: cada nutriente tem a sua cor em todo lugar */
   --prot: #ffd43b;
   --fat: #ff6b6b;

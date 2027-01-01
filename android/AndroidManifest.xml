@@ -67,7 +67,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_extrato" />
         </receiver>
-        <receiver android:name=".FinWidgets$Futuros" android:label="Gastos: futuros" android:exported="false">
+        <receiver android:name=".FinWidgets$Futuros" android:label="Futuros" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_futuros" />
         </receiver>

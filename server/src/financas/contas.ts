@@ -1,7 +1,8 @@
 // As contas das finanças, puras: recebem o banco inteiro e devolvem o que as telas e o Claude mostram. Testes: server/test/financas.test.ts.
 import { cleanId, shiftDay } from '../../../app/src/lib/fit.ts';
-import type { Ativo, Caixa, Devedor, Divida, Estado, Fatura, Futuros, Gasto, Investido, Movimento, Palpite, Parte, QuemMarcou, TipoMov, VistaFinancas } from '../../../app/src/lib/financas.ts';
+import type { Ativo, Caixa, Combinado, Devedor, Divida, Estado, Fatura, Futuros, Gasto, Investido, Movimento, Palpite, Parte, Previsao, Previsto, QuemMarcou, TipoMov, VistaFinancas } from '../../../app/src/lib/financas.ts';
 import type { FinDb } from './banco.ts';
+import { corDe } from '../../../app/src/lib/financas.ts';
 import { categorias, contem, loja, lojaCrua, palpite } from './categorias.ts';
 import { iconeDe, prontos, proprios } from './icones.ts';
 
@@ -143,7 +144,12 @@ function reparte(abs: number, mk: any, daRegra: string | undefined, pix: { valor
   for (const p of ps) solto = poe(p, solto); // o que sobrou cobre quem ainda deve
   if (solto > 0) { if (!ps.length) ps.push({ quem: null, valor: 0, recebido: 0 }); ps[0].valor = r2(ps[0].valor + solto); ps[0].recebido = r2(ps[0].recebido + solto); } // voltou mais do que estava marcado
   const pago = (q: string | null) => mk.quitado === true || (Array.isArray(mk.quitado) && !!q && mk.quitado.includes(cleanId(q)));
-  return ps.filter(p => p.valor > 0).map(p => ({ ...p, pct: pct(p.valor, abs), falta: pago(p.quem) ? 0 : r2(p.valor - p.recebido) }));
+  return ps.filter(p => p.valor > 0).map(p => { const falta = pago(p.quem) ? 0 : r2(p.valor - p.recebido); return { ...p, pct: pct(p.valor, abs), falta, quando: aindaVem(mk.combinado?.[cleanId(p.quem ?? '')], falta) }; });
+}
+/** O combinado, menos o que já foi pago. Quem adianta quita primeiro o que vence antes. */
+function aindaVem(xs: Combinado[] | undefined, falta: number): Combinado[] {
+  let sobra = r2(soma((xs ?? []).map(x => x.valor)) - falta);
+  return [...(xs ?? [])].sort((a, b) => a.mes.localeCompare(b.mes)).flatMap(x => { const tira = Math.min(x.valor, Math.max(0, sobra)), valor = r2(x.valor - tira); sobra = r2(sobra - tira); return valor > 0 ? [{ mes: x.mes, valor }] : []; });
 }
 
 // ---------- o banco inteiro, já com as marcas ----------
@@ -257,9 +263,41 @@ export function futuros(l: Livro, hoje: string): Futuros {
   return { total: r2(minha + outros), minha, outros, meses, pessoas: porPessoa(itens), itens: itens.slice(0, 300) };
 }
 
+/** O dinheiro que já se sabe que vai entrar e sair, no mês em que passa pela conta. Sai: faturas a vencer, com as parcelas que caem nelas, e Pix agendado.
+ *  Entra: o que os outros devem, no mês combinado. A parte deles numa parcela futura, sem combinado, entra no mês em que ela é paga. */
+export function previsto(l: Livro, fs: Fatura[], hoje: string): Previsto {
+  const agora = hoje.slice(0, 7), por = new Map<string, Previsao[]>(), sem_data: Previsao[] = [];
+  const poe = (mes: string, p: Omit<Previsao, 'atrasada'>) => { const m = mes < agora ? agora : mes; por.set(m, [...(por.get(m) ?? []), { ...p, atrasada: mes < agora }]); };
+  for (const f of fs) for (const c of f.cartoes) {
+    if (c.total <= 0 || c.paga || (c.vence ? c.vence < hoje : f.ciclo < agora)) continue;
+    poe(f.ciclo, { tipo: 'sai', id: null, nome: `Fatura ${c.nome}${c.final ? ` ${c.final}` : ''}`, quem: null, valor: c.total, data: c.vence, icone: null, categoria: null });
+  }
+  for (const m of l.visiveis) {
+    const de = { id: m.id, nome: m.nome, data: m.data, icone: m.icone, categoria: m.categoria };
+    if (!m.cartao && m.data > hoje) {
+      if (m.valor < 0 && (meu(m) || deles(m))) poe(m.data.slice(0, 7), { ...de, tipo: 'sai', quem: null, valor: -m.valor });
+      else if (m.tipo === 'entrada') poe(m.data.slice(0, 7), { ...de, tipo: 'entra', quem: null, valor: m.valor });
+    }
+    for (const p of m.partes) if (p.falta > 0) {
+      const x = { ...de, tipo: 'entra' as const, quem: p.quem ?? 'Sem nome' };
+      for (const q of p.quando) poe(q.mes, { ...x, valor: q.valor });
+      const resto = r2(p.falta - soma(p.quando.map(q => q.valor)));
+      if (resto > 0 && m.data > hoje) poe(m.fatura ?? m.data.slice(0, 7), { ...x, valor: resto }); else if (resto > 0) sem_data.push({ ...x, valor: resto, atrasada: false });
+    }
+  }
+  const ult = [...por.keys()].sort().at(-1), meses: Previsto['meses'] = [], tot = (xs: Previsao[], t: string) => soma(xs.filter(x => x.tipo === t).map(x => x.valor));
+  for (let m = agora; ult && m <= ult && meses.length < 36; m = mais(m, 1)) {
+    const itens = (por.get(m) ?? []).sort((a, b) => a.tipo.localeCompare(b.tipo) || +b.atrasada - +a.atrasada || b.valor - a.valor);
+    meses.push({ mes: m, entra: tot(itens, 'entra'), sai: tot(itens, 'sai'), itens });
+  }
+  return { entra: soma(meses.map(m => m.entra)), sai: soma(meses.map(m => m.sai)), meses, sem_data: sem_data.sort((a, b) => b.valor - a.valor) };
+}
+
 export function faturas(l: Livro, hoje: string): Fatura[] {
   const por = new Map<string, Movimento[]>();
   for (const m of l.visiveis) if (m.fatura && m.tipo !== 'pagamento') por.set(m.fatura, [...(por.get(m.fatura) ?? []), m]);
+  const pagou = (c: any, f: any) => !!f && (l.movs.some(m => Math.abs(Math.abs(m.valor) - f.total) < 0.01 && ((m.tipo === 'fatura' && m.valor < 0) || (m.tipo === 'pagamento' && m.conta === c.id)) && m.data > (f.fecha ?? shiftDay(f.vence, -10)) && m.data <= hoje)
+    || (f.pagos ?? []).some((p: any) => Math.abs(p.valor - f.total) < 0.01 && p.data > (f.fecha ?? shiftDay(f.vence, -10))));
   const fechadas = [...l.ciclos.por.entries()].flatMap(([conta, fs]) => fs.map(f => ({ ...f, conta })));
   const todos = [...new Set([...por.keys(), ...fechadas.map(f => f.vence.slice(0, 7))])].sort().reverse();
   return todos.map(ciclo => {
@@ -268,7 +306,7 @@ export function faturas(l: Livro, hoje: string): Fatura[] {
       const f = fechadas.find(x => x.conta === c.id && x.vence.slice(0, 7) === ciclo), xs = ms.filter(m => m.conta === c.id);
       if (!f && !xs.length) return [];
       const { dia, folga } = l.ciclos.fecho(c), prev = [mais(ciclo, -1), ciclo].map(m => shiftDay(noDia(m, dia), folga)).find(d => d.slice(0, 7) === ciclo) ?? null;
-      return [{ nome: c.nome, final: c.final ?? '', total: f ? f.total : soma(xs.map(m => -m.valor)), vence: f?.vence ?? prev, fechada: !!f }];
+      return [{ nome: c.nome, final: c.final ?? '', total: f ? f.total : soma(xs.map(m => -m.valor)), vence: f?.vence ?? prev, fechada: !!f, paga: pagou(c, f) }];
     }).sort((a, b) => b.total - a.total);
     const total = soma(cartoes.map(c => c.total)), outros = soma(ms.map(m => m.de_outros));
     return {
@@ -290,7 +328,7 @@ export function receber(l: Livro, hoje: string): { total: number; pessoas: Divid
   const abertas = l.visiveis.filter(m => m.falta > 0 && m.data <= hoje), por = new Map<string, Divida>();
   for (const m of abertas) for (const p of m.partes) if (p.falta > 0) {
     const nome = p.quem ?? 'Sem nome', k = cleanId(nome), d = por.get(k) ?? { quem: nome, falta: 0, compras: [] };
-    d.falta = r2(d.falta + p.falta); d.compras.push({ id: m.id, nome: m.nome, data: m.data, falta: p.falta, valor: p.valor, pct: p.pct, icone: m.icone, categoria: m.categoria }); por.set(k, d);
+    d.falta = r2(d.falta + p.falta); d.compras.push({ id: m.id, nome: m.nome, data: m.data, falta: p.falta, valor: p.valor, pct: p.pct, icone: m.icone, categoria: m.categoria, quando: p.quando }); por.set(k, d);
   }
   const pessoas = [...por.values()].sort((a, b) => b.falta - a.falta);
 
@@ -377,10 +415,11 @@ export function vista(db: FinDb, hoje: string, estado: Estado, pedido = ''): Vis
     gastos: gastos(l, `${mes}-01`, atual ? hoje : fim(mes), [`${antes}-01`, atual ? noDia(antes, +hoje.slice(8)) : fim(antes)]),
     meses_tudo: [mes, antes].map(m => ({ mes: m, total: soma(l.visiveis.filter(x => x.data.slice(0, 7) === m && x.data <= hoje).map(x => meu(x) + deles(x))) })),
     passado: { mes: antes, gastos: meses.includes(antes) ? gastos(l, `${antes}-01`, fim(antes)) : [] },
-    pessoas: porPessoa(l.visiveis.filter(m => m.data.slice(0, 7) === mes && m.data <= hoje)), futuros: futuros(l, hoje), icones: prontos(db),
+    pessoas: porPessoa(l.visiveis.filter(m => m.data.slice(0, 7) === mes && m.data <= hoje)), futuros: futuros(l, hoje), previsto: previsto(l, fs, hoje), icones: prontos(db),
     receber: receber(l, hoje),
     movimentos: l.visiveis.filter(m => m.data.slice(0, 7) === mes && m.data <= hoje && m.tipo !== 'pagamento').slice(0, 400),
     ultimos: l.visiveis.filter(m => m.data <= hoje && m.tipo !== 'pagamento').slice(0, 10),
+    devidas: l.visiveis.filter(m => m.falta > 0 && m.data <= hoje && m.data.slice(0, 7) !== mes).slice(0, 200),
     categorias: categorias(db), investido: investido(db, hoje), acessos: [],
   };
 }
@@ -391,10 +430,11 @@ export function resumo(v: VistaFinancas) {
   return {
     hoje: v.hoje, mes: v.mes, atualizar: v.estado.atualizar, ligado: v.estado.ligado, aviso: v.estado.aviso, saldo: v.saldo, caixa: v.caixa, historico: v.historico,
     fatura: f ? { ciclo: f.ciclo, total: f.total, minha: f.minha, outros: f.outros, vence: f.vence, aberta: f.aberta } : null,
-    gastos_mes: m.mes, gastos: m.itens.slice(0, 8).map(({ nome, total }) => ({ nome, total })), gasto_total: soma(m.itens.map(x => x.total)),
+    gastos_mes: m.mes, gastos: m.itens.slice(0, 8).map(({ id, nome, total }) => ({ nome, total, cor: corDe(id) })), gasto_total: soma(m.itens.map(x => x.total)),
     tudo: v.meses_tudo.find(x => x.total > 0) ?? v.meses_tudo[0], futuros: { total: v.futuros.total, minha: v.futuros.minha, outros: v.futuros.outros, meses: v.futuros.meses.slice(0, 8).map(({ mes, total }) => ({ mes, total })) },
+    previsto: { entra: v.previsto.entra, sai: v.previsto.sai, sem_data: soma(v.previsto.sem_data.map(x => x.valor)), meses: v.previsto.meses.slice(0, 8).map(({ mes, entra, sai }) => ({ mes, entra, sai })) },
     receber: { total: v.receber.total, pessoas: v.receber.pessoas.slice(0, 6).map(p => ({ quem: p.quem, falta: p.falta })), palpites: v.receber.palpites.length },
-    extrato: v.ultimos.slice(0, 8).map(m => ({ data: m.data, nome: m.nome, valor: m.valor })),
+    extrato: v.ultimos.slice(0, 8).map(m => ({ data: m.data, nome: m.nome, valor: m.valor, neutro: ['interna', 'investimento'].includes(m.tipo) })),
     investido: { total: v.investido.total, tipos: v.investido.tipos.map(({ nome, total }) => ({ nome, total })), linha: v.investido.linha.slice(-90) },
   };
 }

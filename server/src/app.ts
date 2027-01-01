@@ -51,6 +51,7 @@ export function app(store: Store, cfg: AuthCfg, apk?: () => Buffer | null, relea
       case 'incluir': return M.adicionar(c.store, 'pessoa', b);
       case 'excluir': return M.excluir(c.store, 'pessoa', b.ids);
       case 'ligar': return M.ligar(c.store, 'pessoa', b.pix, b.compras);
+      case 'combinar': return M.combinar(c.store, 'pessoa', { ...b, mes: b.desde }, today()); // b.mes é o mês aberto na tela
       case 'desfazer': return M.desfazer(c.store, b.id);
       case 'atualizar': return atualizar(c, today());
       case 'revogar': await c.store.revoke(String(b.id)); return { mudou: 1 };
