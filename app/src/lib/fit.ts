@@ -98,7 +98,7 @@ export function weekWeights(days: Days): WeekWeight[] {
   });
 }
 export interface DayWeight { date: string; kg: number; delta: number | null } // delta: contra a pesagem anterior
-/** Pesagens dia a dia, da mais antiga à mais nova: os `span` dias até a última pesagem. Dia sem pesagem não entra. */
+/** Pesagens dia a dia, da mais antiga à mais nova: os `span` dias até a última (ou as duas últimas, se forem mais espaçadas). Dia sem pesagem não entra. */
 export function dayWeights(days: Days, end: string, span: number): DayWeight[] {
   const dates = Object.keys(days).filter(d => d <= end && days[d].weight !== null).sort();
   if (!dates.length) return [];
@@ -106,7 +106,16 @@ export function dayWeights(days: Days, end: string, span: number): DayWeight[] {
   return dates.map((date, i) => {
     const kg = days[date].weight!;
     return { date, kg, delta: i ? Math.round((kg - days[dates[i - 1]].weight!) * 100) / 100 : null };
-  }).filter(w => w.date >= from);
+  }).filter((w, i) => w.date >= from || i >= dates.length - 2);
+}
+/** Escala que deixa ver mudança pequena: não começa no zero, e as marcas dizem onde está. `below`: folga embaixo, em partes da variação. */
+export function weightScale(kgs: number[], below = 0.4) {
+  const min = Math.min(...kgs), max = Math.max(...kgs), range = Math.max(max - min, 0.8);
+  const lo = min - range * below, hi = max + range * 0.2, step = [0.2, 0.5, 1, 2, 5, 10].find(s => (hi - lo) / s <= 6) ?? 20;
+  const y = (v: number) => ((hi - v) / (hi - lo)) * 100; // % a partir do topo
+  const ticks: { v: number; y: number }[] = [];
+  for (let i = Math.ceil(lo / step); i * step <= hi; i++) ticks.push({ v: Math.round(i * step * 10) / 10, y: y(i * step) });
+  return { y, ticks };
 }
 export function lastWeight(days: Days, end: string): number | null {
   const k = Object.keys(days).filter(d => d <= end && days[d].weight !== null).sort().pop();
