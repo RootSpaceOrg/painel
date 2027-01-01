@@ -34,12 +34,13 @@ public final class FinWidgets {
 
     static String paint(Canvas c, int w, int h, Class<?> kind, boolean linked, String json, boolean values) {
         show = values;
-        if (!linked) return note(c, w, h, invest(kind) ? "Abra Investimentos no Painel e digite a frase" : "Abra Minha conta no Painel e digite a frase");
-        if (json == null) return note(c, w, h, "Toque em ↻ para buscar");
+        if (!linked) return note(c, w, h, "Abra " + (invest(kind) ? "Investimentos" : "Minha conta") + (narrow(w) ? "" : " no Painel e digite a frase"));
+        String again = narrow(w) ? "Abra o Painel" : null; // sem ↻ no estreito
+        if (json == null) return note(c, w, h, again != null ? again : "Toque em ↻ para buscar");
         try {
             JSONObject r = new JSONObject(json);
             boolean empty = r.isNull("saldo") && r.isNull("fatura") && r.getJSONArray("extrato").length() == 0 && r.getJSONObject("investido").getDouble("total") == 0;
-            if (empty) return note(c, w, h, r.getBoolean("ligado") ? "Nada do banco ainda. Toque em ↻" : "Falta conectar o Itaú");
+            if (empty) return note(c, w, h, r.getBoolean("ligado") ? (again != null ? "Nada do banco ainda" : "Nada do banco ainda. Toque em ↻") : "Falta conectar o Itaú");
             if (kind == Caixa.class) return caixa(c, w, h, r);
             if (kind == Fatura.class) return fatura(c, w, h, r);
             if (kind == Pagas.class) return pagas(c, w, h, r.getJSONArray("historico"));
@@ -47,7 +48,7 @@ public final class FinWidgets {
             if (kind == Receber.class) return receber(c, w, h, r.getJSONObject("receber"));
             if (kind == Extrato.class) return extrato(c, w, h, r.getJSONArray("extrato"));
             return kind == Patrimonio.class ? patrimonio(c, w, h, r.getJSONObject("investido")) : carteira(c, w, h, r.getJSONObject("investido"));
-        } catch (JSONException e) { return note(c, w, h, "Toque em ↻ para atualizar"); }
+        } catch (JSONException e) { return note(c, w, h, again != null ? again : "Toque em ↻ para atualizar"); }
     }
 
     private static String caixa(Canvas c, int w, int h, JSONObject r) throws JSONException {
@@ -121,7 +122,7 @@ public final class FinWidgets {
     private static String receber(Canvas c, int w, int h, JSONObject x) throws JSONException {
         JSONArray ps = x.getJSONArray("pessoas");
         int ask = x.getInt("palpites");
-        String more = ask == 0 ? "" : ask == 1 ? "1 Pix a confirmar" : ask + " Pix a confirmar";
+        String more = ask == 0 || narrow(w) ? "" : ask == 1 ? "1 Pix a confirmar" : ask + " Pix a confirmar";
         float y = head(c, w, h, "A receber", money(x.getDouble("total")), more, TEXT) + 6;
         if (ps.length() == 0) { text(c, "Ninguém te deve nada", 16, y + 10, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "Ninguém te deve nada"; }
         if (!show) { text(c, ps.length() == 1 ? "1 pessoa" : ps.length() + " pessoas", 16, y + 10, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "A receber, valores escondidos"; }
