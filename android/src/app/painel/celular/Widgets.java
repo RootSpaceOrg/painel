@@ -28,29 +28,35 @@ import org.json.JSONObject;
 /** Widgets da tela inicial, desenhados num bitmap (o Android não dá anel nem barra colorida pronta). Os números vêm calculados do servidor. */
 public final class Widgets {
     static final int TEXT = 0xFFFAFAFA, MUTED = 0xC7FFFFFF, TRACK = 0x2BFFFFFF;
-    private static int PROT, CARB, FAT, GOOD, AMBER; // do tema escolhido (Theme)
+    static int PROT, CARB, FAT, GOOD, AMBER; // do tema escolhido (Theme)
     static void colors(int[] v) { PROT = v[0]; CARB = v[1]; FAT = v[2]; GOOD = v[3]; AMBER = v[4]; }
-    private static int fade(int color, int alpha) { return color & 0xFFFFFF | alpha << 24; }
-    static final String REFRESH = "app.painel.celular.ATUALIZAR";
+    static int fade(int color, int alpha) { return color & 0xFFFFFF | alpha << 24; }
+    static final String REFRESH = "app.painel.celular.ATUALIZAR", EYE = "app.painel.celular.VALORES";
     static final String[] DAYS = {"seg", "ter", "qua", "qui", "sex", "sáb", "dom"};
-    private static final Class<?>[] ALL = {Hoje.class, Semana.class, Peso.class, PesoDia.class, PesoSemana.class};
+    private static final Class<?>[] DIET = {Hoje.class, Semana.class, PesoDia.class, PesoSemana.class};
 
     public static class Hoje extends Base { }
     public static class Semana extends Base { }
-    public static class Peso extends Base { }
     public static class PesoDia extends Base { }
     public static class PesoSemana extends Base { }
 
     static class Base extends AppWidgetProvider {
         @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { Sync.schedule(c); Sync.now(c); for (int id : ids) draw(c, m, id, getClass()); }
         @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { draw(c, m, id, getClass()); }
-        @Override public void onReceive(Context c, Intent i) { if (REFRESH.equals(i.getAction())) { Glass.place(c, i); Sync.now(c); } else super.onReceive(c, i); }
+        @Override public void onReceive(Context c, Intent i) {
+            if (REFRESH.equals(i.getAction())) { Glass.place(c, i); Sync.now(c); }
+            else if (EYE.equals(i.getAction())) showValues(c, !values(c)); // vale para todos os de finanças
+            else super.onReceive(c, i);
+        }
     }
 
     static void drawAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        for (Class<?> k : ALL) for (int id : m.getAppWidgetIds(new ComponentName(c, k))) draw(c, m, id, k);
+        for (Class<?>[] all : new Class<?>[][]{DIET, FinWidgets.ALL}) for (Class<?> k : all) for (int id : m.getAppWidgetIds(new ComponentName(c, k))) draw(c, m, id, k);
     }
+    /** Valores de dinheiro à mostra na tela inicial? Começa escondido. */
+    static boolean values(Context c) { return c.getSharedPreferences("painel", Context.MODE_PRIVATE).getBoolean("valores", false); }
+    static void showValues(Context c, boolean on) { c.getSharedPreferences("painel", Context.MODE_PRIVATE).edit().putBoolean("valores", on).commit(); drawAll(c); }
 
     private static synchronized void draw(Context c, AppWidgetManager m, int id, Class<?> kind) {
         Bundle o = m.getAppWidgetOptions(id);
@@ -62,15 +68,28 @@ public final class Widgets {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         Glass.paint(cv, c, id, w, h);
         colors(Theme.of(c));
-        String say = paint(cv, w, h, kind, c.getSharedPreferences("painel", Context.MODE_PRIVATE).getString("resumo", null));
+        android.content.SharedPreferences s = c.getSharedPreferences("painel", Context.MODE_PRIVATE);
+        boolean fin = FinWidgets.is(kind), values = fin && values(c);
+        String say = fin ? FinWidgets.paint(cv, w, h, kind, !s.getString("chaveFin", "").isEmpty(), s.getString("resumoFin", null), values) : paint(cv, w, h, kind, s.getString("resumo", null));
         v.setImageViewBitmap(R.id.img, b);
         v.setContentDescription(R.id.img, say);
         // mutável: ao toque, o Android acrescenta onde o widget está na tela (Glass.place). O destino é sempre uma tela deste app
         int f = PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0), code = id * 4;
         Intent app = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("widget", id);
-        if (kind == Peso.class || kind == PesoDia.class || kind == PesoSemana.class) app.putExtra("abrir", "peso");
+        if (kind == PesoDia.class || kind == PesoSemana.class) app.putExtra("abrir", "peso");
+        if (fin) app.putExtra("abrir", FinWidgets.invest(kind) ? "investe" : "conta");
         v.setOnClickPendingIntent(R.id.img, PendingIntent.getActivity(c, code, app, f));
         v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(c, code + 1, new Intent(c, kind).setAction(REFRESH).putExtra("widget", id).putExtra("largura", Math.round(w * c.getResources().getDisplayMetrics().density)), f));
+        boolean small = fin && FinWidgets.narrow(w); // estreito: só cabe o olho
+        int eye = small ? R.id.eye2 : R.id.eye;
+        v.setViewVisibility(R.id.refresh, small ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.eye, fin && !small ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.eye2, small ? View.VISIBLE : View.GONE);
+        if (fin) {
+            v.setImageViewResource(eye, values ? R.drawable.olho : R.drawable.olho_fechado);
+            v.setContentDescription(eye, values ? "Esconder valores" : "Mostrar valores");
+            v.setOnClickPendingIntent(eye, PendingIntent.getBroadcast(c, code + 3, new Intent(c, kind).setAction(EYE), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        }
         boolean talk = kind == Hoje.class && w >= 220 && h >= 150;
         v.setViewVisibility(R.id.talk, talk ? View.VISIBLE : View.GONE);
         if (talk) v.setOnClickPendingIntent(R.id.talk, PendingIntent.getActivity(c, code + 2, MainActivity.claude(c), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
@@ -86,14 +105,13 @@ public final class Widgets {
             String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
             int i = 0;
             while (i < 7 && !days.getJSONObject(i).getString("data").equals(today)) i++;
-            if (kind == Peso.class) return weight(c, w, h, r.getJSONArray("pesos"));
             if (kind == PesoDia.class) return daily(c, w, h, r.getJSONArray("pesagens"), today);
             if (kind == PesoSemana.class) return weekly(c, w, h, r.getJSONArray("semanas"));
             if (i == 7) return note(c, w, h, "Semana nova. Toque em ↻");
             return kind == Hoje.class ? today(c, w, h, days.getJSONObject(i)) : week(c, w, h, days, i, r);
         } catch (JSONException e) { return note(c, w, h, "Toque em ↻ para atualizar"); }
     }
-    private static String note(Canvas c, int w, int h, String t) { text(c, t, w / 2f, h / 2f + 5, 14, MUTED, false, Paint.Align.CENTER, w - 28); return t; }
+    static String note(Canvas c, int w, int h, String t) { text(c, t, w / 2f, h / 2f + 5, 14, MUTED, false, Paint.Align.CENTER, w - 28); return t; }
 
     private static String today(Canvas c, int w, int h, JSONObject day) throws JSONException {
         JSONObject goal = day.getJSONObject("meta"), ate = day.getJSONObject("comido");
@@ -156,32 +174,6 @@ public final class Widgets {
             text(c, DAYS[i], cx, h - 10, 11.5f, i == today ? GOOD : MUTED, i == today, Paint.Align.CENTER, col);
         }
         return "Semana: " + head + ". " + tip;
-    }
-
-    private static String weight(Canvas c, int w, int h, JSONArray ws) throws JSONException {
-        if (ws.length() == 0) return note(c, w, h, "Toque para registrar o peso");
-        JSONObject cur = ws.getJSONObject(ws.length() - 1);
-        String avg = kg(cur.getDouble("avg"), 1), delta = cur.isNull("delta") ? "" : (cur.getDouble("delta") > 0 ? "+" : cur.getDouble("delta") < 0 ? "−" : "") + kg(Math.abs(cur.getDouble("delta")), 2) + " kg";
-        text(c, "Média da semana", 16, 26, 12, MUTED, false, Paint.Align.LEFT, w - 64);
-        text(c, avg, 16, 60, 32, TEXT, true, Paint.Align.LEFT, w * 0.5f);
-        text(c, delta, w - 16, 58, 16, cur.optDouble("delta", 0) > 0 ? AMBER : GOOD, true, Paint.Align.RIGHT, w * 0.45f);
-        float top = 82, bottom = h - 26;
-        if (bottom - top > 14) {
-            double lo = 1e9, hi = -1e9;
-            for (int i = 0; i < ws.length(); i++) { double a = ws.getJSONObject(i).getDouble("avg"); lo = Math.min(lo, a); hi = Math.max(hi, a); }
-            double span = Math.max(hi - lo, 0.5);
-            float col = (w - 24f) / Math.max(4, ws.length());
-            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            for (int i = 0; i < ws.length(); i++) {
-                JSONObject x = ws.getJSONObject(i);
-                float y = top + (float) ((hi - x.getDouble("avg")) / span) * (bottom - top - 8), l = 12 + col * i;
-                p.setColor(x.optDouble("delta", 0) > 0 ? AMBER : GOOD);
-                c.drawRoundRect(l + 4, y, l + col - 4, y + 5, 2.5f, 2.5f, p);
-                String m = x.getString("mon");
-                text(c, m.substring(8) + "/" + m.substring(5, 7), l + col / 2, h - 10, 10.5f, MUTED, false, Paint.Align.CENTER, col);
-            }
-        }
-        return "Peso médio da semana: " + avg + " quilos. " + delta;
     }
 
     // ---------- gráficos de peso (os mesmos do painel: FitWeightDay e FitWeightWeek) ----------
@@ -288,8 +280,8 @@ public final class Widgets {
         }
         float y(double v) { return (float) (top + (hi - v) / (hi - lo) * (bottom - top)); }
     }
-    private static String dm(String d) { return d.substring(8) + "/" + d.substring(5, 7); }
-    private static long day(String d) { return java.time.LocalDate.parse(d).toEpochDay(); }
+    static String dm(String d) { return d.substring(8) + "/" + d.substring(5, 7); }
+    static long day(String d) { return java.time.LocalDate.parse(d).toEpochDay(); }
 
     // ---------- desenho ----------
     /** Calorias comidas divididas por macro (carbo, proteína, gordura), somando o total. */
@@ -297,20 +289,25 @@ public final class Widgets {
         double c = e.getDouble("c") * 4, p = e.getDouble("p") * 4, f = e.getDouble("f") * 9, s = c + p + f, k = e.getDouble("kcal");
         return s > 0 ? new double[]{k * c / s, k * p / s, k * f / s} : new double[]{k, 0, 0};
     }
-    private static void bar(Canvas c, float x0, float y, float x1, float h, float v, int color) {
+    static void bar(Canvas c, float x0, float y, float x1, float h, float v, int color) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(TRACK); c.drawRoundRect(x0, y, x1, y + h, h / 2, h / 2, p);
         p.setColor(color); if (v > 0) c.drawRoundRect(x0, y, x0 + Math.max(h, (x1 - x0) * Math.min(1, v)), y + h, h / 2, h / 2, p);
     }
-    private static void text(Canvas c, String s, float x, float y, float size, int color, boolean bold, Paint.Align a, float max) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setTextSize(size); p.setColor(color); p.setTextAlign(a);
-        p.setTypeface(Typeface.create("sans-serif-medium", bold ? Typeface.BOLD : Typeface.NORMAL));
+    static void text(Canvas c, String s, float x, float y, float size, int color, boolean bold, Paint.Align a, float max) {
+        Paint p = font(size, bold);
+        p.setColor(color); p.setTextAlign(a);
         float w = p.measureText(s);
         if (w > max) p.setTextSize(size * max / w);
         c.drawText(s, x, y, p);
     }
-    private static final Locale BR = new Locale("pt", "BR");
+    static Paint font(float size, boolean bold) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTextSize(size);
+        p.setTypeface(Typeface.create("sans-serif-medium", bold ? Typeface.BOLD : Typeface.NORMAL));
+        return p;
+    }
+    static final Locale BR = new Locale("pt", "BR");
     private static String n(double v) { return NumberFormat.getIntegerInstance(BR).format(Math.round(v)); }
     private static String kg(double v, int d) { return String.format(BR, "%." + d + "f", v); }
 }

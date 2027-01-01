@@ -20,6 +20,15 @@ import FinCats from './FinCats.svelte';
 import FinTx from './FinTx.svelte';
 import FinAsk from './FinAsk.svelte';
 import FinChat from './FinChat.svelte';
+import CashMonth from './CashMonth.svelte';
+import CashBill from './CashBill.svelte';
+import CashPaid from './CashPaid.svelte';
+import CashCats from './CashCats.svelte';
+import CashOwed from './CashOwed.svelte';
+import CashTx from './CashTx.svelte';
+import InvLine from './InvLine.svelte';
+import InvTypes from './InvTypes.svelte';
+import InvList from './InvList.svelte';
 
 // Novo widget = um componente com prop `expanded` + uma linha aqui.
 export interface WidgetDef { label: string; comp: Component<{ expanded?: boolean }>; size: [number, number]; min: [number, number]; bare?: boolean; immersive?: boolean }
@@ -39,9 +48,20 @@ export const WIDGETS: Record<WidgetType, WidgetDef> = {
   fitWeightWeek: { label: 'Peso por semana', comp: FitWeightWeek, size: [4, 4], min: [3, 3] },
   fitEaten: { label: 'Refeições', comp: FitEaten, size: [5, 4], min: [3, 3] },
   fitPlan: { label: 'Metas', comp: FitPlan, size: [3, 4], min: [3, 3] },
-  finBill: { label: 'Fatura', comp: FinBill, size: [4, 4], min: [3, 3] },
-  finCats: { label: 'Gastos por categoria', comp: FinCats, size: [4, 5], min: [3, 3] },
-  finTx: { label: 'Transações', comp: FinTx, size: [5, 8], min: [3, 3] },
-  finAsk: { label: 'Dúvidas do Claude', comp: FinAsk, size: [3, 3], min: [2, 2] },
-  finChat: { label: 'Chat', comp: FinChat, size: [3, 5], min: [3, 3] },
+  // finanças do servidor: as mesmas do celular e do Claude
+  cashMonth: { label: 'Entradas e saídas', comp: CashMonth, size: [4, 5], min: [3, 4] },
+  cashBill: { label: 'Fatura do cartão', comp: CashBill, size: [4, 4], min: [3, 3] },
+  cashPaid: { label: 'Faturas pagas', comp: CashPaid, size: [4, 4], min: [3, 3] },
+  cashCats: { label: 'Gastos do mês', comp: CashCats, size: [4, 5], min: [3, 3] },
+  cashOwed: { label: 'A receber', comp: CashOwed, size: [3, 4], min: [3, 3] },
+  cashTx: { label: 'Movimentos', comp: CashTx, size: [4, 8], min: [3, 4] },
+  invLine: { label: 'Investimentos: evolução', comp: InvLine, size: [5, 4], min: [3, 3] },
+  invTypes: { label: 'Investimentos: por tipo', comp: InvTypes, size: [3, 4], min: [3, 3] },
+  invList: { label: 'Investimentos: carteira', comp: InvList, size: [4, 5], min: [3, 3] },
+  // projeto "financeiro", só nesta máquina
+  finBill: { label: 'Fatura (financeiro local)', comp: FinBill, size: [4, 4], min: [3, 3] },
+  finCats: { label: 'Gastos por categoria (local)', comp: FinCats, size: [4, 5], min: [3, 3] },
+  finTx: { label: 'Transações (local)', comp: FinTx, size: [5, 8], min: [3, 3] },
+  finAsk: { label: 'Dúvidas do Claude (local)', comp: FinAsk, size: [3, 3], min: [2, 2] },
+  finChat: { label: 'Chat (local)', comp: FinChat, size: [3, 5], min: [3, 3] },
 };
