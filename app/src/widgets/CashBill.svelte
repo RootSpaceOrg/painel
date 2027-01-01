@@ -1,14 +1,17 @@
 <script lang="ts">
   // Minha conta · Fatura do cartão: quanto é, e quanto dela é seu de verdade.
+  import FinBars from '../components/FinBars.svelte';
   import FinGate from '../components/FinGate.svelte';
+  import FinModes from '../components/FinModes.svelte';
   import { din, rs } from '../lib/financas.svelte';
-  import { diaMes, mesLongo } from '../lib/financas.ts';
+  import { diaMes, mesLongo, noModo, type Modo } from '../lib/financas.ts';
   let { expanded = false }: { expanded?: boolean } = $props();
 
-  let ciclo = $state('');
+  let ciclo = $state(''), modo = $state<Modo>('meu');
   const fs = $derived(din.vista?.faturas ?? []);
   const i = $derived(Math.max(0, fs.findIndex(f => f.ciclo === (ciclo || din.vista?.ciclo))));
   const f = $derived(fs[i]);
+  const porCat = $derived(f ? f.gastos.reduce((a, g) => a + noModo(g, modo), 0) : 0);
   const pct = $derived(f && f.total > 0 ? Math.min(100, Math.max(0, (f.outros / f.total) * 100)) : 0);
   const quando = $derived(!f?.vence ? '' : f.vence < din.vista!.hoje ? `venceu em ${diaMes(f.vence)}` : `vence em ${diaMes(f.vence)}`);
 </script>
@@ -28,15 +31,24 @@
         <div><span class="k"><i class="o"></i>De outras pessoas</span><b class="mono">{rs(f.outros)}</b></div>
       </div>
       {#if f.outros > 0}<span class="s">{f.recebido >= f.outros - 0.005 ? 'Tudo isso já voltou por Pix.' : f.recebido > 0 ? `Já voltaram ${rs(f.recebido)} por Pix.` : 'Ainda não voltou nada por Pix.'}</span>{/if}
+      {#if f.a_vir > 0 && f.a_vir < f.total}<span class="s">Inclui {rs(f.a_vir)} de parcelas que ainda vão entrar.</span>{/if}
       {#if f.cartoes.length > 1 || expanded}
         <ul>{#each f.cartoes as c}<li><span class="quebra">{c.nome} <span class="muted">{c.final}</span></span><b class="mono">{rs(c.total)}</b></li>{/each}</ul>
+      {/if}
+      {#if expanded && f.pessoas.length}
+        <ul>{#each f.pessoas as p (p.quem)}<li><span class="quebra">{p.quem} <span class="muted">{p.falta <= 0 ? 'já acertou' : p.recebido > 0 ? `falta ${rs(p.falta)}` : ''}</span></span><b class="mono">{rs(p.valor)}</b></li>{/each}</ul>
+      {/if}
+      {#if expanded && f.gastos.length}
+        <div class="cats"><FinModes bind:modo quais={['meu', 'tudo', 'outros']} /><b class="mono t">{rs(porCat)}</b><FinBars gs={f.gastos} {modo} expanded /></div>
       {/if}
     </div>
   {/if}
 </FinGate>
 
 <style>
-  .w { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .w { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+  .cats { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .t { font-size: 22px; font-weight: 400; letter-spacing: -0.04em; }
   .nav { display: flex; align-items: center; gap: 4px; font-size: 14px; margin-left: -8px; }
   .nav span::first-letter { text-transform: uppercase; }
   .icon { font-size: 18px; color: var(--muted); }
@@ -52,7 +64,7 @@
   .two b { font-size: 16px; font-weight: 500; letter-spacing: -0.04em; }
   .k { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
   .k i { width: 9px; height: 9px; border-radius: 3px; background: var(--teal); }
-  ul { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; font-size: 13px; overflow-y: auto; min-height: 0; }
+  ul { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; font-size: 13px; flex: none; }
   li { display: flex; justify-content: space-between; gap: 12px; }
   li b { font-weight: 500; white-space: nowrap; letter-spacing: -0.03em; }
 </style>

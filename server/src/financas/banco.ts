@@ -6,6 +6,7 @@
 //   marca#<chave>  o que a pessoa ou o Claude mudou num movimento ou investimento. O sync nunca escreve aqui
 //   acerto#<pix>   quais compras aquele Pix pagou        regra#<loja>  categoria ou dono de tudo que vier dessa loja
 //   cat#<id>       categoria criada ou renomeada         hist#<quando> como estava antes de cada mudança (para desfazer)
+//   icone#<loja>   de que site veio o ícone; a imagem fica em outra partição, para não pesar cada leitura
 //   estado         última atualização e avisos do banco
 export type FinDb = Record<string, any>;
 export interface FinOp { sk: string; data: any | null; ttl?: number } // null = apagar
@@ -14,6 +15,8 @@ export interface FinStore {
   rev(): Promise<number>;
   all(): Promise<FinDb>;
   write(ops: FinOp[]): Promise<void>;
+  icones(): Promise<Record<string, { tipo: string; b64: string }>>;
+  poeIcone(id: string, i: { tipo: string; b64: string }): Promise<void>;
   /** Uma atualização por vez. false se outra ainda está rodando. */
   lock(sec: number): Promise<boolean>;
   unlock(): Promise<void>;
@@ -26,12 +29,14 @@ export interface FinStore {
 
 /** Em memória: testes e servidor local. */
 export function memoryFinStore(seed: FinDb = {}): FinStore {
-  const db = new Map<string, any>(Object.entries(structuredClone(seed))), gs = new Map<string, Grant>();
+  const db = new Map<string, any>(Object.entries(structuredClone(seed))), gs = new Map<string, Grant>(), ics = new Map<string, { tipo: string; b64: string }>();
   let rev = 1, until = 0;
   return {
     rev: async () => rev,
     all: async () => structuredClone(Object.fromEntries(db)),
     write: async ops => { rev++; for (const o of ops) if (o.data === null) db.delete(o.sk); else db.set(o.sk, structuredClone(o.data)); },
+    icones: async () => Object.fromEntries(ics),
+    poeIcone: async (id, i) => { ics.set(id, i); },
     lock: async sec => (until > Date.now() ? false : !!(until = Date.now() + sec * 1000)),
     unlock: async () => { until = 0; },
     grants: async () => [...gs.values()],

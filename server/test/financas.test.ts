@@ -9,6 +9,7 @@ import { cached, memoryFinStore, type FinDb } from '../src/financas/banco.ts';
 import { loja, palpite } from '../src/financas/categorias.ts';
 import { abrir, caixa, gastos, resumo, tipoAtivo, vista } from '../src/financas/contas.ts';
 import { exemplo } from '../src/financas/exemplo.ts';
+import { baixar, candidatos, completar, dominio, iconeDe, publico, salvarIcone, tipoDeImagem } from '../src/financas/icones.ts';
 import * as M from '../src/financas/mudar.ts';
 import { dia, mov } from '../src/financas/pluggy.ts';
 import { estado, sincronizar } from '../src/financas/sync.ts';
@@ -246,6 +247,136 @@ test('investimentos: tipos, evolução, à mão, e o que some só some com lista
   assert.ok(!(await s.all())['inv#i2']);
 });
 
+// ---------- divisão, modos e futuros ----------
+const loja3 = (id: string, data: string, parc: number, valor: number, x: object = {}) => ({ [`mov#${id}`]: { conta: 'card', data, desc: `LOJA MODELO 0${parc}/03`, valor: -valor, parc, total: 3, ...x } });
+test('compra dividida: valor, porcentagem, partes iguais, Pix de cada um e quem já acertou', async () => {
+  const s = memoryFinStore({ ...structuredClone(base), 'mov#px3': { conta: 'cc', data: '2027-01-16', desc: 'PIX RECEBIDO', valor: 50, quem: 'Bia Teste', fisica: true } });
+  const m = async (id: string) => abrir(await s.all()).movs.find(x => x.id === id)!, r = async () => vista(await s.all(), HOJE, E).receber;
+  await M.editar(s, 'pessoa', [{ id: 'c1', pessoas: [{ quem: 'Ana', valor: 90 }, { quem: 'Bia', pct: 25 }] }]);
+  let c = await m('c1');
+  assert.deepEqual([c.de_quem, c.de_outros, c.minha, c.minha_pct], ['Ana e Bia', 140, 60, 30]);
+  assert.deepEqual(c.partes.map(p => [p.quem, p.valor, p.pct, p.falta]), [['Ana', 90, 45, 90], ['Bia', 50, 25, 50]]);
+  // cada Pix fecha com a parte de quem mandou
+  assert.deepEqual((await r()).palpites.map(p => [p.pix, p.compras[0].quem, p.compras[0].valor]).sort(), [['px2', 'Ana', 90], ['px3', 'Bia', 50]]);
+  await M.ligar(s, 'pessoa', 'px3', [{ id: 'c1' }]);
+  assert.deepEqual((await m('c1')).partes.map(p => [p.quem, p.recebido, p.falta]), [['Ana', 0, 90], ['Bia', 50, 0]]);
+  assert.deepEqual((await r()).pessoas.map(p => [p.quem, p.falta]), [['Ana', 90]]);
+  await M.editar(s, 'pessoa', [{ id: 'c1', quitado_por: ['Ana'] }]);
+  assert.equal((await r()).total, 0);
+  // um terço de cada: nenhum centavo se perde
+  await M.editar(s, 'pessoa', [{ id: 'c2', pessoas: [{ quem: 'Ana' }, { quem: 'Bia' }], partes_iguais: true }]);
+  c = await m('c2');
+  assert.equal(Math.round((c.minha + c.de_outros) * 100), 10000); assert.deepEqual(c.partes.map(p => p.valor), [33.33, 33.34]);
+  await M.editar(s, 'pessoa', [{ id: 'c1', quitado_por: null, pessoas: [{ quem: 'Ana', pct: 100 / 3 }, { quem: 'Bia', pct: 100 / 3 }] }]); // o app manda o terço sem arredondar
+  assert.deepEqual((await m('c1')).partes.map(p => p.valor), [66.67, 66.66]);
+  // o app antigo devolve os nomes juntos ao salvar outra coisa: a divisão fica
+  await M.editar(s, 'pessoa', [{ id: 'c2', categoria: 'lazer', de_quem: 'Ana e Bia', valor_de_quem: 66.67 }]);
+  assert.equal((await m('c2')).partes.length, 2);
+  // o Claude sozinho não troca a divisão que a pessoa fez, nem pela metade
+  const k = await M.editar(s, 'claude', [{ id: 'c2', de_quem: 'Caio' }]);
+  assert.deepEqual([k.mudou, k.mantidos.length, (await m('c2')).de_quem], [0, 1, 'Ana e Bia']);
+  for (const torta of [{ pessoas: [{ quem: 'A', valor: 80 }, { quem: 'B', valor: 30 }] }, { pessoas: [{ quem: 'A' }, { quem: 'B' }] }, { pessoas: [{ quem: 'A', pct: 10 }, { quem: 'a', pct: 10 }] }, { pessoas: [{ quem: 'A', pct: 10, valor: 1 }] }, { valor_de_quem: 5 }]) await assert.rejects(M.editar(s, 'pessoa', [{ id: 'c2', ...torta }]));
+  await M.editar(s, 'pessoa', [{ id: 'c2', pessoas: null }]);
+  assert.deepEqual([(await m('c2')).de_quem, (await m('c2')).minha], [null, 100]);
+  // loja que é sempre de alguém, menos desta vez
+  await M.salvarRegra(s, 'pessoa', { texto: 'ifood', de_quem: 'Ana' });
+  assert.equal((await m('c3')).de_quem, 'Ana');
+  await M.editar(s, 'pessoa', [{ id: 'c3', de_quem: null }]);
+  assert.equal((await m('c3')).de_quem, null);
+});
+
+test('marca antiga, de uma pessoa só, continua valendo ao lado da divisão', async () => {
+  const s = memoryFinStore({ ...structuredClone(base), 'marca#t:c1': { quem: 'Ana', parte: 20, cat: 'casa', por: { quem: 'pessoa', parte: 'pessoa', cat: 'pessoa' } }, 'marca#t:c2': { quem: 'Ana', por: { quem: 'pessoa' } }, 'acerto#px2': { itens: [{ mov: 'c2', valor: 90 }], por: 'pessoa' } });
+  const m = async (id: string) => abrir(await s.all()).movs.find(x => x.id === id)!;
+  assert.deepEqual([(await m('c1')).partes.map(p => [p.quem, p.valor, p.pct]), (await m('c2')).falta], [[['Ana', 20, 10]], 10]);
+  await M.editar(s, 'pessoa', [{ id: 'c1', pessoas: [{ quem: 'Ana', valor: 20 }, { quem: 'Bia', valor: 20 }] }]);
+  const k = (await s.all())['marca#t:c1'];
+  assert.deepEqual([k.quem, k.parte, k.partes.length, k.cat, (await m('c1')).de_outros], [undefined, undefined, 2, 'casa', 40]);
+});
+
+test('a marca vale para todas as parcelas, mesmo com centavos de diferença, e não vaza para outra compra', async () => {
+  const s = memoryFinStore({ ...structuredClone(base), ...loja3('a1', '2026-12-05', 1, 100.52), ...loja3('a2', '2027-01-05', 2, 100.48), ...loja3('a3', '2027-02-05', 3, 100.48), ...loja3('b1', '2027-01-07', 1, 250), ...loja3('d1', '2026-08-05', 1, 100.5) });
+  const l = async () => abrir(await s.all()).movs, m = async (id: string) => (await l()).find(x => x.id === id)!;
+  await M.editar(s, 'pessoa', [{ id: 'a2', categoria: 'casa', pessoas: [{ quem: 'Ana', pct: 50 }] }]);
+  for (const id of ['a1', 'a2', 'a3']) assert.deepEqual([(await m(id)).categoria, (await m(id)).de_quem, (await m(id)).minha_pct], ['casa', 'Ana', 50], id);
+  for (const id of ['b1']) assert.equal((await m(id)).de_quem, null, id);
+  // quem marcou uma por uma quando o erro existia tem duas marcas: agora mudam juntas
+  await M.editar(s, 'pessoa', [{ id: 'a1', pessoas: [{ quem: 'Bia' }] }]);
+  for (const id of ['a1', 'a2', 'a3']) assert.equal((await m(id)).de_quem, 'Bia', id);
+  const duas = memoryFinStore({ ...structuredClone(base), ...loja3('a1', '2026-12-05', 1, 100.52), ...loja3('a2', '2027-01-05', 2, 100.48), 'marca#c:card-loja-modelo-3-101': { cat: 'casa', por: { cat: 'pessoa' } }, 'marca#c:card-loja-modelo-3-100': { cat: 'lazer', por: { cat: 'pessoa' } } });
+  const cat = async () => abrir(await duas.all()).movs.filter(x => x.parcelas).map(x => `${x.id}:${x.categoria}`).sort();
+  assert.deepEqual(await cat(), ['a1:casa', 'a2:lazer']); // cada uma com a sua, como antes
+  await M.editar(duas, 'pessoa', [{ id: 'a1', categoria: 'pets' }]);
+  assert.deepEqual(await cat(), ['a1:pets', 'a2:pets']);
+  // um Pix marcou só uma parcela; a divisão da compra passa por cima dela também
+  const pg = memoryFinStore({ ...structuredClone(base), ...loja3('a1', '2026-12-05', 1, 30), ...loja3('a2', '2027-01-05', 2, 30) });
+  await M.ligar(pg, 'pessoa', 'px1', [{ id: 'a1' }]);
+  const dq = async () => abrir(await pg.all()).movs.filter(x => x.parcelas).map(x => x.de_quem).sort();
+  assert.deepEqual(await dq(), ['Ana Teste', null]);
+  await M.editar(pg, 'pessoa', [{ id: 'a2', pessoas: [{ quem: 'Ana', pct: 50 }, { quem: 'Bia', pct: 50 }] }]);
+  assert.deepEqual(await dq(), ['Ana e Bia', 'Ana e Bia']);
+});
+
+test('meu, tudo e outras pessoas fecham; o futuro fica fora do mês até o dia chegar', async () => {
+  const s = memoryFinStore({ ...structuredClone(base), ...loja3('a1', '2027-01-05', 1, 90), ...loja3('a2', '2027-02-05', 2, 90, { pend: true }), ...loja3('a3', '2027-03-05', 3, 90, { pend: true }), 'mov#ag': { conta: 'cc', data: '2027-01-25', desc: 'PIX AGENDADO MODELO', valor: -40, pend: true }, 'mov#hj': { conta: 'card', data: HOJE, desc: 'PADARIA', valor: -10, pend: true } });
+  await M.editar(s, 'pessoa', [{ id: 'a1', pessoas: [{ quem: 'Ana', pct: 50 }] }]);
+  const v = vista(await s.all(), HOJE, E), t = (k: 'total' | 'outros') => v.gastos.reduce((a, g) => a + g[k], 0);
+  assert.deepEqual([t('total'), t('outros')], [40 + 45 + 10, 45]); // pendente de hoje já aconteceu; o agendado e as parcelas, não
+  assert.deepEqual(v.pessoas, [{ quem: 'Ana', valor: 45, recebido: 0, falta: 45 }]);
+  assert.deepEqual([v.futuros.total, v.futuros.minha, v.futuros.outros], [220, 130, 90]);
+  assert.deepEqual(v.futuros.meses.map(x => [x.mes, x.total, x.outros]), [['2027-01', 40, 0], ['2027-02', 90, 45], ['2027-03', 90, 45]]);
+  assert.deepEqual(v.futuros.itens.map(x => x.id), ['ag', 'a2', 'a3']);
+  assert.ok(!v.movimentos.some(x => x.data > HOJE));
+  assert.equal(v.receber.total, 45); // a parcela que não venceu ainda não é dívida
+  const depois = vista(await s.all(), '2027-02-10', E);
+  assert.deepEqual([depois.receber.total, depois.futuros.total], [90, 90]);
+  const r = resumo(v);
+  assert.deepEqual([r.tudo, r.futuros.total, r.futuros.meses.length], [{ mes: '2027-01', total: 140 }, 220, 3]);
+  const f = v.faturas.find(x => x.ciclo === '2027-03')!; // fecha dia 3: a parcela de 05/02 vence em março
+  assert.equal(f.a_vir, 90); assert.deepEqual(f.pessoas.map(p => [p.quem, p.valor]), [['Ana', 45]]);
+  for (const x of v.faturas) assert.equal(Math.round(x.gastos.reduce((a, g) => a + g.outros, 0) * 100), Math.round(x.outros * 100));
+});
+
+// ---------- ícones ----------
+const PNG = Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), Buffer.alloc(80)]);
+test('ícone: acha a marca no nome cortado, e só aceita imagem de site público', async () => {
+  const q = (t: string) => iconeDe(t, []);
+  assert.deepEqual(['MERCADOLIVRE*MERCADOL', 'MERCADO*MERCADOLIV', 'MERCADO PAGO', 'UBER *TRIP SAO PAULO', 'CRUNCHYROLL 1234', 'SUPERMERCADO MODELO', 'CLARO QUE SIM BAR', 'POSTO VIVO', 'PADARIA UBERABA'].map(q), ['mercado-livre', 'mercado-livre', 'mercado-pago', 'uber', 'crunchyroll', null, null, null, null]);
+  for (const ip of ['127.0.0.1', '10.1.2.3', '169.254.169.254', '172.20.0.1', '192.168.0.1', '100.64.0.1', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '2002:7f00:1::']) assert.equal(publico(ip), false, ip);
+  for (const ip of ['8.8.8.8', '2606:4700::1111']) assert.equal(publico(ip), true, ip);
+  for (const x of ['localhost', '127.0.0.1', 'loja.com:8080', 'a@b.com', 'http://loja.com', 'loja .com']) assert.throws(() => dominio(x), new RegExp("site"), x);
+  assert.equal(dominio('https://www.Loja-Modelo.com.br/ofertas'), 'loja-modelo.com.br');
+  assert.deepEqual([tipoDeImagem(PNG), tipoDeImagem(Buffer.from('<svg xmlns="x">'.padEnd(90))), tipoDeImagem(Buffer.from('<html>'.padEnd(90)))], ['image/png', null, null]);
+  const html = '<link rel="icon" href="/a.svg"><link rel="apple-touch-icon" href="/toque.png"><link href="//cdn.loja.com/i48.png?a=1&amp;b=2" sizes="48x48" rel="icon"><link rel="stylesheet" href="/x.css">';
+  assert.deepEqual(candidatos(html, new URL('https://loja.com/')).map(String), ['https://cdn.loja.com/i48.png?a=1&b=2', 'https://loja.com/toque.png', 'https://loja.com/favicon.ico']);
+
+  const foi: string[] = [], site = (r: Record<string, any>) => async (u: URL) => { foi.push(u.href); return { status: 404, corpo: Buffer.alloc(0), ...r[u.href] }; };
+  const i = await baixar('loja.com', site({ 'https://loja.com/': { status: 301, para: 'https://www.loja.com/br' }, 'https://www.loja.com/br': { status: 200, corpo: Buffer.from(html) }, 'https://cdn.loja.com/i48.png?a=1&b=2': { status: 200, corpo: Buffer.from('<html>nada</html>'.padEnd(90)) }, 'https://www.loja.com/toque.png': { status: 200, corpo: PNG } }) as any);
+  assert.deepEqual([i.tipo, i.b64], ['image/png', PNG.toString('base64')]);
+  const so = await baixar('loja.com', site({ 'https://loja.com/': { status: 200, corpo: Buffer.from('<link rel="manifest" href="/app.json">') }, 'https://loja.com/app.json': { status: 200, corpo: Buffer.from('{"icons":[{"src":"g.png","sizes":"512x512"},{"src":"p.png","sizes":"48x48"},{"src":7}]}') }, 'https://loja.com/p.png': { status: 200, corpo: PNG } }) as any);
+  assert.equal(so.tipo, 'image/png');
+  foi.length = 0;
+  for (const para of ['http://loja.com/x', 'https://127.0.0.1/', 'https://outra.com/', 'https://loja.com:8443/']) await assert.rejects(baixar('loja.com', site({ 'https://loja.com/': { status: 302, para } }) as any), /sem ícone/);
+  assert.ok(foi.every(u => /^https:\/\/(www\.)?loja\.com\//.test(u)), 'não segue para fora do site');
+});
+test('ícone: baixa uma vez, guarda fora do extrato, não insiste no que falhou e sai só com permissão', async () => {
+  const s = memoryFinStore({ 'mov#1': { conta: 'c', data: '2027-01-02', desc: 'NETFLIX.COM', valor: -10 }, 'mov#2': { conta: 'c', data: '2027-01-03', desc: 'UBER *TRIP', valor: -10 }, 'mov#3': { conta: 'c', data: '2027-01-03', desc: 'LOJINHA MODELO', valor: -5 }, 'mov#4': { conta: 'c', data: '2027-01-09', desc: 'LOJINHA MODELO', valor: -5 } });
+  const foi: string[] = [], baixa = async (x: string) => { foi.push(x); if (x === 'uber.com') throw new Error('403'); return { tipo: 'image/png', b64: PNG.toString('base64') }; }, t = Date.parse('2027-01-20');
+  assert.equal(await completar(s, t, baixa), 1); assert.equal(await completar(s, t + 864e5, baixa), 0);
+  assert.deepEqual(foi.sort(), ['netflix.com', 'uber.com']);
+  await completar(s, t + 40 * 864e5, baixa); assert.equal(foi.filter(x => x === 'uber.com').length, 2);
+  const r = await salvarIcone(s, 'claude', { loja: 'Lojinha', site: 'lojinha-modelo.com.br' }, baixa);
+  const v = vista(await s.all(), HOJE, E);
+  assert.deepEqual([Object.keys(v.icones).sort(), v.movimentos.find(m => m.id === '3')!.icone], [['lojinha', 'netflix'], 'lojinha']);
+  assert.ok(!JSON.stringify(await s.all()).includes(PNG.toString('base64').slice(0, 40)), 'a imagem não pesa cada leitura');
+  await M.desfazer(s, r.desfazer!);
+  assert.equal(vista(await s.all(), HOJE, E).icones.lojinha, undefined);
+  await assert.rejects(salvarIcone(s, 'claude', { loja: 'x1y', site: 'uber.com' }, baixa), /Não consegui/);
+  const { call } = servidor(), dieta = (await call('POST', '/api/entrar', { frase: 'mata verde 42' })).json().token, tk = (await call('POST', '/api/entrar', { frase: 'mata verde 42', financas: true })).json().token;
+  assert.equal((await call('GET', '/api/financas/icones', undefined, dieta)).status, 401);
+  assert.deepEqual((await call('GET', '/api/financas/icones', undefined, tk)).json(), {});
+});
+
 // ---------- acesso ----------
 function servidor() {
   const fin = memoryFinStore(exemplo(today())), h = app(memoryStore(), { secret: 's', phraseHash: hashPhrase('mata verde 42') }, undefined, undefined, { store: cached(fin), chave: async () => null });
@@ -297,7 +428,7 @@ test('no dia 1 o widget de gastos mostra o mês anterior, e o nome do Pix vem in
   assert.equal(r.gastos_mes, '2026-12'); assert.ok(r.gastos.length > 3 && r.gasto_total > 0);
   const d20 = resumo(vista(exemplo(HOJE), HOJE, E));
   assert.equal(d20.gastos_mes, '2027-01'); assert.ok(d20.caixa.entrou > 6000);
-  assert.deepEqual(v.ultimos.slice(0, 3).map(m => m.nome), ['Pix de Ana Inventada', 'Pix de Joao Exemplo', 'Ingresso Show Teste']);
+  assert.deepEqual(v.ultimos.slice(0, 2).map(m => m.nome), ['Pix de Ana Inventada', 'Pix de Joao Exemplo']);
   assert.equal(v.receber.palpites[0].quem, 'Joao Exemplo');
 });
 
@@ -309,7 +440,7 @@ test('telas e ferramentas respondem com o exemplo', async () => {
   const e = await call('POST', '/api/financas', { acao: 'editar', itens: [{ id: v.movimentos[0].id, nota: 'ok' }], mes: v.mes }, t);
   assert.equal(e.json().vista.movimentos[0].nota, 'ok');
   assert.equal((await call('POST', '/api/financas', { acao: 'editar', itens: [] }, t)).status, 400);
-  for (const [n, a] of [['listar_movimentos', { sem_categoria: true, de: '2026-01-01' }], ['relatorio_financas', { por: 'semana' }], ['relatorio_financas', { por: 'mes' }], ['ver_faturas', {}], ['ver_a_receber', {}], ['ver_categorias', {}], ['ver_investimentos', {}], ['ver_mudancas_financas', {}], ['atualizar_financas', {}]] as const) {
+  for (const [n, a] of [['listar_movimentos', { sem_categoria: true, de: '2026-01-01' }], ['relatorio_financas', { por: 'semana' }], ['relatorio_financas', { por: 'mes' }], ['ver_faturas', {}], ['ver_a_receber', {}], ['ver_categorias', {}], ['ver_investimentos', {}], ['ver_mudancas_financas', {}], ['atualizar_financas', {}], ['lojas_sem_icone', {}], ['listar_movimentos', { futuros: true }], ['listar_movimentos', { modo: 'outros' }], ['relatorio_financas', { por: 'mes', modo: 'tudo' }]] as const) {
     const x = await tool(c, n, a);
     assert.equal(x.error, false, n);
   }

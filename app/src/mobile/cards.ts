@@ -8,8 +8,7 @@ import FitPlan from '../widgets/FitPlan.svelte';
 import CashMonth from '../widgets/CashMonth.svelte';
 import CashBill from '../widgets/CashBill.svelte';
 import CashPaid from '../widgets/CashPaid.svelte';
-import CashCats from '../widgets/CashCats.svelte';
-import CashOwed from '../widgets/CashOwed.svelte';
+import CashSpend from '../widgets/CashSpend.svelte';
 import CashTx from '../widgets/CashTx.svelte';
 import InvLine from '../widgets/InvLine.svelte';
 import InvTypes from '../widgets/InvTypes.svelte';
@@ -26,12 +25,11 @@ export const DIETA: Card[] = [
   { id: 'metas', label: 'Metas', comp: FitPlan, height: '20em' },
 ];
 export const CONTA: Card[] = [
-  { id: 'caixa', label: 'Entradas e saídas', comp: CashMonth, height: '25.5em' },
-  { id: 'fatura', label: 'Fatura do cartão', comp: CashBill, height: 'auto' },
-  { id: 'receber', label: 'A receber', comp: CashOwed, height: 'auto' },
-  { id: 'gastos', label: 'Gastos por categoria', comp: CashCats, height: 'auto' },
-  { id: 'pagas', label: 'Faturas pagas', comp: CashPaid, height: 'auto' },
+  { id: 'gastos', label: 'Gastos', comp: CashSpend, height: 'auto' },
   { id: 'movimentos', label: 'Movimentos', comp: CashTx, height: 'auto' },
+  { id: 'fatura', label: 'Fatura do cartão', comp: CashBill, height: 'auto' },
+  { id: 'caixa', label: 'Entradas e saídas', comp: CashMonth, height: '25.5em' },
+  { id: 'pagas', label: 'Faturas pagas', comp: CashPaid, height: 'auto' },
 ];
 export const INVESTE: Card[] = [
   { id: 'evolucao', label: 'Evolução', comp: InvLine, height: '22em' },

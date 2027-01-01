@@ -4,7 +4,7 @@ import { kvGet, kvSet, onMedia, onSys, mediaArt, wallpaperGet, type MediaState, 
 export type WidgetType = 'clock' | 'media' | 'todo' | 'habits' | 'agenda' | 'hardware' | 'mixer' | 'bluetooth'
   | 'fitToday' | 'fitBalance' | 'fitWeek' | 'fitWeightDay' | 'fitWeightWeek' | 'fitEaten' | 'fitPlan'
   | 'finBill' | 'finCats' | 'finTx' | 'finAsk' | 'finChat'
-  | 'cashMonth' | 'cashBill' | 'cashPaid' | 'cashCats' | 'cashOwed' | 'cashTx' | 'invLine' | 'invTypes' | 'invList';
+  | 'cashMonth' | 'cashBill' | 'cashPaid' | 'cashCats' | 'cashAll' | 'cashOwed' | 'cashNext' | 'cashTx' | 'invLine' | 'invTypes' | 'invList';
 export interface Placed { id: string; type: WidgetType; x: number; y: number; w: number; h: number }
 export interface Tab { id: string; name: string; widgets: Placed[] }
 
@@ -23,6 +23,10 @@ const weightTab = (): Tab => ({ id: uid(), name: 'Peso', widgets: [w('fitWeightD
 // Finanças: Fatura + Gastos à esquerda | Transações no meio | Dúvidas + Chat à direita
 const finWidgets = () => [w('finBill', 0, 0, 4, 4), w('finCats', 0, 4, 4, 4), w('finTx', 4, 0, 5, 8), w('finAsk', 9, 0, 3, 3), w('finChat', 9, 3, 3, 5)];
 const finTab = (): Tab => ({ id: uid(), name: 'Finanças', widgets: finWidgets() });
+// Minha conta: os quatro cenários de gasto à esquerda | Movimentos | Fatura e Entradas e saídas à direita
+const contaTab = (): Tab => ({ id: uid(), name: 'Minha conta', widgets: [
+  w('cashCats', 0, 0, 3, 4), w('cashAll', 3, 0, 3, 4), w('cashOwed', 0, 4, 3, 4), w('cashNext', 3, 4, 3, 4), w('cashTx', 6, 0, 3, 8), w('cashBill', 9, 0, 3, 3), w('cashMonth', 9, 3, 3, 5),
+] });
 
 const defaultTabs = (): Tab[] => [
   {
@@ -34,6 +38,7 @@ const defaultTabs = (): Tab[] => [
   { id: uid(), name: 'Sistema', widgets: [w('hardware', 0, 0, 8, 8), w('mixer', 8, 0, 4, 5), w('clock', 8, 5, 4, 3)] },
   fitTab(),
   weightTab(),
+  contaTab(),
   finTab(),
 ];
 
@@ -144,6 +149,15 @@ export async function boot() {
     for (const t of ui.tabs) if (t.name === 'Finanças' && t.widgets.some(x => x.type.startsWith('fin'))) t.widgets = finWidgets();
     saveLayout();
     kvSet('migr:fin2', '1');
+  }
+  // layout salvo antes dos modos de gasto: acrescenta a aba Minha conta uma vez, antes da Finanças local. Quem já montou a sua fica com ela
+  if (layout && !(await kvGet('migr:conta'))) {
+    if (!ui.tabs.some(t => t.widgets.some(x => x.type.startsWith('cash')))) {
+      const i = ui.tabs.findIndex(t => t.widgets.some(x => x.type.startsWith('fin')));
+      ui.tabs.splice(i < 0 ? ui.tabs.length : i, 0, contaTab());
+      saveLayout();
+    }
+    kvSet('migr:conta', '1');
   }
   try { if (p) Object.assign(prefs, JSON.parse(p)); } catch { /* idem */ }
   loadWallpaper();
