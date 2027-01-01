@@ -2,7 +2,7 @@
 import { cleanId, shiftDay } from '../../../app/src/lib/fit.ts';
 import type { Ativo, Caixa, Devedor, Divida, Estado, Fatura, Futuros, Gasto, Investido, Movimento, Palpite, Parte, QuemMarcou, TipoMov, VistaFinancas } from '../../../app/src/lib/financas.ts';
 import type { FinDb } from './banco.ts';
-import { categorias, contem, loja, palpite } from './categorias.ts';
+import { categorias, contem, loja, lojaCrua, palpite } from './categorias.ts';
 import { iconeDe, prontos, proprios } from './icones.ts';
 
 export const r2 = (x: number) => Math.round((x + Number.EPSILON * Math.sign(x)) * 100) / 100;
@@ -14,27 +14,33 @@ const noDia = (mes: string, dia: number) => `${mes}-${String(Math.min(dia, new D
 export const EMPRESA = /^(a )?empresa$/i;
 
 // ---------- marcas ----------
-const daCompra = (m: any) => `marca#c:${cleanId(`${m.conta.slice(0, 8)}-${loja(m.desc).slice(0, 30)}-${m.total}-${m.compra ?? Math.round(Math.abs(m.valor))}`)}`;
+const semParcela = (m: any): string => String(m.desc).replace(new RegExp(`0?${m.parc}\\s*/\\s*0?${m.total}\\s*$`), ' ');
+const daCompra = (m: any) => `marca#c:${cleanId(`${m.conta.slice(0, 8)}-${lojaCrua(m.desc).slice(0, 30)}-${m.total}-${m.compra ?? Math.round(Math.abs(m.valor))}`)}`;
 /** Onde ficam as marcas de um movimento. Parcelas da mesma compra dividem a marca: dizer "essa é do João" uma vez vale para as doze.
  *  `compra` traz a chave deste movimento primeiro e depois as das outras parcelas: o banco arredonda a primeira, e por centavos a chave mudava. */
 export interface Chaves { own: string; compra: string[]; irmas: string[] }
 export function familias(db: FinDb): (id: string) => Chaves {
   const grupos = new Map<string, any[]>(), por = new Map<string, Chaves>();
-  for (const m of de(db, 'mov')) if (m.total > 1) { const k = `${m.conta}|${loja(m.desc)}|${m.total}`; grupos.set(k, [...(grupos.get(k) ?? []), m]); }
+  for (const m of de(db, 'mov')) if (m.total > 1) { const k = `${m.conta}|${loja(semParcela(m))}|${m.total}`; grupos.set(k, [...(grupos.get(k) ?? []), m]); }
   const mes = (d: string) => +d.slice(0, 4) * 12 + +d.slice(5, 7), inicio = (m: any) => mes(m.data) - (m.parc ?? 1);
+  // o "dia da compra" que o banco manda nas parcelas seguintes às vezes é o dia da própria parcela: só vale como prova se combina com o número dela
+  const compradaEm = (m: any) => (m.compra && (m.parc === 1 || m.compra !== m.data) && Math.abs(mes(m.compra) - inicio(m) - 1) <= 1 ? m.compra : null);
   /** 0 = com certeza a mesma compra; quanto maior, menos parecida; null = outra. */
   const longe = (a: any, b: any): number | null => {
     const v = Math.abs(Math.abs(a.valor) - Math.abs(b.valor));
     if (a.parc === b.parc || v > Math.max(0.05, a.total * 0.01) + 0.001) return null;
     if (a.compra && a.compra === b.compra) return v;
-    if (a.compra && b.compra && !(a.compra === a.data && b.compra === b.data)) return null; // duas compras iguais em dias diferentes
+    const x = compradaEm(a), y = compradaEm(b);
+    if (x && y) return null; // duas compras iguais em dias diferentes
     const d = a.data === b.data ? 0 : Math.abs(inicio(a) - inicio(b)); // uns bancos datam todas no dia da compra, outros uma por mês
-    return d <= 1 ? d * 10 + v : null;
+    return d <= 1 ? d * 10 + v : Infinity;
   };
+  /** Perto de alguma parcela já reunida, e em conflito com nenhuma. */
+  const cabeEm = (c: any[], m: any): number | null => { const ds = c.map(x => longe(x, m)), d = ds.includes(null) ? Infinity : Math.min(...(ds as number[])); return d === Infinity ? null : d; };
   for (const ms of grupos.values()) {
     const compras: any[][] = [];
     for (const m of ms.sort((a, b) => a.data.localeCompare(b.data) || (a.parc ?? 0) - (b.parc ?? 0) || a.id.localeCompare(b.id))) {
-      const cabe = compras.map(c => ({ c, d: c.some(x => x.parc === m.parc) ? null : longe(c.at(-1), m) })).filter(x => x.d !== null).sort((a, b) => a.d! - b.d!)[0];
+      const cabe = compras.map(c => ({ c, d: cabeEm(c, m) })).filter(x => x.d !== null).sort((a, b) => a.d! - b.d!)[0];
       if (cabe) cabe.c.push(m); else compras.push([m]);
     }
     for (const c of compras) for (const m of c) por.set(m.id, { own: `marca#t:${m.id}`, compra: [...new Set([daCompra(m), ...c.map(daCompra)])], irmas: c.map(x => `marca#t:${x.id}`) });
@@ -48,7 +54,7 @@ const junta = (marcas: any[]) => marcas.filter(Boolean).reduce((a, m) => {
   if (DONO.some(c => m[c] !== undefined)) for (const c of DONO) { delete x[c]; delete x.por[c]; }
   return { ...x, ...m, por: { ...x.por, ...m.por } };
 }, { por: {} });
-export const regraDe = (regras: any[], desc: string) => { const chave = loja(desc); return regras.find(r => contem(chave, r.id)); };
+export const regraDe = (regras: any[], desc: string) => { const chave = loja(desc), crua = lojaCrua(desc); return regras.find(r => contem(chave, r.id) || contem(crua, r.id)); };
 export const regrasDe = (db: FinDb) => de(db, 'regra').sort((a, b) => b.id.length - a.id.length);
 export const DA_COMPRA = ['cat', ...DONO, 'nome', 'nota']; // campos que valem para todas as parcelas; o resto é só deste movimento
 
