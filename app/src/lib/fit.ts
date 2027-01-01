@@ -97,6 +97,17 @@ export function weekWeights(days: Days): WeekWeight[] {
     return w;
   });
 }
+export interface DayWeight { date: string; kg: number; delta: number | null } // delta: contra a pesagem anterior
+/** Pesagens dia a dia, da mais antiga à mais nova: os `span` dias até a última pesagem. Dia sem pesagem não entra. */
+export function dayWeights(days: Days, end: string, span: number): DayWeight[] {
+  const dates = Object.keys(days).filter(d => d <= end && days[d].weight !== null).sort();
+  if (!dates.length) return [];
+  const from = shiftDay(dates[dates.length - 1], 1 - span);
+  return dates.map((date, i) => {
+    const kg = days[date].weight!;
+    return { date, kg, delta: i ? Math.round((kg - days[dates[i - 1]].weight!) * 100) / 100 : null };
+  }).filter(w => w.date >= from);
+}
 export function lastWeight(days: Days, end: string): number | null {
   const k = Object.keys(days).filter(d => d <= end && days[d].weight !== null).sort().pop();
   return k ? days[k].weight : null;
