@@ -27,6 +27,14 @@ export const noValor = (m: Movimento, modo: Modo) => {
   const gasto = m.tipo === 'gasto' || (m.tipo === 'fatura' && !!m.categoria);
   return modo === 'outros' ? (gasto ? -m.de_outros : 0) : m.tipo === 'estorno' && m.cartao ? m.valor : gasto ? -m.minha : 0;
 };
+/** Quanto um movimento pesa no total de gastos do modo. Zero = não foi contado. Segue as contas do servidor (`meu` e `deles`). */
+export const contado = (m: Movimento, modo: Modo) => {
+  if (m.tipo === 'estorno') return m.cartao && modo !== 'outros' ? -m.valor : 0;
+  if (m.tipo !== 'gasto' && !(m.tipo === 'fatura' && m.categoria)) return 0;
+  return modo === 'outros' ? m.de_outros : modo === 'meu' ? m.minha : -m.valor;
+};
+/** As transações por trás do número de uma categoria. id vazio = sem categoria. */
+export const daCategoria = (ms: Movimento[], id: string, modo: Modo) => ms.filter(m => (m.categoria ?? '') === id && contado(m, modo));
 export interface Categoria { id: string; nome: string; propria: boolean }
 export interface Caixa {
   entrou: number; saiu: number; sobra: number; guardou: number;

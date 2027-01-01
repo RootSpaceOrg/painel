@@ -10,6 +10,7 @@ import { loja, palpite } from '../src/financas/categorias.ts';
 import { abrir, caixa, gastos, resumo, tipoAtivo, vista } from '../src/financas/contas.ts';
 import { exemplo } from '../src/financas/exemplo.ts';
 import { baixar, candidatos, completar, dominio, iconeDe, publico, salvarIcone, tipoDeImagem } from '../src/financas/icones.ts';
+import { contado, daCategoria, noModo } from '../../app/src/lib/financas.ts';
 import * as M from '../src/financas/mudar.ts';
 import { dia, mov } from '../src/financas/pluggy.ts';
 import { estado, sincronizar } from '../src/financas/sync.ts';
@@ -373,6 +374,26 @@ test('quem já acertou é de cada parcela: a marca da compra não espalha nem ap
   await M.editar(s, 'pessoa', [{ id: 'p2', categoria: 'educacao', pessoas: todos.map(quem => ({ quem, pct: 20 })) }]);
   assert.deepEqual(await falta(), ['Ana,Bia,Caio', '', 'Caio', 'Caio', '']);
   assert.deepEqual(abrir(await s.all()).movs.filter(m => /^p\d$/.test(m.id)).map(m => [m.categoria, m.minha_pct]), Array(5).fill(['educacao', 40]));
+});
+
+test('as transações de cada categoria somam o número dela, em todos os modos', async () => {
+  const s = memoryFinStore({ ...structuredClone(base), // o que aparece perto de um gasto sem contar como gasto: estorno na conta, pagamento de fatura
+    'mov#ec': { conta: 'cc', data: '2027-01-11', desc: 'ESTORNO TARIFA', valor: 12 }, 'mov#pf': { conta: 'cc', data: '2027-01-12', desc: 'PAGTO FATURA CARTAO', valor: -700 }, 'mov#nc': { conta: 'card', data: '2027-01-13', desc: 'XYZ 9', valor: -33.33 }, 'mov#er': { conta: 'card', data: '2027-01-14', desc: 'ESTORNO XYZ 9', valor: 3.33 } });
+  await M.editar(s, 'pessoa', [{ id: 'nc', pessoas: [{ quem: 'Ana' }, { quem: 'Bia' }], partes_iguais: true }]);
+  for (const [db, hoje] of [[await s.all(), HOJE], [exemplo(HOJE), HOJE], [exemplo('2027-01-31'), '2027-01-31']] as const) for (const mes of [undefined, '2026-12']) {
+    const v = vista(db, hoje, E, mes);
+    assert.ok(v.gastos.length);
+    for (const g of v.gastos) for (const modo of ['meu', 'tudo', 'outros'] as const) {
+      const ms = daCategoria(v.movimentos, g.id, modo), soma = ms.reduce((a, m) => a + contado(m, modo), 0);
+      assert.ok(Math.abs(soma - noModo(g, modo)) < 0.005, `${g.nome} ${modo}: ${soma} e ${noModo(g, modo)}`);
+      assert.ok(ms.every(m => m.data.slice(0, 7) === v.mes));
+    }
+    // nada contado fica de fora das categorias mostradas
+    const ids = new Set(v.gastos.map(g => g.id));
+    assert.ok(v.movimentos.filter(m => contado(m, 'tudo') > 0).every(m => ids.has(m.categoria ?? '')));
+  }
+  const sem = daCategoria(vista(await s.all(), HOJE, E).movimentos, '', 'tudo').map(m => m.id);
+  assert.ok(sem.includes('nc') && !sem.includes('pf') && !sem.includes('ec'));
 });
 
 test('meu, tudo e outras pessoas fecham; o futuro fica fora do mês até o dia chegar', async () => {

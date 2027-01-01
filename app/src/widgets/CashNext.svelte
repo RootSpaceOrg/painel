@@ -23,10 +23,9 @@
       <ul>
         {#each meses as m (m.mes)}
           <li>
-            {#snippet cab()}<span class="mes">{mesLongo(m.mes)}</span><b class="mono">{rs(m.total)}</b><span class="bar"><i style="width:{(m.minha / max) * 100}%"></i><i class="o" style="width:{(m.outros / max) * 100}%"></i></span>{/snippet}
-            {#if expanded}<button class="g" aria-expanded={aberto === m.mes} onclick={() => (aberto = aberto === m.mes ? '' : m.mes)}>{@render cab()}</button>
+            {#snippet cab()}<span class="mes">{mesLongo(m.mes)}</span><b class="mono">{rs(m.total)}</b><span class="seta" class:vira={aberto === m.mes} aria-hidden="true">›</span><span class="bar"><i style="width:{(m.minha / max) * 100}%"></i><i class="o" style="width:{(m.outros / max) * 100}%"></i></span>{/snippet}
+            <button class="g" aria-expanded={aberto === m.mes} onclick={() => (aberto = aberto === m.mes ? '' : m.mes)}>{@render cab()}</button>
               {#if aberto === m.mes}<div class="ms">{#each f.itens.filter(x => x.data.startsWith(m.mes)) as x (x.id)}<div class="t"><TxLine m={x} data /></div>{/each}</div>{/if}
-            {:else}<div class="g">{@render cab()}</div>{/if}
           </li>
         {/each}
       </ul>
@@ -47,7 +46,9 @@
   .k { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
   .k i { width: 9px; height: 9px; border-radius: 3px; background: var(--teal); }
   ul { flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
-  .g { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 5px 10px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 13.5px; text-align: left; }
+  .g { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 5px 10px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 13.5px; text-align: left; }
+  .seta { width: 8px; font-size: 16px; line-height: 1; text-align: center; color: var(--muted); transition: transform 0.15s; }
+  .vira { transform: rotate(90deg); }
   .mes::first-letter { text-transform: uppercase; }
   b { font-weight: 500; white-space: nowrap; letter-spacing: -0.03em; }
   .bar { grid-column: 1 / -1; display: flex; gap: 1px; height: 6px; border-radius: 3px; background: rgb(var(--tint) / 0.08); overflow: hidden; }

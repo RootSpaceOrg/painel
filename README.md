@@ -35,7 +35,7 @@ Só leitura: nada aqui paga, transfere, compra ou vende.
 - **Ver num aparelho**: no app, em Minha conta; no painel, em ⚙ → Finanças. Pede a frase de novo, porque a chave da dieta não abre o extrato.
 - **Ver no Claude**: desconecte e conecte o Painel nos conectores e, na página da frase, marque *Ver também minhas finanças*.
 - **Tirar o acesso**: no app, Aparência → *Quem vê suas finanças*. Vale na hora, um aparelho por vez.
-- **Gastos em quatro modos**: *Meu* (só a sua parte), *Tudo* (bate com o banco), *Outras pessoas* (quem te deve) e *Futuros* (parcelas e Pix agendado, que ainda não contam no mês).
+- **Gastos em quatro modos**: *Meu* (só a sua parte), *Tudo* (bate com o banco), *Outras pessoas* (quem te deve) e *Futuros* (parcelas e Pix agendado, que ainda não contam no mês). Toque em uma categoria, ou em um mês dos futuros, para ver as transações contadas ali.
 - **Compra de outra pessoa ou dividida**: toque nela em Movimentos e diga de quem é, em reais ou em porcentagem (ou conte ao Claude). Vale para todas as parcelas. Quando o Pix voltar, *Outras pessoas* sugere a ligação.
 - **Ícones**: lojas conhecidas mostram o ícone do próprio site, baixado uma vez pelo servidor e guardado; as outras mostram o da categoria. Peça ao Claude para guardar o de uma loja que se repete.
 - **Tela inicial**: os valores começam escondidos; o olho no widget mostra e esconde.
