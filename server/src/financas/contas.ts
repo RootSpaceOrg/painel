@@ -23,20 +23,27 @@ export const DA_COMPRA = ['cat', 'quem', 'parte', 'nome', 'nota']; // campos que
 // ---------- tipo de cada movimento ----------
 const TEXTO = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const FATURA = /\bfatura\b|pag\w*\s+(de\s+|do\s+)?cart(ao)?\b|cartao\s+(de\s+)?cred|\bint(ernet)?\s+(personn?|uniclas\w*|itau)\b.*\b(mc|visa|master|plat|black|gold)|\b(uniclass|itaucard|personnalite)\b.*\b(mc|visa|master|plat|black|gold)/;
-const RENDE = /\brend(imento)?s?\b|juros s\/? ?capital|dividendo|\bjcp\b/;
-const INVESTE = /\baplic|\bresg|\bapl\b|\bres aplic|\bcdb\b|\blci\b|\blca\b|tesouro|corretora|\bprev\b|\bbolsa\b|compra de acoes/;
+const RENDE = /\brend(imento)?s?\b|juros s(obre|\/)? ?(o )?cap|dividendo|\bjs?cp\b/;
+const INVESTE = /\baplic(?!ativ)|\bresg|\bapl\b|\bres aplic|\bcdb\b|\blci\b|\blca\b|tesouro|corretora(?! (de )?seg)|\bprev\b|\bbolsa\b(?! (de )?(estud|famil|atleta))|compra de acoes/;
+/** Conta da corretora do próprio banco: no Itaú, "COR" abre a descrição. A palavra seguinte confirma, para "Cor e Arte Tintas" seguir sendo loja. */
+const CORRETORA = /\bitaucor\b|^cor (oper\w*|liq\w*|b3|compra|venda|resg\w*|amort\w*|td)\b/;
+/** O que a corretora ou o governo cobram é custo de verdade, não dinheiro que mudou de lugar. */
+const CUSTO = /custodia|corretagem|emolument|\btaxa\b|\btx\b|tarifa|\biof\b|\birr?f?\b|imposto/;
+/** Pix ou TED para uma corretora de valores (de seguros não). */
+const VALORES = /\b(cctvm|ctvm|dtvm)\b|(corretora|distribuidora) .*(titulos|valores)/;
 function tipoDe(m: any, cartao: boolean, pagos: Set<string>, id: string): { tipo: TipoMov; entrada: string | null } {
   const t = TEXTO(m.desc), op = m.op ?? '', dica = m.dica ?? '';
+  const investe = !CUSTO.test(t) && (INVESTE.test(t) || CORRETORA.test(t) || (!m.fisica && VALORES.test(TEXTO(m.quem ?? ''))));
   const e = (tipo: TipoMov, entrada: string | null = null) => ({ tipo, entrada });
   if (cartao) return m.valor < 0 ? e('gasto') : op.startsWith('PAGAMENTO') || /\bpag(amento|to)?\b/.test(t) ? e('pagamento') : e('estorno');
   if (m.valor < 0) {
     if (pagos.has(id) || FATURA.test(t) || dica === 'Credit card payment') return e('fatura');
     if (m.proprio || dica.startsWith('Same person')) return e('interna');
-    return INVESTE.test(t) ? e('investimento') : e('gasto');
+    return investe ? e('investimento') : e('gasto');
   }
   if (m.proprio || dica.startsWith('Same person')) return e('interna');
   if (op === 'RENDIMENTO_APLIC_FINANCEIRA' || RENDE.test(t) || dica.startsWith('Proceeds')) return e('entrada', 'rendimentos');
-  if (op === 'RESGATE_APLIC_FINANCEIRA' || INVESTE.test(t)) return e('investimento');
+  if (op === 'RESGATE_APLIC_FINANCEIRA' || investe) return e('investimento');
   if (/estorno|devoluc/.test(t) || op === 'ESTORNO') return e('estorno');
   return e('entrada', op === 'FOLHA_PAGAMENTO' || op === 'PORTABILIDADE_SALARIO' || /salario|folha/.test(t) || dica === 'Salary' ? 'trabalho' : 'outras');
 }
@@ -102,7 +109,10 @@ export function abrir(db: FinDb): Livro {
 
   const movs: Movimento[] = crus.map(m => {
     const mk = m.mk, conta = porId.get(m.conta), cartao = conta?.tipo === 'cartao', chave = loja(m.desc), regra = regras.find(r => contem(chave, r.id));
-    const auto = tipoDe(m, cartao, pagos, m.id), tipo: TipoMov = mk.tipo ?? regra?.tipo ?? auto.tipo;
+    const auto = tipoDe(m, cartao, pagos, m.id);
+    // quem já disse a categoria ou o dono de uma saída disse que ela é gasto: o palpite de investimento não passa por cima
+    const disse = (['cat', 'quem'] as const).some(c => (mk[c] != null && mk.por?.[c] === 'pessoa') || (regra?.por === 'pessoa' && regra[c] != null));
+    const tipo: TipoMov = mk.tipo ?? regra?.tipo ?? (auto.tipo === 'investimento' && m.valor < 0 && disse ? 'gasto' : auto.tipo);
     let cat: string | null = null, por: QuemMarcou | null = null;
     if (tipo === 'gasto' || tipo === 'estorno' || tipo === 'fatura') {
       if (mk.cat !== undefined && mk.cat !== null) { cat = mk.cat; por = mk.por?.cat ?? 'pessoa'; }
@@ -231,9 +241,19 @@ function combina(xs: { m: Movimento; v: number }[], alvo: number): { m: Moviment
 // ---------- investimentos ----------
 const TIPOS: Record<string, string> = { fii: 'Fundos imobiliários', acao: 'Ações', bdr: 'BDRs', etf: 'ETFs', tesouro: 'Tesouro Direto', cdb: 'CDB', lci: 'LCI e LCA', cri: 'CRI e CRA', renda: 'Outra renda fixa', fundo: 'Fundos', previdencia: 'Previdência', outro: 'Outros' };
 export const TIPOS_ATIVO = Object.keys(TIPOS);
-export function tipoAtivo(type: string, sub: string, nome = ''): string {
+// Final 11 não diz o que é: fundo imobiliário, ETF e unit (pacote de ações da mesma empresa) usam o mesmo. Lista de units da B3, jan/2027.
+const UNITS = new Set(['ALUP11', 'BPAC11', 'BRBI11', 'ENGI11', 'IGTI11', 'KLBN11', 'PPLA11', 'RBNS11', 'SANB11', 'SAPR11', 'TAEE11']);
+export function tipoAtivo(type: string, sub: string, x: { nome?: string; codigo?: string; isin?: string; emissor?: string } = {}): string {
+  const nome = `${x.codigo ?? ''} ${x.nome ?? ''}`.trim();
+  if (type === 'EQUITY' && ['STOCK', 'REAL_ESTATE_FUND'].includes(sub)) {
+    const t = TEXTO(`${nome} ${x.emissor ?? ''}`), classe = /^BR\w{4}([A-Z]{3})/.exec(x.isin ?? '')?.[1]; // no ISIN: CDA = unit, CTF = cota de fundo
+    if (classe === 'CDA' || UNITS.has(nome.slice(0, 6).toUpperCase())) return 'acao';
+    if (sub === 'REAL_ESTATE_FUND') return 'fii'; // no resto, vale o que a Pluggy diz
+    if (/\betf\b|ishares|\bit now\b|f(un)?do (de )?indice/.test(t)) return 'etf';
+    return classe === 'CTF' || /\bfii\b|\bf(un)?do\b.*\bimob/.test(t) ? 'fii' : 'acao';
+  }
   if (sub === 'REAL_ESTATE_FUND') return 'fii';
-  if (type === 'EQUITY') return sub === 'BDR' ? 'bdr' : sub === 'STOCK' ? (/^[A-Z]{4}11\b/.test(nome) ? 'fii' : 'acao') : 'outro';
+  if (type === 'EQUITY') return sub === 'BDR' ? 'bdr' : 'outro';
   if (type === 'ETF' || sub === 'ETF_FUND') return 'etf';
   if (type === 'SECURITY') return 'previdencia';
   if (type === 'MUTUAL_FUND') return 'fundo';

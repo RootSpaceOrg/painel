@@ -7,7 +7,7 @@ import { hashPhrase } from '../src/auth.ts';
 import { memoryStore } from '../src/store.ts';
 import { cached, memoryFinStore, type FinDb } from '../src/financas/banco.ts';
 import { loja, palpite } from '../src/financas/categorias.ts';
-import { abrir, caixa, gastos, resumo, vista } from '../src/financas/contas.ts';
+import { abrir, caixa, gastos, resumo, tipoAtivo, vista } from '../src/financas/contas.ts';
 import { exemplo } from '../src/financas/exemplo.ts';
 import * as M from '../src/financas/mudar.ts';
 import { dia, mov } from '../src/financas/pluggy.ts';
@@ -123,6 +123,48 @@ test('pagar a fatura não conta duas vezes, e aplicação não é gasto', () => 
   // fatura de um cartão que não está conectado: aí o pagamento é o único sinal do gasto
   const l2 = abrir({ ...structuredClone(base), 'mov#fora': { conta: 'cc', data: '2027-01-11', desc: 'PAGTO FATURA OUTRO BANCO', valor: -77 } });
   assert.equal(gastos(l2, '2027-01-01', '2027-01-31').find(x => x.id === 'outro-cartao')!.total, 77);
+});
+
+test('dinheiro que vai e volta da corretora é investimento; provento é entrada e taxa é gasto', async () => {
+  const movs: [string, number, string, object?][] = [
+    ['COR OPERACAO TESTE', -700, 'investimento'], ['COR ITAUCOR MODELO', -300, 'investimento'], ['COR COMPRA TESTE', -200, 'investimento'], ['COR OPERACAO TESTE', 450, 'investimento'], ['COR ITAUCOR RESGATE TESTE', 120, 'investimento'],
+    ['COR DIVIDENDOS TEST3', 15, 'entrada'], ['COR JSCP TEST4', 12, 'entrada'], ['COR RENDIMENTO TEST11', 9, 'entrada'], ['COR ITAUCOR DIVIDENDOS', 8, 'entrada'],
+    ['COR TAXA CUSTODIA', -7, 'gasto'], ['COR ITAUCOR CUSTODIA TD', -6, 'gasto'], ['IOF RESGATE CDB', -1, 'gasto'],
+    ['COR E ARTE TINTAS', -80, 'gasto'], ['APLICATIVO TESTE', -20, 'gasto'], ['MODELO CORRETORA DE SEGUROS', -90, 'gasto'], ['BOLSA DE ESTUDO', 100, 'entrada'],
+    ['PIX TRANSF', -1000, 'investimento', { quem: 'Modelo Corretora de Titulos e Valores SA' }], ['PIX TRANSF', -50, 'gasto', { quem: 'Modelo Corretora de Seguros LTDA' }],
+  ];
+  const db: FinDb = { 'conta#cc': { tipo: 'conta', nome: 'Conta', saldo: 500 } };
+  movs.forEach(([desc, valor, , x], i) => (db[`mov#m${i}`] = { conta: 'cc', data: '2027-01-08', desc, valor, ...x }));
+  const s = memoryFinStore(db), l = abrir(await s.all()), tipo = (i: number) => l.movs.find(m => m.id === `m${i}`)!.tipo;
+  movs.forEach(([desc, , quero], i) => assert.equal(tipo(i), quero, desc)); // já guardados: o tipo sai na hora, sem ler o banco de novo
+  const c = caixa(l, '2027-01-01', '2027-01-31');
+  assert.deepEqual([c.guardou, c.saiu, c.entradas.rendimentos], [1630, 254, 44]);
+  assert.equal(l.movs.find(m => m.id === 'm9')!.categoria, 'tarifas');
+
+  // a marca da pessoa vence: o tipo, ou a categoria que só um gasto tem. A do Claude não segura o erro
+  await M.editar(s, 'pessoa', [{ id: 'm0', tipo: 'gasto' }, { id: 'm1', categoria: 'outros' }]);
+  await M.editar(s, 'claude', [{ id: 'm2', categoria: 'outros' }]);
+  const d = abrir(await s.all()).movs, t = (id: string) => d.find(m => m.id === id)!;
+  assert.deepEqual(['m0', 'm1', 'm2'].map(i => t(i).tipo), ['gasto', 'gasto', 'investimento']);
+  assert.equal(t('m1').categoria, 'outros');
+});
+
+test('ticker final 11: unit é ação, fundo é fundo, ETF é ETF, e o que já estava guardado muda na próxima leitura', async () => {
+  const t = (sub: string, codigo: string, x: object = {}) => tipoAtivo('EQUITY', sub, { codigo, nome: codigo, ...x });
+  for (const u of ['ALUP11', 'KLBN11', 'SANB11']) assert.deepEqual([t('STOCK', u), t('REAL_ESTATE_FUND', u)], ['acao', 'acao'], u);
+  assert.equal(t('REAL_ESTATE_FUND', 'NOVA11', { isin: 'BRNOVACDAM10' }), 'acao'); // unit que a lista ainda não conhece
+  assert.equal(t('STOCK', 'TEST11'), 'acao'); // sem outra pista, vale o que a Pluggy disse
+  assert.equal(t('REAL_ESTATE_FUND', 'TEST11'), 'fii');
+  assert.equal(t('STOCK', 'TEST11', { isin: 'BRTESTCTF001' }), 'fii');
+  assert.equal(t('STOCK', 'TEST11', { emissor: 'TESTE RENDA FDO INV IMOB' }), 'fii');
+  assert.equal(t('STOCK', 'TEST11', { isin: 'BRTESTCTF001', emissor: 'TESTE FUNDO DE ÍNDICE' }), 'etf');
+  assert.equal(t('STOCK', 'TEST3', { emissor: 'MODELO EMPREENDIMENTOS IMOBILIARIOS SA' }), 'acao');
+  assert.equal(t('BDR', 'TEST34'), 'bdr');
+
+  const inv = ['u1', 'u2'].map(id => ({ id, type: 'EQUITY', subtype: 'STOCK', code: 'SANB11', name: 'SANB11', balance: 100, quantity: 1 })), s = memoryFinStore({ 'inv#u1': { nome: 'SANB11', codigo: 'SANB11', tipo: 'fii', saldo: 100, qtd: 1 }, 'inv#u2': { nome: 'SANB11', codigo: 'SANB11', tipo: 'fii', saldo: 100, qtd: 1 } });
+  await M.salvarAtivo(s, 'pessoa', { id: 'u2', tipo: 'outro' });
+  await sincronizar(s, chave, HOJE, pluggy({ tx: { cc: [], card: [] }, inv }).http);
+  assert.deepEqual(vista(await s.all(), HOJE, E).investido.ativos.map(a => [a.id, a.tipo]).sort(), [['u1', 'acao'], ['u2', 'outro']]);
 });
 
 test('compra de outra pessoa: parte, vários Pix para uma compra, um Pix para várias, e o que sobra é entrada', async () => {

@@ -62,7 +62,7 @@ export const fatura = (b: any, contaId: string) => limpo({
 export function ativo(i: any) {
   const taxa = i.rate || i.fixedAnnualRate ? [i.rate ? `${String(i.rate).replace('.', ',')}% ${i.rateType ?? ''}`.trim() : '', i.fixedAnnualRate ? `${String(i.fixedAnnualRate).replace('.', ',')}% ao ano` : ''].filter(Boolean).join(' + ') : null;
   return limpo({
-    nome: txt(i.name, 80) ?? txt(i.code, 20) ?? 'Investimento', codigo: txt(i.code, 20), tipo: tipoAtivo(i.type, i.subtype, `${i.code ?? ''} ${i.name ?? ''}`.trim()), sub: txt(i.subtype, 30), saldo: num(i.balance) ?? num(i.amount) ?? 0,
+    nome: txt(i.name, 80) ?? txt(i.code, 20) ?? 'Investimento', codigo: txt(i.code, 20), tipo: tipoAtivo(i.type, i.subtype, { codigo: i.code, nome: i.name, isin: i.isin, emissor: i.issuer }), sub: txt(i.subtype, 30), saldo: num(i.balance) ?? num(i.amount) ?? 0,
     qtd: typeof i.quantity === 'number' ? i.quantity : null, aplicado: num(i.amountOriginal), rendeu: num(i.amountProfit), emissao: dia(i.issueDate), compra: dia(i.purchaseDate), vence: dia(i.dueDate), taxa, emissor: txt(i.issuer, 60), isin: txt(i.isin, 20),
   });
 }
