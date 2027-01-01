@@ -319,7 +319,7 @@ test('a marca vale para todas as parcelas, mesmo com centavos de diferença, e n
 
 test('parcelas com o número colado no nome e datas de compra diferentes são a mesma compra; compras distintas não se misturam', async () => {
   const dia = ['2026-04-12', '2026-04-12', '2026-04-12', '2026-06-13', '2026-07-14', '2026-08-13'], mes = (i: number) => `2026-${String(4 + i).padStart(2, '0')}-12`;
-  const compra6 = (p: string, nome: string, data: (i: number) => string, compra: (i: number) => string | undefined, ate = 6) => Object.fromEntries(dia.slice(0, ate).map((_, i) => [`mov#${p}${i + 1}`, { conta: 'card', data: data(i), desc: `${nome}0${i + 1}/06`, valor: i ? -55 : -55.02, parc: i + 1, total: 6, compra: compra(i) }]));
+  const compra6 = (p: string, nome: string, data: (i: number) => string, compra: (i: number) => string | undefined, ate = 6) => Object.fromEntries(dia.slice(0, ate).map((_, i) => [`mov#${p}${i + 1}`, { conta: 'card', data: data(i), desc: `${nome}0${i + 1}/06`, valor: i ? -55 : -55.04, parc: i + 1, total: 6, compra: compra(i) }]));
   const dono = async (s: ReturnType<typeof memoryFinStore>, p: string) => abrir(await s.all()).movs.filter(m => new RegExp(`^${p}\\d$`).test(m.id)).sort((a, b) => a.id.localeCompare(b.id)).map(m => m.de_quem);
   const seis = (q: string | null) => Array(6).fill(q);
   // as combinações de data que o banco pode mandar; o nome cortado pode terminar em letra ou em número
