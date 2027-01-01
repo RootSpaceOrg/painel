@@ -53,7 +53,7 @@ public final class FinWidgets {
     private static String caixa(Canvas c, int w, int h, JSONObject r) throws JSONException {
         JSONObject x = r.getJSONObject("caixa");
         double in = x.getDouble("entrou"), out = x.getDouble("saiu"), left = x.getDouble("sobra"), max = Math.max(1, Math.max(in, out));
-        float y = head(c, w, h, (left < 0 ? "Saiu a mais em " : "Sobrou em ") + month(r.getString("mes")), money(Math.abs(left)), "", left < 0 ? AMBER : TEXT);
+        float y = head(c, w, h, (left < 0 ? "Saiu a mais em " : "Sobrou em ") + month(r.getString("mes"), w), money(Math.abs(left)), "", left < 0 ? AMBER : TEXT);
         boolean saldo = h >= 200 && !r.isNull("saldo");
         float end = h - (saldo ? 34 : 12), room = Math.min(52, (end - y) / 2);
         row(c, w, y, room, "Entrou", money(in), (float) (in / max), GOOD);
@@ -66,15 +66,16 @@ public final class FinWidgets {
         if (r.isNull("fatura")) return note(c, w, h, "Nenhuma fatura ainda");
         JSONObject f = r.getJSONObject("fatura");
         double total = f.getDouble("total"), mine = f.getDouble("minha"), others = f.getDouble("outros");
-        float y = head(c, w, h, "Fatura de " + month(f.getString("ciclo")), money(total), f.isNull("vence") ? "" : "vence " + dm(f.getString("vence")), TEXT), part = total > 0 ? (float) Math.max(0, Math.min(1, others / total)) : 0;
+        float y = head(c, w, h, narrow(w) && !f.isNull("vence") ? "Fatura " + dm(f.getString("vence")) : "Fatura de " + month(f.getString("ciclo"), w), money(total), narrow(w) || f.isNull("vence") ? "" : "vence " + dm(f.getString("vence")), TEXT), part = total > 0 ? (float) Math.max(0, Math.min(1, others / total)) : 0;
         float x0 = 16, x1 = w - 16, cut = x1 - (x1 - x0) * part, bh = h >= 150 ? 12 : 8;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(GOOD); c.drawRoundRect(x0, y, Math.max(x0 + bh, cut - (part > 0 ? 1 : 0)), y + bh, bh / 2, bh / 2, p);
         if (part > 0) { p.setColor(AMBER); c.drawRoundRect(Math.min(cut + 1, x1 - bh), y, x1, y + bh, bh / 2, bh / 2, p); }
         float ly = y + bh + 18, half = (x1 - x0) / 2;
         if (ly < h - 4) {
-            label(c, "Sua parte", x0, ly, GOOD, half); label(c, "De outros", x0 + half, ly, AMBER, half);
-            if (ly + 20 < h - 4) { text(c, money(mine), x0, ly + 20, 15, TEXT, true, Paint.Align.LEFT, half - 8); text(c, money(others), x0 + half, ly + 20, 15, TEXT, true, Paint.Align.LEFT, half - 8); }
+            if (h < 130) { label(c, "Sua parte " + money(mine), x0, ly, GOOD, half); label(c, "De outros " + money(others), x0 + half, ly, AMBER, half); }
+            else { label(c, "Sua parte", x0, ly, GOOD, half); label(c, "De outros", x0 + half, ly, AMBER, half);
+            if (ly + 20 < h - 4) { text(c, money(mine), x0, ly + 20, 15, TEXT, true, Paint.Align.LEFT, half - 8); text(c, money(others), x0 + half, ly + 20, 15, TEXT, true, Paint.Align.LEFT, half - 8); } }
         }
         return "Fatura de " + month(f.getString("ciclo")) + ": " + money(total) + ". Sua parte " + money(mine) + ", de outros " + money(others);
     }
@@ -83,7 +84,7 @@ public final class FinWidgets {
         int all = ms.length(), n = Math.min(all, Math.max(2, (w - 28) / 38));
         if (all == 0) return note(c, w, h, "Nenhuma fatura paga ainda");
         JSONObject cur = ms.getJSONObject(all - 1);
-        float y = head(c, w, h, "Faturas pagas em " + month(cur.getString("mes")), money(cur.getDouble("faturas")), "", TEXT) + (show ? 10 : 0), bottom = h - 26, col = (w - 28f) / n, bw = Math.min(col - 8, 46);
+        float y = head(c, w, h, (narrow(w) ? "Faturas pagas" : "Faturas pagas em " + month(cur.getString("mes"))), money(cur.getDouble("faturas")), "", TEXT) + (show ? 10 : 0), bottom = h - 26, col = (w - 28f) / n, bw = Math.min(col - 8, 46);
         double max = 1;
         for (int i = all - n; i < all; i++) max = Math.max(max, ms.getJSONObject(i).getDouble("faturas"));
         for (int i = 0; i < n && bottom - y > 12; i++) {
@@ -102,12 +103,13 @@ public final class FinWidgets {
 
     private static String gastos(Canvas c, int w, int h, JSONObject r) throws JSONException {
         JSONArray gs = r.getJSONArray("gastos");
-        float y = head(c, w, h, "Seus gastos em " + month(r.getString("mes")), money(r.getDouble("gasto_total")), "", TEXT);
+        String mes = month(r.optString("gastos_mes", r.getString("mes")));
+        float y = head(c, w, h, narrow(w) ? "Gastos de " + mes.substring(0, 3) : "Seus gastos em " + mes, money(r.getDouble("gasto_total")), "", TEXT);
         if (gs.length() == 0) { text(c, "Nada ainda", 16, y + 14, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "Nenhum gasto neste mês ainda"; }
         int n = Math.min(gs.length(), Math.max(1, (int) ((h - 10 - y) / 27)));
         float room = Math.min(38, (h - 10 - y) / n);
         double max = gs.getJSONObject(0).getDouble("total");
-        StringBuilder say = new StringBuilder("Gastos do mês: ").append(money(r.getDouble("gasto_total")));
+        StringBuilder say = new StringBuilder("Seus gastos em " + mes + ": ").append(money(r.getDouble("gasto_total")));
         for (int i = 0; i < n; i++) {
             JSONObject g = gs.getJSONObject(i);
             row(c, w, y + room * i, room, g.getString("nome"), money(g.getDouble("total")), (float) (g.getDouble("total") / max), GOOD);
@@ -135,7 +137,7 @@ public final class FinWidgets {
     }
 
     private static String extrato(Canvas c, int w, int h, JSONArray ms) throws JSONException {
-        text(c, "Últimos movimentos", 16, 26, 12, MUTED, false, Paint.Align.LEFT, w - 116);
+        text(c, narrow(w) ? "Movimentos" : "Últimos movimentos", 16, 26, 12, MUTED, false, Paint.Align.LEFT, titleRoom(w));
         if (ms.length() == 0) return note(c, w, h, "Nenhum movimento ainda");
         if (!show) return note(c, w, h, "Toque no olho para mostrar");
         float y = 44;
@@ -145,9 +147,9 @@ public final class FinWidgets {
             JSONObject m = ms.getJSONObject(i);
             double v = m.getDouble("valor");
             float b = y + room * i + 13;
-            text(c, dm(m.getString("data")), 16, b, 11, MUTED, false, Paint.Align.LEFT, 36);
-            float used = measure((v > 0 ? "+" : "") + money(Math.abs(v)), 13, true);
-            text(c, cut(m.getString("nome"), 13, w - 66 - used - 16), 54, b, 13, TEXT, false, Paint.Align.LEFT, w);
+            if (!narrow(w)) text(c, dm(m.getString("data")), 16, b, 11, MUTED, false, Paint.Align.LEFT, 36);
+            float used = measure((v > 0 ? "+" : "") + money(Math.abs(v)), 13, true), x = narrow(w) ? 16 : 54;
+            text(c, cut(m.getString("nome"), 13, w - x - 12 - used - 16), x, b, 13, TEXT, false, Paint.Align.LEFT, w);
             text(c, (v > 0 ? "+" : "") + money(Math.abs(v)), w - 16, b, 13, v > 0 ? GOOD : TEXT, true, Paint.Align.RIGHT, w * 0.5f);
         }
         return "Últimos movimentos: " + ms.getJSONObject(0).getString("nome") + " " + money(Math.abs(ms.getJSONObject(0).getDouble("valor")));
@@ -161,8 +163,8 @@ public final class FinWidgets {
         double lo = 1e18, hi = -1e18;
         for (int i = 0; i < n; i++) { v[i] = ps.getJSONObject(i).getDouble("total"); lo = Math.min(lo, v[i]); hi = Math.max(hi, v[i]); }
         double ch = v[n - 1] - v[0];
-        String change = n < 2 ? "" : (ch > 0 ? "+ " : ch < 0 ? "− " : "") + money(Math.abs(ch));
-        float top = head(c, w, h, "Total investido", money(v[n - 1]), change, TEXT), bottom = h - 26, x0 = 16, x1 = w - 16;
+        String change = n < 2 ? "" : (ch > 0 ? "+ " : ch < 0 ? "− " : "") + money(Math.abs(ch), v[n - 1] < 10_000);
+        float top = head(c, w, h, "Total investido", money(v[n - 1]), narrow(w) ? "" : change, TEXT), bottom = h - 26, x0 = 16, x1 = w - 16;
         if (bottom - top < 10) return "Total investido: " + money(v[n - 1]);
         double span = Math.max(hi - lo, hi * 0.02); lo -= span * 0.35; hi += span * 0.1;
         String from = ps.getJSONObject(0).getString("data"), to = ps.getJSONObject(n - 1).getString("data");
@@ -194,7 +196,7 @@ public final class FinWidgets {
         JSONArray ts = x.getJSONArray("tipos");
         double total = x.getDouble("total");
         if (ts.length() == 0) return note(c, w, h, "Nenhum investimento ainda");
-        text(c, "Investimentos por tipo", 16, 26, 12, MUTED, false, Paint.Align.LEFT, w - 116);
+        text(c, narrow(w) ? "Por tipo" : "Investimentos por tipo", 16, 26, 12, MUTED, false, Paint.Align.LEFT, titleRoom(w));
         float y = 42;
         int n = Math.min(ts.length(), Math.max(1, (int) ((h - 10 - y) / 27)));
         float room = Math.min(40, (h - 10 - y) / n);
@@ -214,7 +216,7 @@ public final class FinWidgets {
     /** Título, valor grande e um complemento à direita. Devolve onde o resto começa. Os dois botões moram no canto de cima. */
     private static float head(Canvas c, int w, int h, String title, String big, String side, int color) {
         boolean tall = h >= 150;
-        text(c, title, 16, tall ? 26 : 22, 12, MUTED, false, Paint.Align.LEFT, w - 112);
+        text(c, title, 16, tall ? 26 : 22, 12, MUTED, false, Paint.Align.LEFT, titleRoom(w));
         float bw = Math.min(w - 32 - (side.isEmpty() ? 0 : Math.min(w * 0.38f, measure(side, 13, false) + 12)), 400);
         text(c, big, 16, tall ? 60 : 47, tall ? 28 : 20, color, true, Paint.Align.LEFT, bw);
         text(c, side, w - 16, tall ? 58 : 46, 13, MUTED, false, Paint.Align.RIGHT, w * 0.36f);
@@ -243,13 +245,17 @@ public final class FinWidgets {
         int n = p.breakText(s, true, Math.max(0, max - p.measureText("…")), null);
         return s.substring(0, n).trim() + "…";
     }
-    private static String money(double v) {
+    private static String money(double v) { return money(v, Math.abs(v) < 10_000); }
+    private static String money(double v, boolean cents) {
         if (!show) return "R$ •••";
         NumberFormat f = NumberFormat.getNumberInstance(BR);
-        boolean cents = Math.abs(v) < 10_000;
         f.setMinimumFractionDigits(cents ? 2 : 0); f.setMaximumFractionDigits(cents ? 2 : 0);
         return "R$ " + f.format(v);
     }
     private static String curto(double v) { return v >= 1000 ? String.format(BR, v >= 10_000 ? "%.0f mil" : "%.1f mil", v / 1000) : String.valueOf(Math.round(v)); }
+    /** Estreito como dois ícones: some o ↻ (o olho toma o lugar dele) e os títulos encurtam. */
+    static boolean narrow(int w) { return w < 200; }
+    private static float titleRoom(int w) { return narrow(w) ? w - 64 : w - 112; }
+    private static String month(String m, int w) { return narrow(w) ? month(m).substring(0, 3) : month(m); }
     private static String month(String m) { return MONTHS[Integer.parseInt(m.substring(5, 7)) - 1]; }
 }

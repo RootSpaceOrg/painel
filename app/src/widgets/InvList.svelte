@@ -14,7 +14,7 @@
   {#if inv}
     <ul>
       {#each lista as a (a.id)}
-        <li><span class="ellipsis">{a.nome}</span><b class="mono">{rs(a.saldo)}</b><span class="c">{legenda(a)}</span>{#if a.rendeu !== null}<span class="c mono r" class:neg={a.rendeu < 0}>{a.rendeu < 0 ? '−' : '+'} {rs(Math.abs(a.rendeu))}</span>{/if}</li>
+        <li><span class="quebra">{a.nome}</span><b class="mono">{rs(a.saldo)}</b><span class="c">{legenda(a)}</span>{#if a.rendeu !== null}<span class="c mono r" class:neg={a.rendeu < 0}>{a.rendeu < 0 ? '−' : '+'} {rs(Math.abs(a.rendeu))}</span>{/if}</li>
       {/each}
     </ul>
     {#if inv.ativos.length > lista.length}<span class="c">{inv.ativos.length} no total. Toque no título para ver todos.</span>{/if}

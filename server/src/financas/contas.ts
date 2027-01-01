@@ -115,7 +115,7 @@ export function abrir(db: FinDb): Livro {
     const quem = m.valor < 0 ? (mk.quem !== undefined ? mk.quem : regra?.quem ?? null) : null;
     const outros = m.valor < 0 ? r2(Math.min(abs, Math.max(quem ? mk.parte ?? abs : 0, recebido))) : 0;
     return {
-      id: m.id, data: m.data, nome: mk.nome ?? m.nome ?? limpa(m.desc), descricao: m.desc, valor: m.valor, tipo, entrada: tipo === 'entrada' ? mk.entrada ?? auto.entrada ?? 'outras' : null,
+      id: m.id, data: m.data, nome: mk.nome ?? m.nome ?? chama(m), descricao: m.desc, valor: m.valor, tipo, entrada: tipo === 'entrada' ? mk.entrada ?? auto.entrada ?? 'outras' : null,
       conta: m.conta, conta_nome: conta ? `${conta.nome}${conta.final ? ` ${conta.final}` : ''}` : 'Lançado à mão', cartao, fatura: cartao ? cs.de(m, conta) : null,
       parcela: m.parc ?? null, parcelas: m.total > 1 ? m.total : null, pendente: !!m.pend,
       categoria: cat, categoria_nome: cat ? nomes.get(cat)! : 'Sem categoria', categoria_por: por,
@@ -125,8 +125,14 @@ export function abrir(db: FinDb): Livro {
   }).sort((a, b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id));
   return { movs, visiveis: movs.filter(m => !m.oculta), contas, ciclos: cs, db, nomes };
 }
-/** "PIX TRANSF MARIA 03/12" -> "Pix transf maria": sem a data colada no fim nem a gritaria. */
-const limpa = (d: string) => { const s = d.replace(/\s*\d{2}\/\d{2}\s*$/, '').replace(/\s{2,}/g, ' ').trim(); return s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s; };
+const MIUDAS = new Set(['a', 'com', 'da', 'das', 'de', 'do', 'dos', 'e', 'em', 'na', 'no', 'para', 'por']), SIGLAS = new Set(['CDB', 'DOC', 'FGTS', 'FII', 'INSS', 'IOF', 'IPTU', 'IPVA', 'IR', 'LCA', 'LCI', 'TED']);
+/** "POSTO DO JOAO 03/12" -> "Posto do Joao": sem a data colada no fim nem a gritaria do banco. */
+const limpa = (d: string) => {
+  const s = d.replace(/\s*\d{2}\/\d{2}\s*$/, '').replace(/\s{2,}/g, ' ').trim();
+  return s !== s.toUpperCase() ? s : s.split(' ').map((w, i) => (SIGLAS.has(w) ? w : i && MIUDAS.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase())).join(' ');
+};
+/** O banco corta o nome no Pix; quando ele diz quem foi, vale o nome inteiro. */
+const chama = (m: any) => (m.quem && /^pix\b/i.test(m.desc) ? `Pix ${m.valor > 0 ? 'de' : 'para'} ${limpa(m.quem)}` : limpa(m.desc));
 
 // ---------- o que entrou, o que saiu ----------
 /** Movimento da conta entre dois dias. Transferência entre contas suas e aplicação não são entrada nem saída. */
@@ -198,7 +204,7 @@ export function receber(l: Livro, hoje: string): { total: number; pessoas: Divid
   const palpites: Palpite[] = [], usadas = new Set<string>();
   for (const p of l.visiveis) {
     if (p.tipo !== 'entrada' || p.entrada !== 'outras' || p.pix.length || dias(p.data, hoje) > 90) continue;
-    const cru = l.db[`mov#${p.id}`], quem = cru?.quem ?? p.nome, firma = !!cru?.quem && !cru.fisica;
+    const cru = l.db[`mov#${p.id}`], quem = cru?.quem ? limpa(cru.quem) : p.nome, firma = !!cru?.quem && !cru.fisica;
     const conta = (ms: Movimento[], v: (m: Movimento) => number) => ms.filter(m => !usadas.has(m.id) && m.data <= p.data).slice(0, 14).map(m => ({ m, v: v(m) }));
     const dela = conta(abertas.filter(m => m.de_quem && (mesmo(m.de_quem, quem) || (firma && EMPRESA.test(m.de_quem)))), m => m.falta);
     let achou = combina(dela, p.valor);
@@ -260,11 +266,12 @@ export function vista(db: FinDb, hoje: string, estado: Estado, pedido = ''): Vis
   const atual = mes === hoje.slice(0, 7), antes = mais(mes, -1);
   return {
     estado, hoje, mes, meses, saldo: correntes.length ? soma(correntes.map(c => c.saldo ?? 0)) : null,
-    caixa: caixa(l, `${mes}-01`, fim(mes)),
-    historico: [5, 4, 3, 2, 1, 0].map(n => mais(mes, -n)).filter(m => m >= meses.at(-1)!).map(m => { const c = caixa(l, `${m}-01`, fim(m)); return { mes: m, entrou: c.entrou, saiu: c.saiu, faturas: c.saidas.faturas }; }),
+    caixa: caixa(l, `${mes}-01`, atual ? hoje : fim(mes)),
+    historico: [5, 4, 3, 2, 1, 0].map(n => mais(mes, -n)).filter(m => m >= meses.at(-1)!).map(m => { const c = caixa(l, `${m}-01`, m === hoje.slice(0, 7) ? hoje : fim(m)); return { mes: m, entrou: c.entrou, saiu: c.saiu, faturas: c.saidas.faturas }; }),
     ciclo: cicloAtual(l, fs, hoje), faturas: fs.slice(0, 24),
     // mês em andamento contra o mesmo pedaço do mês passado, para a comparação ser justa
     gastos: gastos(l, `${mes}-01`, atual ? hoje : fim(mes), [`${antes}-01`, atual ? noDia(antes, +hoje.slice(8)) : fim(antes)]),
+    passado: { mes: antes, gastos: meses.includes(antes) ? gastos(l, `${antes}-01`, fim(antes)) : [] },
     receber: receber(l, hoje),
     movimentos: l.visiveis.filter(m => m.data.slice(0, 7) === mes && m.data <= hoje && m.tipo !== 'pagamento').slice(0, 400),
     ultimos: l.visiveis.filter(m => m.data <= hoje && m.tipo !== 'pagamento').slice(0, 10),
@@ -274,10 +281,11 @@ export function vista(db: FinDb, hoje: string, estado: Estado, pedido = ''): Vis
 /** Só o que cabe nos widgets da tela inicial. */
 export function resumo(v: VistaFinancas) {
   const f = v.faturas.find(x => x.ciclo === v.ciclo);
+  const g = [{ mes: v.mes, gastos: v.gastos }, v.passado].map(x => ({ mes: x.mes, itens: x.gastos.filter(y => y.total > 0) })), m = g[0].itens.length || !g[1].itens.length ? g[0] : g[1]; // começo do mês ainda vazio mostra o anterior
   return {
     hoje: v.hoje, mes: v.mes, atualizar: v.estado.atualizar, ligado: v.estado.ligado, aviso: v.estado.aviso, saldo: v.saldo, caixa: v.caixa, historico: v.historico,
     fatura: f ? { ciclo: f.ciclo, total: f.total, minha: f.minha, outros: f.outros, vence: f.vence, aberta: f.aberta } : null,
-    gastos: v.gastos.filter(g => g.total > 0).slice(0, 8).map(({ nome, total }) => ({ nome, total })), gasto_total: soma(v.gastos.map(g => g.total)),
+    gastos_mes: m.mes, gastos: m.itens.slice(0, 8).map(({ nome, total }) => ({ nome, total })), gasto_total: soma(m.itens.map(x => x.total)),
     receber: { total: v.receber.total, pessoas: v.receber.pessoas.slice(0, 6).map(p => ({ quem: p.quem, falta: p.falta })), palpites: v.receber.palpites.length },
     extrato: v.ultimos.slice(0, 8).map(m => ({ data: m.data, nome: m.nome, valor: m.valor })),
     investido: { total: v.investido.total, tipos: v.investido.tipos.map(({ nome, total }) => ({ nome, total })), linha: v.investido.linha.slice(-90) },

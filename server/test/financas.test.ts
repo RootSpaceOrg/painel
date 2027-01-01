@@ -7,7 +7,7 @@ import { hashPhrase } from '../src/auth.ts';
 import { memoryStore } from '../src/store.ts';
 import { cached, memoryFinStore, type FinDb } from '../src/financas/banco.ts';
 import { loja, palpite } from '../src/financas/categorias.ts';
-import { abrir, caixa, gastos, vista } from '../src/financas/contas.ts';
+import { abrir, caixa, gastos, resumo, vista } from '../src/financas/contas.ts';
 import { exemplo } from '../src/financas/exemplo.ts';
 import * as M from '../src/financas/mudar.ts';
 import { dia, mov } from '../src/financas/pluggy.ts';
@@ -247,6 +247,18 @@ test('cada aparelho entra com a frase, aparece na lista e pode ser desligado na 
   assert.match((await tool(claude, 'ver_financas')).v, /não estão liberadas/);
   assert.equal((await tool(claude, 'ver_dia')).error, false);
 });
+test('no dia 1 o widget de gastos mostra o mês anterior, e o nome do Pix vem inteiro', () => {
+  const db = exemplo('2027-01-01'), v = vista(db, '2027-01-01', E), r = resumo(v);
+  assert.equal(v.mes, '2027-01');
+  assert.equal(v.caixa.entrou, 0); // o salário do dia 5 ainda não chegou
+  assert.equal(v.gastos.some(g => g.total > 0), false);
+  assert.equal(r.gastos_mes, '2026-12'); assert.ok(r.gastos.length > 3 && r.gasto_total > 0);
+  const d20 = resumo(vista(exemplo(HOJE), HOJE, E));
+  assert.equal(d20.gastos_mes, '2027-01'); assert.ok(d20.caixa.entrou > 6000);
+  assert.deepEqual(v.ultimos.slice(0, 3).map(m => m.nome), ['Pix de Ana Inventada', 'Pix de Joao Exemplo', 'Ingresso Show Teste']);
+  assert.equal(v.receber.palpites[0].quem, 'Joao Exemplo');
+});
+
 test('telas e ferramentas respondem com o exemplo', async () => {
   const { call, tool, oauth } = servidor(), t = (await call('POST', '/api/entrar', { frase: 'mata verde 42', financas: true })).json().token, c = (await oauth(true)).access_token;
   const agora = (await call('GET', '/api/financas', undefined, t)).json(), v = (await call('GET', `/api/financas?mes=${agora.meses[1]}`, undefined, t)).json(), r = (await call('GET', '/api/financas/resumo', undefined, t)).json();

@@ -34,6 +34,7 @@ export interface VistaFinancas {
   estado: Estado; hoje: string; mes: string; meses: string[]; saldo: number | null;
   caixa: Caixa; historico: { mes: string; entrou: number; saiu: number; faturas: number }[];
   ciclo: string; faturas: Fatura[]; gastos: { id: string; nome: string; total: number; anterior: number }[];
+  passado: { mes: string; gastos: { nome: string; total: number }[] };
   receber: { total: number; pessoas: Divida[]; palpites: Palpite[] };
   movimentos: Movimento[]; ultimos: Movimento[]; categorias: Categoria[]; investido: Investido; acessos: Acesso[];
 }

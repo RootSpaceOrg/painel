@@ -2,6 +2,7 @@
   // Minha conta · Movimentos: o mês, dia a dia. Tocar abre a categoria e de quem é a compra.
   import FinGate from '../components/FinGate.svelte';
   import FinMonth from '../components/FinMonth.svelte';
+  import FinNone from '../components/FinNone.svelte';
   import { agir, din, rs, semDados } from '../lib/financas.svelte';
   import type { Movimento } from '../lib/financas.ts';
   import { dayHeading, parseDay } from '../lib/util';
@@ -45,7 +46,7 @@
         {#each d.ms as m (m.id)}
           <div class="it" class:on={ed?.id === m.id}>
             <button class="l" onclick={() => abre(m)} aria-expanded={ed?.id === m.id}>
-              <span class="main"><span class="ellipsis">{m.nome}</span><span class="sub ellipsis">{legenda(m)}</span></span>
+              <span class="main"><span class="quebra">{m.nome}</span><span class="sub quebra">{legenda(m)}</span></span>
               <b class="mono" class:in={m.valor > 0}>{m.valor > 0 ? '+' : ''}{rs(Math.abs(m.valor))}</b>
             </button>
             {#if ed?.id === m.id}
@@ -63,7 +64,7 @@
             {/if}
           </div>
         {/each}
-      {:else}<div class="none muted">{busca ? 'Nada com esse nome neste mês.' : 'Nenhum movimento neste mês ainda.'}</div>{/each}
+      {:else}{#if busca}<div class="none muted">Nada com esse nome neste mês.</div>{:else}<FinNone texto="Nenhum movimento neste mês ainda." />{/if}{/each}
     </div>
     {#if !expanded && todos.length > 8}<span class="sub">{todos.length} no mês. Toque no título para ver todos.</span>{/if}
   </div>

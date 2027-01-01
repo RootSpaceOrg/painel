@@ -80,11 +80,15 @@ public final class Widgets {
         if (fin) app.putExtra("abrir", FinWidgets.invest(kind) ? "investe" : "conta");
         v.setOnClickPendingIntent(R.id.img, PendingIntent.getActivity(c, code, app, f));
         v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(c, code + 1, new Intent(c, kind).setAction(REFRESH).putExtra("widget", id).putExtra("largura", Math.round(w * c.getResources().getDisplayMetrics().density)), f));
-        v.setViewVisibility(R.id.eye, fin ? View.VISIBLE : View.GONE);
+        boolean small = fin && FinWidgets.narrow(w); // estreito: só cabe o olho
+        int eye = small ? R.id.eye2 : R.id.eye;
+        v.setViewVisibility(R.id.refresh, small ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.eye, fin && !small ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.eye2, small ? View.VISIBLE : View.GONE);
         if (fin) {
-            v.setImageViewResource(R.id.eye, values ? R.drawable.olho : R.drawable.olho_fechado);
-            v.setContentDescription(R.id.eye, values ? "Esconder valores" : "Mostrar valores");
-            v.setOnClickPendingIntent(R.id.eye, PendingIntent.getBroadcast(c, code + 3, new Intent(c, kind).setAction(EYE), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            v.setImageViewResource(eye, values ? R.drawable.olho : R.drawable.olho_fechado);
+            v.setContentDescription(eye, values ? "Esconder valores" : "Mostrar valores");
+            v.setOnClickPendingIntent(eye, PendingIntent.getBroadcast(c, code + 3, new Intent(c, kind).setAction(EYE), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         }
         boolean talk = kind == Hoje.class && w >= 220 && h >= 150;
         v.setViewVisibility(R.id.talk, talk ? View.VISIBLE : View.GONE);

@@ -30,7 +30,7 @@ export const CONTA: Card[] = [
   { id: 'fatura', label: 'Fatura do cartão', comp: CashBill, height: 'auto' },
   { id: 'receber', label: 'A receber', comp: CashOwed, height: 'auto' },
   { id: 'gastos', label: 'Gastos por categoria', comp: CashCats, height: 'auto' },
-  { id: 'pagas', label: 'Faturas pagas', comp: CashPaid, height: '18em' },
+  { id: 'pagas', label: 'Faturas pagas', comp: CashPaid, height: 'auto' },
   { id: 'movimentos', label: 'Movimentos', comp: CashTx, height: 'auto' },
 ];
 export const INVESTE: Card[] = [

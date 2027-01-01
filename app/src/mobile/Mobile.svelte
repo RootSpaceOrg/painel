@@ -21,11 +21,15 @@
   loadFit();
   const native = (window as any).PainelApp;
   let aba = $state<Aba>('dieta'), open = $state<string | null>(null), pagina = $state<HTMLElement>();
+  // título comprido ou letra grande: o botão do Claude encurta antes de o título ser cortado
+  let titulo = $state<HTMLElement>(), largura = $state(0), curto = $state(false);
   const atual = $derived(ABAS.find(a => a.id === aba)!);
   const card = $derived(atual.cards.find(w => w.id === open));
   const dinheiro = $derived(aba === 'conta' || aba === 'investe');
   async function vai(a: Aba) { open = null; aba = a; await tick(); pagina?.scrollTo(0, 0); }
   $effect(() => { if (fit.linked && (dinheiro || aba === 'aparencia')) abrirFinancas(); });
+
+  $effect(() => { const h = titulo; void [aba, largura, !!din.vista]; curto = false; if (h) tick().then(() => (curto = h.scrollWidth > h.clientWidth + 1)); });
 
   // cores dos gráficos. O papel de parede pode ter mudado enquanto o app estava fechado
   let theme = $state(savedTheme());
@@ -58,6 +62,8 @@
   const lida = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às');
 </script>
 
+<svelte:window bind:innerWidth={largura} />
+
 {#snippet blur()}
   <section class="glass card up">
     <b>Desfoque nos widgets</b>
@@ -83,9 +89,9 @@
 {:else}
   <main bind:this={pagina}>
     <header class="top">
-      <h1>{atual.label}</h1>
+      <h1 bind:this={titulo}>{atual.label}</h1>
       {#if dinheiro && din.vista}<button class="ghost icon" aria-label={din.oculto ? 'Mostrar valores' : 'Esconder valores'} onclick={() => esconder(!din.oculto)}><Icon name={din.oculto ? 'eyeoff' : 'eye'} /></button>{/if}
-      {#if native && aba !== 'aparencia'}<button class="talk" onclick={() => native.abrirClaude()}>Falar com o Claude</button>{/if}
+      {#if native && aba !== 'aparencia'}<button class="talk" class:curto aria-label="Falar com o Claude" onclick={() => native.abrirClaude()}>{curto ? 'Claude' : 'Falar com o Claude'}</button>{/if}
     </header>
     {#if update.version}
       <section class="glass card up" role="status">
@@ -158,10 +164,11 @@
   main { height: 100%; overflow: hidden auto; padding: 8px 12px calc(5.6em + 24px); display: flex; flex-direction: column; gap: 12px; }
   main > :global(*) { flex: none; }
   .top { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 4px; }
-  .top h1 { flex: 1; min-width: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .top h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
   .top .icon { width: 44px; height: 44px; }
   .top .icon :global(svg) { width: 22px; height: 22px; }
-  .talk { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--teal); color: var(--ink); border: 0; font-size: 13px; font-weight: 700; }
+  .talk { flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--teal); color: var(--ink); border: 0; font-size: 13px; font-weight: 700; }
+  .curto { padding: 0 12px; }
   .card { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .body { flex: 1; min-width: 0; min-height: 0; }
   .body, .fb { --teal: var(--chart); --accent: var(--chart-rgb); --amber: var(--warn); } /* o tema pinta os gráficos, não os botões */
@@ -180,6 +187,7 @@
   .off { padding: 12px 14px; border-radius: 14px; background: rgba(232, 194, 124, 0.16); color: #f3d9a4; font-size: 13px; text-align: left; }
   nav { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 2px; padding: 6px; border-radius: 22px; background: rgba(28, 28, 31, 0.88); }
   nav button { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; padding: 4px 2px; border: 0; border-radius: 16px; background: none; color: var(--muted); font-size: 11.5px; }
+  nav button:first-child { flex-shrink: 0; }
   nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   nav button :global(svg) { width: 22px; height: 22px; }
   nav .on { background: rgb(var(--tint) / 0.13); color: var(--text); font-weight: 600; }

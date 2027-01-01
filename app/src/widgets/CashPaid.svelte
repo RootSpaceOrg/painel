@@ -31,9 +31,9 @@
   .n { font-size: 32px; font-weight: 300; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
   .x .n { font-size: 46px; }
   .s { font-size: 12px; color: var(--muted); }
-  .bars { flex: 1; min-height: 110px; max-height: 420px; display: flex; gap: 8px; }
+  .bars { flex: 1; min-height: 7.5em; max-height: 420px; display: flex; gap: 8px; }
   .m { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-  .v { font-size: 11px; white-space: nowrap; letter-spacing: -0.06em; }
+  .v { min-height: 1.15em; font-size: 11px; line-height: 1.15; text-align: center; letter-spacing: -0.06em; }
   .p { flex: 1; width: 100%; max-width: 64px; display: flex; align-items: flex-end; min-height: 0; border-bottom: 1px solid var(--line); }
   .p i { width: 100%; min-height: 2px; border-radius: 6px 6px 0 0; background: var(--teal); opacity: 0.45; }
   .on .p i { opacity: 1; }

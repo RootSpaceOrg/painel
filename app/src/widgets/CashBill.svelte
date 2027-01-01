@@ -29,7 +29,7 @@
       </div>
       {#if f.outros > 0}<span class="s">{f.recebido >= f.outros - 0.005 ? 'Tudo isso já voltou por Pix.' : f.recebido > 0 ? `Já voltaram ${rs(f.recebido)} por Pix.` : 'Ainda não voltou nada por Pix.'}</span>{/if}
       {#if f.cartoes.length > 1 || expanded}
-        <ul>{#each f.cartoes as c}<li><span class="ellipsis">{c.nome} <span class="muted">{c.final}</span></span><b class="mono">{rs(c.total)}</b></li>{/each}</ul>
+        <ul>{#each f.cartoes as c}<li><span class="quebra">{c.nome} <span class="muted">{c.final}</span></span><b class="mono">{rs(c.total)}</b></li>{/each}</ul>
       {/if}
     </div>
   {/if}

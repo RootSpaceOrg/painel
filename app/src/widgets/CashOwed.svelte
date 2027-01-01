@@ -24,8 +24,8 @@
       {#if erro}<span class="err" role="alert">{erro}</span>{/if}
       <ul>
         {#each r.pessoas as p (p.quem)}
-          <li><span class="ellipsis">{p.quem}</span><b class="mono">{rs(p.falta)}</b>
-            {#if expanded}{#each p.compras as c (c.id)}<span class="c ellipsis">{diaMes(c.data)} · {c.nome}</span><span class="c mono">{rs(c.falta)}</span>{/each}
+          <li><span class="quebra">{p.quem}</span><b class="mono">{rs(p.falta)}</b>
+            {#if expanded}{#each p.compras as c (c.id)}<span class="c quebra">{diaMes(c.data)} · {c.nome}</span><span class="c mono">{rs(c.falta)}</span>{/each}
             {:else}<span class="c">{p.compras.length} {p.compras.length === 1 ? 'compra' : 'compras'}</span>{/if}</li>
         {/each}
       </ul>

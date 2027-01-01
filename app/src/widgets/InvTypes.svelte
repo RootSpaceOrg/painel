@@ -11,7 +11,7 @@
   {#if inv}
     <ul class:x={expanded}>
       {#each inv.tipos as t (t.tipo)}
-        <li><span class="ellipsis">{t.nome}</span><span class="p mono">{pct(t.total)}</span><b class="mono">{rs(t.total)}</b><span class="bar"><i style="width:{(t.total / inv.tipos[0].total) * 100}%"></i></span></li>
+        <li><span class="quebra">{t.nome}</span><span class="p mono">{pct(t.total)}</span><b class="mono">{rs(t.total)}</b><span class="bar"><i style="width:{(t.total / inv.tipos[0].total) * 100}%"></i></span></li>
       {/each}
     </ul>
   {/if}
