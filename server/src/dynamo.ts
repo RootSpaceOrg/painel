@@ -1,6 +1,7 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { BatchWriteCommand, DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import type { Change, Op, Store } from './store.ts';
+import type { FinDb, FinStore, Grant } from './financas/banco.ts';
 
 const PK = 'dados', SYS = 'sistema';
 
@@ -63,5 +64,53 @@ export function dynamoStore(table: string): Store {
       }));
       return res.Attributes?.n ?? 0;
     },
+  };
+}
+
+const FIN = 'financas', ACESSO = 'financas-acesso';
+/** Finanças: partição própria, sem o número `rev` nos itens, então o índice da sincronização da dieta nem os enxerga. */
+export function dynamoFinStore(table: string): FinStore {
+  const db = DynamoDBDocumentClient.from(new DynamoDBClient({}), { marshallOptions: { removeUndefinedValues: true } });
+  const rev = async () => (await db.send(new GetCommand({ TableName: table, Key: { pk: SYS, sk: 'financas-rev' }, ConsistentRead: true }))).Item?.n ?? 0;
+  const bump = () => db.send(new UpdateCommand({ TableName: table, Key: { pk: SYS, sk: 'financas-rev' }, UpdateExpression: 'ADD n :u', ExpressionAttributeValues: { ':u': 1 } }));
+  async function query(pk: string) {
+    const out: Record<string, any>[] = [];
+    let start: Record<string, any> | undefined;
+    do {
+      const res = await db.send(new QueryCommand({ TableName: table, ConsistentRead: true, ExclusiveStartKey: start, KeyConditionExpression: 'pk = :p', ExpressionAttributeValues: { ':p': pk } }));
+      out.push(...(res.Items ?? []));
+      start = res.LastEvaluatedKey;
+    } while (start);
+    return out;
+  }
+  return {
+    rev,
+    all: async () => Object.fromEntries((await query(FIN)).map(i => [i.sk, i.data])) as FinDb,
+    async write(ops) {
+      const reqs = ops.map(o => (o.data === null ? { DeleteRequest: { Key: { pk: FIN, sk: o.sk } } } : { PutRequest: { Item: { pk: FIN, sk: o.sk, data: o.data, ...(o.ttl ? { ttl: o.ttl } : {}) } } }));
+      const lotes = Array.from({ length: Math.ceil(reqs.length / 25) }, (_, i) => reqs.slice(i * 25, i * 25 + 25));
+      const um = async (lote: any[]) => {
+        for (let i = 0; lote.length; i++) {
+          const res = await db.send(new BatchWriteCommand({ RequestItems: { [table]: lote } }));
+          lote = res.UnprocessedItems?.[table] ?? [];
+          if (lote.length && i >= 7) throw new Error('banco ocupado');
+          if (lote.length) await new Promise(ok => setTimeout(ok, 50 * 2 ** i));
+        }
+      };
+      try { for (let i = 0; i < lotes.length; i += 8) await Promise.all(lotes.slice(i, i + 8).map(um)); }
+      finally { await bump(); } // mesmo pela metade: quem tem a leitura guardada precisa ler de novo
+    },
+    async lock(sec) {
+      const t = Math.floor(Date.now() / 1000);
+      try {
+        await db.send(new PutCommand({ TableName: table, Item: { pk: SYS, sk: 'financas-trava', ate: t + sec }, ConditionExpression: 'attribute_not_exists(pk) OR ate < :t', ExpressionAttributeValues: { ':t': t } }));
+        return true;
+      } catch (e: any) { if (e.name === 'ConditionalCheckFailedException') return false; throw e; }
+    },
+    unlock: async () => { await db.send(new PutCommand({ TableName: table, Item: { pk: SYS, sk: 'financas-trava', ate: 0 } })); },
+    grants: async () => (await query(ACESSO)).map(i => i.data as Grant),
+    grant: async id => (await db.send(new GetCommand({ TableName: table, Key: { pk: ACESSO, sk: id }, ConsistentRead: true }))).Item?.data ?? null,
+    allow: async g => { await db.send(new PutCommand({ TableName: table, Item: { pk: ACESSO, sk: g.id, data: g } })); },
+    revoke: async id => { await db.send(new DeleteCommand({ TableName: table, Key: { pk: ACESSO, sk: id } })); },
   };
 }

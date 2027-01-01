@@ -1,10 +1,12 @@
 // Acesso: uma frase só, do dono. O painel e o app trocam a frase por uma chave do aparelho; o Claude entra por OAuth
 // (PKCE + registro automático de cliente) e o dono digita a mesma frase na página de autorização.
 // Os tokens são assinados (HMAC), sem tabela. Trocar SEGREDO derruba todos de uma vez.
+// Finanças pedem mais: a chave da dieta não abre o extrato. Cada aparelho ou conector ganha uma permissão própria, escrita
+// no banco e apagável uma a uma, e ela só nasce com a frase digitada para isso.
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { Store } from './store.ts';
 
-type Kind = 'aparelho' | 'acesso' | 'renova' | 'codigo' | 'cliente';
+type Kind = 'aparelho' | 'acesso' | 'renova' | 'codigo' | 'cliente' | 'financas';
 export interface AuthCfg { secret: string; phraseHash: string } // phraseHash = sal:scrypt, em hex
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString('base64url');
@@ -36,19 +38,23 @@ export function auth(cfg: AuthCfg, store: Store) {
     },
     deviceToken: () => sign('aparelho', 3650 * DAY),
     valid: (header?: string) => { const t = header?.replace(/^Bearer /i, '') ?? ''; return !!(read('acesso', t) ?? read('aparelho', t)); },
+    /** Chave de finanças de um aparelho. `g` é a permissão dele no banco. */
+    financeToken: (g: string) => sign('financas', 3650 * DAY, { g }),
+    /** A permissão de finanças que esta chave diz ter; quem chama confere no banco se ela ainda existe. */
+    financeGrant: (header?: string): string | null => { const t = header?.replace(/^Bearer /i, '') ?? ''; return (read('financas', t) ?? read('acesso', t))?.g ?? null; },
 
     // só devolve o código para o Claude ou para este computador (Claude Code): um site qualquer não consegue pedir acesso
     redirectOk: (u: string) => /^https:\/\/claude\.(ai|com)\/api\/mcp\/auth_callback$/.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/[\w\-./]*$/.test(u),
     register: (redirects: string[], name: string) => sign('cliente', 3650 * DAY, { r: redirects, n: name }),
     client: (idv: string) => read('cliente', idv) as { r: string[]; n: string } | null,
-    code: (clientId: string, redirect: string, challenge: string) => sign('codigo', 120, { h: createHash('sha256').update(clientId).digest('hex'), r: redirect, c: challenge }),
+    code: (clientId: string, redirect: string, challenge: string, g?: string) => sign('codigo', 120, { ...(g ? { g } : {}), h: createHash('sha256').update(clientId).digest('hex'), r: redirect, c: challenge }),
     async redeem(code: string, clientId: string, redirect: string, verifier: string) {
       const c = read('codigo', code);
       if (!c || c.r !== redirect || c.h !== createHash('sha256').update(clientId).digest('hex')) return null;
       if (createHash('sha256').update(verifier ?? '').digest('base64url') !== c.c) return null;
-      return (await store.once(c.j, 600)) ? this.tokens() : null;
+      return (await store.once(c.j, 600)) ? this.tokens(c.g) : null;
     },
-    refresh(token: string) { return read('renova', token) ? this.tokens() : null; },
-    tokens: () => ({ access_token: sign('acesso', DAY), token_type: 'Bearer', expires_in: DAY, refresh_token: sign('renova', 365 * DAY), scope: 'painel offline_access' }),
+    refresh(token: string) { const r = read('renova', token); return r ? this.tokens(r.g) : null; },
+    tokens: (g?: string) => ({ access_token: sign('acesso', DAY, g ? { g } : {}), token_type: 'Bearer', expires_in: DAY, refresh_token: sign('renova', 365 * DAY, g ? { g } : {}), scope: 'painel offline_access' }),
   };
 }

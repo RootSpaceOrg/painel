@@ -1,7 +1,7 @@
 <script lang="ts">
   // Academia · Peso por semana: uma barra com a média de cada semana (segunda a domingo) e, embaixo, quanto mudou.
   import { fit, fitUi, loadFit } from '../lib/fit.svelte';
-  import { monday, weekRow, weekWeights, weightScale } from '../lib/fit.ts';
+  import { monday, realMaintenance, weekRow, weekWeights, weightScale } from '../lib/fit.ts';
 
   let { expanded = false }: { expanded?: boolean } = $props();
   $effect(() => { loadFit(); });
@@ -15,6 +15,7 @@
   // semanas seguidas até a mais nova; a que ficou sem pesagem aparece vazia
   const max = $derived(expanded ? 16 : 7);
   const weeks = $derived(weekRow(fit.days, max));
+  const real = $derived(realMaintenance(fit.days, fit.today));
   const scale = $derived(weightScale(weeks.flatMap(k => (k.w ? [k.w.avg] : [])), 0.8)); // mais folga embaixo: a menor barra ainda tem corpo
 </script>
 
@@ -50,10 +51,15 @@
         {/each}
       </div>
     </div>
+    {#if expanded}
+      <p class="muted foot">{#if real}Pelo que você comeu e pelo peso das últimas {real.weeks} semanas, seu gasto real é de cerca de {real.kcal.toLocaleString('pt-BR')} kcal por dia.
+        {:else}Com 2 semanas fechadas (3 pesagens e 5 dias de refeições em cada), aparece aqui o seu gasto real.{/if}</p>
+    {/if}
   </div>
 {/if}
 
 <style>
+  .foot { margin: 0; font-size: 14px; }
   .none { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; font-size: 13px; }
   .ww { height: 100%; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
   .top { display: flex; align-items: flex-end; gap: 8px 18px; flex-wrap: wrap; }

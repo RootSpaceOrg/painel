@@ -58,6 +58,7 @@ body {
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .faint { color: var(--faint); }
+.quebra { min-width: 0; overflow-wrap: anywhere; }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .scroll { overflow-y: auto; min-height: 0; }
 .row { display: flex; align-items: center; gap: 8px; }

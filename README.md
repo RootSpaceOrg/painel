@@ -24,9 +24,24 @@ Depois de instalado, o Painel avisa no topo da tela quando sai versão nova (e h
 
 ### Academia no celular e por voz
 Um banco só, três portas: este painel, o app Android e um conector (MCP) para o Claude.
-- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets Hoje, Semana, Peso, Peso por dia e Peso por semana. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**. O desfoque dos widgets é opcional e pede duas permissões (fotos e todos os arquivos), só para ler o papel de parede.
+- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets: Hoje, Semana, Peso por dia e Peso por semana; Entradas e saídas, Fatura, Faturas pagas, Gastos, A receber, Movimentos, Evolução e Investimentos por tipo. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**. O desfoque dos widgets é opcional e pede duas permissões (fotos e todos os arquivos), só para ler o papel de parede.
 - **Claude**: Configurações → Conectores → adicionar conector personalizado com `<endereço do servidor>/mcp`; autorize com a frase.
   Depois é só falar: "comi três ovos e 15 g de requeijão light no café", "pesei 86,4", "deixa 600 calorias a mais na sexta".
+
+### Finanças
+Extrato, faturas e investimentos do Itaú, lidos pela [Pluggy](https://pluggy.ai) (Open Finance) no servidor. Painel, app, widgets da tela inicial e Claude mostram o mesmo número.
+Só leitura: nada aqui paga, transfere, compra ou vende.
+
+- **Ver num aparelho**: no app, em Minha conta; no painel, em ⚙ → Finanças. Pede a frase de novo, porque a chave da dieta não abre o extrato.
+- **Ver no Claude**: desconecte e conecte o Painel nos conectores e, na página da frase, marque *Ver também minhas finanças*.
+- **Tirar o acesso**: no app, Aparência → *Quem vê suas finanças*. Vale na hora, um aparelho por vez.
+- **Compra de outra pessoa**: toque nela em Movimentos e diga de quem é (ou conte ao Claude). Quando o Pix voltar, *A receber* sugere a ligação.
+- **Tela inicial**: os valores começam escondidos; o olho no widget mostra e esconde.
+
+**Ligar o banco (uma vez)**: a chave da Pluggy mora só no Parameter Store da AWS, nunca neste repositório nem nos segredos do GitHub.
+No Console da AWS, região São Paulo: Systems Manager → Parameter Store → Create parameter, com nome `/painel/pluggy`, tipo **SecureString** e valor
+`{"clientId": "…", "clientSecret": "…", "itemIds": ["…"]}`. Os três vêm do Meu Pluggy, em *Acesso via API*. Em até um minuto o app passa a oferecer *Ler o banco agora*.
+Depois o servidor lê sozinho: o celular pergunta a cada 15 minutos e, se passou de 6 horas, ele busca na Pluggy, que lê o banco cerca de uma vez por dia.
 
 ### Agendas Google (várias contas)
 Google Agenda → Configurações → a agenda → *Endereço secreto no formato iCal*. Cole um link por agenda.
@@ -54,7 +69,7 @@ cd src-tauri && cargo test                # parser ICS
 
 ### Servidor e app Android
 
-- `server/`: Lambda com a API de sincronização e o conector. `npm run dev` sobe local, em memória (porta 8787, frase "teste"); `npm test`.
+- `server/`: Lambda com a API de sincronização e o conector. `npm run dev` sobe local, em memória (porta 8787, frase "teste", finanças inventadas); `npm test`. Finanças em `src/financas/`: teste só com dado inventado.
 - `infra/`: Terraform (API Gateway + Lambda + DynamoDB). Primeira vez: `terraform init -backend-config=backend.hcl` (o arquivo, fora do git, só diz o `bucket` do estado). `node segredos.mjs` cria a frase e as chaves em `segredos/` (fora do git; guarde uma cópia).
 - `app/.env.local`: `VITE_API=<endereço do servidor>`. Sem ele, o painel e o app são montados sem sincronização.
 - `android/`: Java puro, sem Gradle; precisa de JDK 21 e do SDK do Android (platform 36, build-tools 36).

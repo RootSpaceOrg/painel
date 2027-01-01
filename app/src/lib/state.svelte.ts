@@ -3,7 +3,8 @@ import { kvGet, kvSet, onMedia, onSys, mediaArt, wallpaperGet, type MediaState, 
 
 export type WidgetType = 'clock' | 'media' | 'todo' | 'habits' | 'agenda' | 'hardware' | 'mixer' | 'bluetooth'
   | 'fitToday' | 'fitBalance' | 'fitWeek' | 'fitWeightDay' | 'fitWeightWeek' | 'fitEaten' | 'fitPlan'
-  | 'finBill' | 'finCats' | 'finTx' | 'finAsk' | 'finChat';
+  | 'finBill' | 'finCats' | 'finTx' | 'finAsk' | 'finChat'
+  | 'cashMonth' | 'cashBill' | 'cashPaid' | 'cashCats' | 'cashOwed' | 'cashTx' | 'invLine' | 'invTypes' | 'invList';
 export interface Placed { id: string; type: WidgetType; x: number; y: number; w: number; h: number }
 export interface Tab { id: string; name: string; widgets: Placed[] }
 

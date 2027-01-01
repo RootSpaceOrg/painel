@@ -3,6 +3,8 @@
   import * as api from '../lib/api';
   import Icon from './Icon.svelte';
   import FitLink from './FitLink.svelte';
+  import FinLink from './FinLink.svelte';
+  import { abrirFinancas, desligarFinancas, din } from '../lib/financas.svelte';
   import { loadFit } from '../lib/fit.svelte';
   import { upd, check, install } from '../lib/update.svelte';
   import { spInit } from '../lib/spotify.svelte';
@@ -41,6 +43,7 @@
     api.autostartGet().then(v => (autostart = v));
     api.kvGet('fin:dir').then(v => (finDir = v ?? ''));
     loadFit();
+    abrirFinancas();
     if (!upd.info) check();
   });
 
@@ -212,6 +215,13 @@
 
         {:else if tab === 'financas'}
           <h3>Finanças</h3>
+          <p class="hint">O extrato, as faturas e os investimentos que o celular e o Claude veem. Tem uma chave separada da Academia: digite a frase de novo, uma vez, e depois
+            escolha os widgets em <b>+ widget</b>.</p>
+          {#if din.ligado}
+            <div class="row"><span class="grow">{din.erro || din.vista?.estado.aviso || (din.vista && !din.vista.estado.ligado ? 'Ligado. Falta a chave da Pluggy no servidor.' : 'Ligado neste computador.')}</span>
+              <button class="ghost" onclick={() => confirm('Parar de ver as finanças neste computador?') && desligarFinancas()}>Desligar</button></div>
+          {:else}<FinLink aparelho="Computador" />{/if}
+          <h3>Projeto financeiro local</h3>
           <p class="hint">Pasta do projeto <b>financeiro</b> (sync do Itaú + servidor MCP). O Painel lê <code>data/financeiro.db</code>
             dela e o chat roda o <code>claude</code> nela.</p>
           <div class="row">

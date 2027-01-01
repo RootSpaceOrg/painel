@@ -4,6 +4,10 @@
     <!-- áreas de toque por cima do desenho: atualizar (canto de cima) e falar com o Claude (canto de baixo) -->
     <TextView android:id="@+id/refresh" android:layout_width="48dp" android:layout_height="40dp" android:layout_gravity="top|end" android:gravity="center"
         android:text="↻" android:textSize="17sp" android:textColor="#B3FFFFFF" android:contentDescription="Atualizar" />
+    <ImageView android:id="@+id/eye" android:layout_width="44dp" android:layout_height="40dp" android:layout_gravity="top|end" android:layout_marginEnd="44dp" android:paddingTop="13dp" android:paddingBottom="9dp"
+        android:scaleType="fitCenter" android:src="@drawable/olho_fechado" android:visibility="gone" />
+    <ImageView android:id="@+id/eye2" android:layout_width="48dp" android:layout_height="40dp" android:layout_gravity="top|end" android:paddingTop="13dp" android:paddingBottom="9dp"
+        android:scaleType="fitCenter" android:src="@drawable/olho_fechado" android:visibility="gone" />
     <TextView android:id="@+id/talk" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_gravity="bottom|end" android:layout_margin="8dp"
         android:background="@drawable/pill" android:gravity="center" android:paddingStart="14dp" android:paddingEnd="14dp" android:text="Falar"
         android:textSize="14sp" android:textStyle="bold" android:textColor="#141416" android:contentDescription="Falar com o Claude" android:visibility="gone" />
