@@ -35,10 +35,6 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_semana" />
         </receiver>
-        <receiver android:name=".Widgets$Peso" android:label="Peso: média por semana" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_peso" />
-        </receiver>
         <receiver android:name=".Widgets$PesoDia" android:label="Peso por dia: linha" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_peso_dia" />
@@ -46,6 +42,38 @@
         <receiver android:name=".Widgets$PesoSemana" android:label="Peso por semana: barras" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_peso_semana" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Caixa" android:label="Entradas e saídas do mês" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_caixa" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Fatura" android:label="Fatura do cartão" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_fatura" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Pagas" android:label="Faturas pagas por mês" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_pagas" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Gastos" android:label="Gastos por categoria" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_gastos" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Receber" android:label="A receber de outras pessoas" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_receber" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Extrato" android:label="Últimos movimentos" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_extrato" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Patrimonio" android:label="Investimentos: evolução" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_patrimonio" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Carteira" android:label="Investimentos por tipo" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_carteira" />
         </receiver>
     </application>
 </manifest>

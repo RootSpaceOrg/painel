@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
 
     private void runShortcut() {
         if (!ready || open == null) return;
-        web.evaluateJavascript("window.painelAbrir('" + ("peso".equals(open) ? "peso" : "refeicao") + "')", null);
+        if (java.util.Arrays.asList("peso", "refeicao", "conta", "investe").contains(open)) web.evaluateJavascript("window.painelAbrir('" + open + "')", null);
         open = null;
     }
 
@@ -124,6 +124,17 @@ public class MainActivity extends Activity {
             Widgets.drawAll(MainActivity.this);
             Sync.now(MainActivity.this);
         }
+        /** Chave das finanças, separada da dieta. Vazia: esquece também os números guardados para os widgets. */
+        @JavascriptInterface
+        public void chaveFinancas(String token) {
+            getSharedPreferences("painel", MODE_PRIVATE).edit().putString("chaveFin", token).remove("resumoFin").commit();
+            Widgets.drawAll(MainActivity.this);
+            Sync.now(MainActivity.this);
+        }
+        @JavascriptInterface
+        public String valores() { return Widgets.values(MainActivity.this) ? "1" : ""; }
+        @JavascriptInterface
+        public void mostrarValores(boolean sim) { Widgets.showValues(MainActivity.this, sim); }
         @JavascriptInterface
         public void pronto() { runOnUiThread(() -> { ready = true; runShortcut(); Update.look(MainActivity.this); }); }
         /** Cores dos gráficos (Theme): "papel", as cinco cores ou vazio. */

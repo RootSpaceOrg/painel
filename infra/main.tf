@@ -73,6 +73,9 @@ resource "aws_iam_role_policy" "fn" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query"], Resource = [aws_dynamodb_table.main.arn, "${aws_dynamodb_table.main.arn}/index/rev"] },
+      # finanças: apagar só nas partições delas; a chave da Pluggy é lida do Parameter Store, onde o dono a pôs à mão (README)
+      { Effect = "Allow", Action = ["dynamodb:BatchWriteItem", "dynamodb:DeleteItem"], Resource = aws_dynamodb_table.main.arn, Condition = { "ForAllValues:StringEquals" = { "dynamodb:LeadingKeys" = ["financas", "financas-acesso"] } } },
+      { Effect = "Allow", Action = "ssm:GetParameter", Resource = "arn:aws:ssm:sa-east-1:${split(":", aws_dynamodb_table.main.arn)[4]}:parameter/painel/pluggy" },
       { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.fn.arn}:*" },
     ]
   })
@@ -96,7 +99,7 @@ resource "aws_lambda_function" "fn" {
   filename         = data.archive_file.fn.output_path
   source_code_hash = data.archive_file.fn.output_base64sha256
   memory_size      = 512
-  timeout          = 20
+  timeout          = 29 # a leitura do banco demora mais; o API Gateway desiste em 30
   environment {
     variables = { TABELA = aws_dynamodb_table.main.name, SEGREDO = var.segredo, FRASE = var.frase }
   }

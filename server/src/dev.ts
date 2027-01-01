@@ -3,8 +3,12 @@ import { createServer } from 'node:http';
 import { app } from './app.ts';
 import { hashPhrase } from './auth.ts';
 import { memoryStore } from './store.ts';
+import { memoryFinStore } from './financas/banco.ts';
+import { exemplo } from './financas/exemplo.ts';
+import { today } from '../../app/src/lib/util.ts';
 
-const handle = app(memoryStore(), { secret: 'local', phraseHash: hashPhrase('teste') });
+const handle = app(memoryStore(), { secret: 'local', phraseHash: hashPhrase('teste') }, undefined, undefined,
+  { store: memoryFinStore(process.env.VAZIO ? {} : exemplo(today())), chave: async () => null }); // finanças inventadas; VAZIO=1 mostra como fica antes de ligar o banco
 createServer(async (req, res) => {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
