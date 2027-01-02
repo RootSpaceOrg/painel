@@ -75,7 +75,7 @@ export async function sincronizar(store: FinStore, chave: Chave, hoje: string, h
       const inteira = !e.inteira || Date.now() - Date.parse(e.inteira) > 7 * 24 * H;
       const lido = await ler(await entrar(cfg, http), cfg.itemIds, shiftDay(hoje, inteira ? -366 : -120)), ops = juntar(db, lido, hoje);
       const ok = lido.completas.length > 0;
-      await store.write([...ops, { sk: 'estado', data: { ...e, tentou, ...(ok ? { ultima: tentou } : {}), ...(ok && inteira ? { inteira: tentou } : {}), aviso: lido.aviso, consentimento: lido.consentimento } }]);
+      await store.write([...ops, { sk: 'estado', data: { ...e, tentou, ...(ok ? { ultima: tentou } : {}), ...(ok && inteira ? { inteira: tentou } : {}), aviso: lido.aviso, consentimento: lido.consentimento, ...(lido.carteira ? { carteira: lido.carteira } : {}) } }]);
       const n = ops.filter(o => o.sk.startsWith('mov#') && o.data && !db[o.sk]).length;
       return { ok, mensagem: lido.aviso ?? (n ? `Atualizado: ${n} ${n === 1 ? 'movimento novo' : 'movimentos novos'}.` : 'Atualizado. Nada novo desde a última vez.') };
     } catch (err) {
