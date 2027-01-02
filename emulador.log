@@ -1,0 +1,455 @@
+semeado 1
+KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+8787
++ P=app.painel.celular
++ adb logcat -c
++ adb shell settings put global auto_time 0
++ adb shell settings put system screen_off_timeout 1800000
++ adb shell date 011914052027.00
+Tue Jan 19 14:05:00 UTC 2027
++ adb install /tmp/velho/android/build/painel.apk
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 2868 ms
++ adb shell am start -W -n app.painel.celular/.MainActivity
+Starting: Intent { cmp=app.painel.celular/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.painel.celular/.MainActivity
+TotalTime: 4574
+WaitTime: 4593
+Complete
++ sleep 8
+++ adb shell pidof app.painel.celular
+++ tr -d '\r'
++ adb forward tcp:9444 localabstract:webview_devtools_remote_3059
+9444
++ node scratch/entra.mjs 9444 velho
+foto app
++ fixa 'FinWidgets$Extrato'
++ adb shell am start -W -n app.painel.celular/.MainActivity --es fixar ''\''FinWidgets$Extrato'\'''
++ sleep 5
+++ tap 'Add to home'
+++ adb shell uiautomator dump /sdcard/u.xml
+++ adb pull /sdcard/u.xml /tmp/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 9.4 MB/s (6459 bytes in 0.001s)
+++ python3 - 'Add to home'
++ XY='831 2253'
++ '[' -z '831 2253' ']'
++ echo 'FinWidgets$Extrato -> 831 2253'
+FinWidgets$Extrato -> 831 2253
++ '[' -n '831 2253' ']'
++ adb shell input tap 831 2253
++ sleep 3
++ fixa 'FinWidgets$Receber'
++ adb shell am start -W -n app.painel.celular/.MainActivity --es fixar ''\''FinWidgets$Receber'\'''
++ sleep 5
+++ tap 'Add to home'
+++ adb shell uiautomator dump /sdcard/u.xml
+++ adb pull /sdcard/u.xml /tmp/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 0.1 MB/s (6479 bytes in 0.042s)
+++ python3 - 'Add to home'
++ XY='831 2253'
++ '[' -z '831 2253' ']'
++ echo 'FinWidgets$Receber -> 831 2253'
+FinWidgets$Receber -> 831 2253
++ '[' -n '831 2253' ']'
++ adb shell input tap 831 2253
++ sleep 3
++ adb shell input keyevent HOME
++ sleep 4
++ foto velho-casa
++ adb exec-out screencap -p
++ adb shell dumpsys appwidget
++ grep -iE 'provider.*painel'
++ head
+  [27] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.Widgets$Hoje}}
+  [28] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.Widgets$Semana}}
+  [29] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.Widgets$PesoDia}}
+  [30] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.Widgets$PesoSemana}}
+  [31] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.FinWidgets$Caixa}}
+  [32] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.FinWidgets$Fatura}}
+  [33] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.FinWidgets$Pagas}}
+  [34] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.FinWidgets$Gastos}}
+  [35] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.FinWidgets$Receber}}
+  [36] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{app.painel.celular/app.painel.celular.FinWidgets$Extrato}}
++ adb install -r android/build/painel.apk
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 419 ms
++ sleep 6
++ foto novo-casa-depois-de-atualizar
++ adb exec-out screencap -p
++ adb shell am start -W -n app.painel.celular/.MainActivity
+Starting: Intent { cmp=app.painel.celular/.MainActivity }
+Status: ok
+LaunchState: WARM
+Activity: app.painel.celular/.MainActivity
+TotalTime: 1376
+WaitTime: 1380
+Complete
++ sleep 8
+++ adb shell pidof app.painel.celular
+++ tr -d '\r'
++ adb forward tcp:9444 localabstract:webview_devtools_remote_5411
++ for t in 1 2 3
++ node scratch/entra.mjs 9444 novo
+segue ligado depois de atualizar: true
+foto pede-frase
+foto conta
+foto conta-2
+foto investe
+foto aparencia
+foto aparencia-fim
++ break
++ adb shell input keyevent HOME
++ sleep 4
++ foto novo-casa-2
++ adb exec-out screencap -p
++ for W in Renda Patrimonio Carteira Caixa
++ fixa 'FinWidgets$Renda'
++ adb shell am start -W -n app.painel.celular/.MainActivity --es fixar ''\''FinWidgets$Renda'\'''
++ sleep 5
+++ tap 'Add to home'
+++ adb shell uiautomator dump /sdcard/u.xml
+++ adb pull /sdcard/u.xml /tmp/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 11.1 MB/s (6493 bytes in 0.001s)
+++ python3 - 'Add to home'
++ XY='831 2253'
++ '[' -z '831 2253' ']'
++ echo 'FinWidgets$Renda -> 831 2253'
+FinWidgets$Renda -> 831 2253
++ '[' -n '831 2253' ']'
++ adb shell input tap 831 2253
++ sleep 3
++ for W in Renda Patrimonio Carteira Caixa
++ fixa 'FinWidgets$Patrimonio'
++ adb shell am start -W -n app.painel.celular/.MainActivity --es fixar ''\''FinWidgets$Patrimonio'\'''
++ sleep 5
+++ tap 'Add to home'
+++ adb shell uiautomator dump /sdcard/u.xml
+++ adb pull /sdcard/u.xml /tmp/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 8.7 MB/s (6487 bytes in 0.001s)
+++ python3 - 'Add to home'
++ XY='831 2253'
++ '[' -z '831 2253' ']'
++ echo 'FinWidgets$Patrimonio -> 831 2253'
+FinWidgets$Patrimonio -> 831 2253
++ '[' -n '831 2253' ']'
++ adb shell input tap 831 2253
++ sleep 3
++ for W in Renda Patrimonio Carteira Caixa
++ fixa 'FinWidgets$Carteira'
++ adb shell am start -W -n app.painel.celular/.MainActivity --es fixar ''\''FinWidgets$Carteira'\'''
++ sleep 5
+++ tap 'Add to home'
+++ adb shell uiautomator dump /sdcard/u.xml
+++ adb pull /sdcard/u.xml /tmp/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 11.4 MB/s (6484 bytes in 0.001s)
+++ python3 - 'Add to home'
++ XY='831 2253'
++ '[' -z '831 2253' ']'
++ echo 'FinWidgets$Carteira -> 831 2253'
+FinWidgets$Carteira -> 831 2253
++ '[' -n '831 2253' ']'
++ adb shell input tap 831 2253
++ sleep 3
++ for W in Renda Patrimonio Carteira Caixa
++ fixa 'FinWidgets$Caixa'
++ adb shell am start -W -n app.painel.celular/.MainActivity --es fixar ''\''FinWidgets$Caixa'\'''
++ sleep 5
+++ tap 'Add to home'
+++ adb shell uiautomator dump /sdcard/u.xml
+++ adb pull /sdcard/u.xml /tmp/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 10.8 MB/s (6487 bytes in 0.001s)
+++ python3 - 'Add to home'
++ XY='831 2253'
++ '[' -z '831 2253' ']'
++ echo 'FinWidgets$Caixa -> 831 2253'
+FinWidgets$Caixa -> 831 2253
++ '[' -n '831 2253' ']'
++ adb shell input tap 831 2253
++ sleep 3
++ adb shell input keyevent HOME
++ sleep 5
++ foto casa-oculto
++ adb exec-out screencap -p
++ adb shell input swipe 900 1200 100 1200 300
++ sleep 2
++ foto casa-oculto-2
++ adb exec-out screencap -p
+++ tap 'Mostrar valores'
+++ adb shell uiautomator dump /sdcard/u.xml
+++ adb pull /sdcard/u.xml /tmp/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 20.1 MB/s (12612 bytes in 0.001s)
+++ python3 - 'Mostrar valores'
++ XY='597 275'
++ echo 'olho 597 275'
+olho 597 275
++ adb shell input tap 597 275
++ sleep 3
++ foto casa-visivel
++ adb exec-out screencap -p
++ adb shell input swipe 100 1200 900 1200 300
++ sleep 2
++ foto casa-visivel-2
++ adb exec-out screencap -p
++ adb shell input swipe 100 1200 900 1200 300
++ sleep 2
++ foto casa-visivel-3
++ adb exec-out screencap -p
+++ tap 'Sua parte\|Fatura de\|Sobrou\|Saiu a mais\|Total investido'
+++ adb shell uiautomator dump /sdcard/u.xml
+++ adb pull /sdcard/u.xml /tmp/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 19.5 MB/s (12586 bytes in 0.001s)
+++ python3 - 'Sua parte\|Fatura de\|Sobrou\|Saiu a mais\|Total investido'
++ XY=
++ adb shell input tap
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:377)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
++ sleep 5
++ foto toque-no-widget
++ adb exec-out screencap -p
++ adb shell am start -W -n app.painel.celular/.MainActivity --ez pintar true
+Starting: Intent { cmp=app.painel.celular/.MainActivity (has extras) }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: app.painel.celular/.MainActivity
+TotalTime: 1319
+WaitTime: 1452
+Complete
++ sleep 8
++ adb logcat -d -s Teste
+--------- beginning of main
+01-19 14:07:34.206  5411  5411 I Teste   : hoje-320x206: Faltam 620 calorias, Proteína 111 de 145 gramas, Carbo 177 de 276 gramas, Gordura 55 de 65 gramas
+01-19 14:07:34.231  5411  5411 I Teste   : hoje-320x110: Faltam 620 calorias, Proteína 111 de 145 gramas, Carbo 177 de 276 gramas, Gordura 55 de 65 gramas
+01-19 14:07:34.262  5411  5411 I Teste   : hoje-160x190: Faltam 620 calorias, Proteína 111 de 145 gramas, Carbo 177 de 276 gramas, Gordura 55 de 65 gramas
+01-19 14:07:34.291  5411  5411 I Teste   : hoje-250x300: Faltam 620 calorias, Proteína 111 de 145 gramas, Carbo 177 de 276 gramas, Gordura 55 de 65 gramas
+01-19 14:07:34.336  5411  5411 I Teste   : hoje-380x420: Faltam 620 calorias, Proteína 111 de 145 gramas, Carbo 177 de 276 gramas, Gordura 55 de 65 gramas
+01-19 14:07:34.355  5411  5411 I Teste   : semana-320x206: Semana: 230 kcal acima. Para fechar: 38 a menos por dia
+01-19 14:07:34.365  5411  5411 I Teste   : semana-320x110: Semana: 230 kcal acima. Para fechar: 38 a menos por dia
+01-19 14:07:34.383  5411  5411 I Teste   : semana-160x190: Semana: 230 kcal acima. Para fechar: 38 a menos por dia
+01-19 14:07:34.423  5411  5411 I Teste   : semana-250x300: Semana: 230 kcal acima. Para fechar: 38 a menos por dia
+01-19 14:07:34.475  5411  5411 I Teste   : semana-380x420: Semana: 230 kcal acima. Para fechar: 38 a menos por dia
+01-19 14:07:34.491  5411  5411 I Teste   : pesodia-320x206: Peso de hoje: 80,6 quilos. −0,3 kg
+01-19 14:07:34.500  5411  5411 I Teste   : pesodia-320x110: Peso de hoje: 80,6 quilos. −0,3 kg
+01-19 14:07:34.508  5411  5411 I Teste   : pesodia-160x190: Peso de hoje: 80,6 quilos. −0,3 kg
+01-19 14:07:34.525  5411  5411 I Teste   : pesodia-250x300: Peso de hoje: 80,6 quilos. −0,3 kg
+01-19 14:07:34.545  5411  5411 I Teste   : pesodia-380x420: Peso de hoje: 80,6 quilos. −0,3 kg
+01-19 14:07:34.556  5411  5411 I Teste   : pesosemana-320x206: Média da semana: 80,8 quilos. −0,08 kg
+01-19 14:07:34.561  5411  5411 I Teste   : pesosemana-320x110: Média da semana: 80,8 quilos. −0,08 kg
+01-19 14:07:34.566  5411  5411 I Teste   : pesosemana-160x190: Média da semana: 80,8 quilos. −0,08 kg
+01-19 14:07:34.577  5411  5411 I Teste   : pesosemana-250x300: Média da semana: 80,8 quilos. −0,08 kg
+01-19 14:07:34.596  5411  5411 I Teste   : pesosemana-380x420: Média da semana: 80,8 quilos. −0,08 kg
+01-19 14:07:34.606  5411  5411 I Teste   : caixa-320x206: Sobrou R$ 3.461,02. Entrou R$ 6.510,30, saiu R$ 3.049,28
+01-19 14:07:34.614  5411  5411 I Teste   : caixa-320x206-oculto: Sobrou R$ •••. Entrou R$ •••, saiu R$ •••
+01-19 14:07:34.620  5411  5411 I Teste   : caixa-320x110: Sobrou R$ 3.461,02. Entrou R$ 6.510,30, saiu R$ 3.049,28
+01-19 14:07:34.625  5411  5411 I Teste   : caixa-160x190: Sobrou R$ 3.461,02. Entrou R$ 6.510,30, saiu R$ 3.049,28
+01-19 14:07:34.635  5411  5411 I Teste   : caixa-250x300: Sobrou R$ 3.461,02. Entrou R$ 6.510,30, saiu R$ 3.049,28
+01-19 14:07:34.653  5411  5411 I Teste   : caixa-380x420: Sobrou R$ 3.461,02. Entrou R$ 6.510,30, saiu R$ 3.049,28
+01-19 14:07:34.663  5411  5411 I Teste   : fatura-320x206: Fatura de fevereiro: R$ 2.600,27. Sua parte R$ 1.593,76, de outros R$ 1.006,51
+01-19 14:07:34.671  5411  5411 I Teste   : fatura-320x206-oculto: Fatura de fevereiro: R$ •••. Sua parte R$ •••, de outros R$ •••
+01-19 14:07:34.677  5411  5411 I Teste   : fatura-320x110: Fatura de fevereiro: R$ 2.600,27. Sua parte R$ 1.593,76, de outros R$ 1.006,51
+01-19 14:07:34.682  5411  5411 I Teste   : fatura-160x190: Fatura de fevereiro: R$ 2.600,27. Sua parte R$ 1.593,76, de outros R$ 1.006,51
+01-19 14:07:34.692  5411  5411 I Teste   : fatura-250x300: Fatura de fevereiro: R$ 2.600,27. Sua parte R$ 1.593,76, de outros R$ 1.006,51
+01-19 14:07:34.710  5411  5411 I Teste   : fatura-380x420: Fatura de fevereiro: R$ 2.600,27. Sua parte R$ 1.593,76, de outros R$ 1.006,51
+01-19 14:07:34.719  5411  5411 I Teste   : pagas-320x206: Faturas pagas neste mês: R$ 1.267,88
+01-19 14:07:34.728  5411  5411 I Teste   : pagas-320x206-oculto: Faturas pagas neste mês: R$ •••
+01-19 14:07:34.734  5411  5411 I Teste   : pagas-320x110: Faturas pagas neste mês: R$ 1.267,88
+01-19 14:07:34.739  5411  5411 I Teste   : pagas-160x190: Faturas pagas neste mês: R$ 1.267,88
+01-19 14:07:34.748  5411  5411 I Teste   : pagas-250x300: Faturas pagas neste mês: R$ 1.267,88
+01-19 14:07:34.767  5411  5411 I Teste   : pagas-380x420: Faturas pagas neste mês: R$ 1.267,88
+01-19 14:07:34.783  5411  5411 I Teste   : gastos-320x206: Seus gastos em janeiro: R$ 3.245,26. Moradia R$ 1.650,00. Mercado R$ 510,60. Sem categoria R$ 254,91. Carro e combustível R$ 180,00
+01-19 14:07:34.792  5411  5411 I Teste   : gastos-320x206-oculto: Seus gastos em janeiro: R$ •••. Moradia R$ •••. Mercado R$ •••. Sem categoria R$ •••. Carro e combustível R$ •••
+01-19 14:07:34.798  5411  5411 I Teste   : gastos-320x110: Seus gastos em janeiro: R$ 3.245,26. Moradia R$ 1.650,00
+01-19 14:07:34.803  5411  5411 I Teste   : gastos-160x190: Seus gastos em janeiro: R$ 3.245,26. Moradia R$ 1.650,00. Mercado R$ 510,60. Sem categoria R$ 254,91
+01-19 14:07:34.815  5411  5411 I Teste   : gastos-250x300: Seus gastos em janeiro: R$ 3.245,26. Moradia R$ 1.650,00. Mercado R$ 510,60. Sem categoria R$ 254,91. Carro e combustível R$ 180,00. Presentes e doações R$ 150,00. Contas da casa R$ 131,40. Restaurantes R$ 92,50
+01-19 14:07:34.836  5411  5411 I Teste   : gastos-380x420: Seus gastos em janeiro: R$ 3.245,26. Moradia R$ 1.650,00. Mercado R$ 510,60. Sem categoria R$ 254,91. Carro e combustível R$ 180,00. Presentes e doações R$ 150,00. Contas da casa R$ 131,40. Restaurantes R$ 92,50. Lazer R$ 80,00
+01-19 14:07:34.846  5411  5411 I Teste   : receber-320x206: A receber R$ 1.006,51. Empresa R$ 349,00. João Exemplo R$ 347,51. Ana Inventada R$ 310,00
+01-19 14:07:34.854  5411  5411 I Teste   : receber-320x206-oculto: A receber, valores escondidos
+01-19 14:07:34.860  5411  5411 I Teste   : receber-320x110: A receber R$ 1.006,51. Empresa R$ 349,00
+01-19 14:07:34.865  5411  5411 I Teste   : receber-160x190: A receber R$ 1.006,51. Empresa R$ 349,00. João Exemplo R$ 347,51. Ana Inventada R$ 310,00
+01-19 14:07:34.876  5411  5411 I Teste   : receber-250x300: A receber R$ 1.006,51. Empresa R$ 349,00. João Exemplo R$ 347,51. Ana Inventada R$ 310,00
+01-19 14:07:34.894  5411  5411 I Teste   : receber-380x420: A receber R$ 1.006,51. Empresa R$ 349,00. João Exemplo R$ 347,51. Ana Inventada R$ 310,00
+01-19 14:07:34.905  5411  5411 I Teste   : extrato-320x206: Gastos de todos em janeiro: R$ 3.902,77. Último movimento: Supermercado Modelo R$ 198,20
+01-19 14:07:34.913  5411  5411 I Teste   : extrato-320x206-oculto: Tudo em janeiro, valores escondidos
+01-19 14:07:34.919  5411  5411 I Teste   : extrato-320x110: Gastos de todos em janeiro: R$ 3.902,77. Último movimento: Supermercado Modelo R$ 198,20
+01-19 14:07:34.924  5411  5411 I Teste   : extrato-160x190: Gastos de todos em janeiro: R$ 3.902,77. Último movimento: Supermercado Modelo R$ 198,20
+01-19 14:07:34.937  5411  5411 I Teste   : extrato-250x300: Gastos de todos em janeiro: R$ 3.902,77. Último movimento: Supermercado Modelo R$ 198,20
+01-19 14:07:34.959  5411  5411 I Teste   : extrato-380x420: Gastos de todos em janeiro: R$ 3.902,77. Último movimento: Supermercado Modelo R$ 198,20
+01-19 14:07:34.969  5411  5411 I Teste   : futuros-320x206: Vai entrar R$ 370,00 e sair R$ 3.849,97, sendo R$ 2.633,46 seus e R$ 1.216,51 de outras pessoas. janeiro: entra R$ 0,00, sai R$ 380,00. fevereiro: entra R$ 80,00, sai R$ 2.600,27. março: entra R$ 185,00, sai R$ 359,90. abril: entra R$ 105,00, sai R$ 359,90. maio: entra R$ 0,00, sai R$ 149,90
+01-19 14:07:34.978  5411  5411 I Teste   : futuros-320x206-oculto: Vai entrar R$ ••• e sair R$ •••, sendo R$ ••• seus e R$ ••• de outras pessoas. janeiro: entra R$ •••, sai R$ •••. fevereiro: entra R$ •••, sai R$ •••. março: entra R$ •••, sai R$ •••. abril: entra R$ •••, sai R$ •••. maio: entra R$ •••, sai R$ •••
+01-19 14:07:34.984  5411  5411 I Teste   : futuros-320x110: Vai entrar R$ 370,00 e sair R$ 3.849,97, sendo R$ 2.633,46 seus e R$ 1.216,51 de outras pessoas. janeiro: entra R$ 0,00, sai R$ 380,00. fevereiro: entra R$ 80,00, sai R$ 2.600,27. março: entra R$ 185,00, sai R$ 359,90. abril: entra R$ 105,00, sai R$ 359,90. maio: entra R$ 0,00, sai R$ 149,90
+01-19 14:07:34.992  5411  5411 I Teste   : futuros-160x190: Vai entrar R$ 370,00 e sair R$ 3.849,97, sendo R$ 2.633,46 seus e R$ 1.216,51 de outras pessoas. janeiro: entra R$ 0,00, sai R$ 380,00. fevereiro: entra R$ 80,00, sai R$ 2.600,27. março: entra R$ 185,00, sai R$ 359,90
+01-19 14:07:35.004  5411  5411 I Teste   : futuros-250x300: Vai entrar R$ 370,00 e sair R$ 3.849,97, sendo R$ 2.633,46 seus e R$ 1.216,51 de outras pessoas. janeiro: entra R$ 0,00, sai R$ 380,00. fevereiro: entra R$ 80,00, sai R$ 2.600,27. março: entra R$ 185,00, sai R$ 359,90. abril: entra R$ 105,00, sai R$ 359,90
+01-19 14:07:35.023  5411  5411 I Teste   : futuros-380x420: Vai entrar R$ 370,00 e sair R$ 3.849,97, sendo R$ 2.633,46 seus e R$ 1.216,51 de outras pessoas. janeiro: entra R$ 0,00, sai R$ 380,00. fevereiro: entra R$ 80,00, sai R$ 2.600,27. março: entra R$ 185,00, sai R$ 359,90. abril: entra R$ 105,00, sai R$ 359,90. maio: entra R$ 0,00, sai R$ 149,90
+01-19 14:07:35.033  5411  5411 I Teste   : patrimonio-320x206: Total investido: R$ 40.596. Valorizou R$ 1.435,34 desde 20/11
+01-19 14:07:35.042  5411  5411 I Teste   : patrimonio-320x206-oculto: Total investido: R$ •••. Valorizou R$ ••• desde 20/11
+01-19 14:07:35.048  5411  5411 I Teste   : patrimonio-320x110: Total investido: R$ 40.596. Valorizou R$ 1.435,34 desde 20/11
+01-19 14:07:35.053  5411  5411 I Teste   : patrimonio-160x190: Total investido: R$ 40.596. Valorizou R$ 1.435,34 desde 20/11
+01-19 14:07:35.063  5411  5411 I Teste   : patrimonio-250x300: Total investido: R$ 40.596. Valorizou R$ 1.435,34 desde 20/11
+01-19 14:07:35.082  5411  5411 I Teste   : patrimonio-380x420: Total investido: R$ 40.596. Valorizou R$ 1.435,34 desde 20/11
+01-19 14:07:35.092  5411  5411 I Teste   : renda-320x206: Renda por mês, em média R$ 121,58. novembro R$ 186,00. dezembro R$ 139,99. janeiro R$ 97,80
+01-19 14:07:35.100  5411  5411 I Teste   : renda-320x206-oculto: Renda por mês, em média R$ •••. novembro R$ •••. dezembro R$ •••. janeiro R$ •••
+01-19 14:07:35.106  5411  5411 I Teste   : renda-320x110: Renda por mês, em média R$ 121,58. novembro R$ 186,00. dezembro R$ 139,99. janeiro R$ 97,80
+01-19 14:07:35.111  5411  5411 I Teste   : renda-160x190: Renda por mês, em média R$ 121,58. novembro R$ 186,00. dezembro R$ 139,99. janeiro R$ 97,80
+01-19 14:07:35.121  5411  5411 I Teste   : renda-250x300: Renda por mês, em média R$ 121,58. novembro R$ 186,00. dezembro R$ 139,99. janeiro R$ 97,80
+01-19 14:07:35.140  5411  5411 I Teste   : renda-380x420: Renda por mês, em média R$ 121,58. novembro R$ 186,00. dezembro R$ 139,99. janeiro R$ 97,80
+01-19 14:07:35.150  5411  5411 I Teste   : carteira-320x206: Investimentos por categoria. Tesouro Direto 26%. Fundos imobiliários 25%. Ações 18%. CDB 15%. LCI e LCA 10%
+01-19 14:07:35.159  5411  5411 I Teste   : carteira-320x206-oculto: Investimentos por categoria. Tesouro Direto 26%. Fundos imobiliários 25%. Ações 18%. CDB 15%. LCI e LCA 10%
+01-19 14:07:35.166  5411  5411 I Teste   : carteira-320x110: Investimentos por categoria. Tesouro Direto 26%. Fundos imobiliários 25%
+01-19 14:07:35.171  5411  5411 I Teste   : carteira-160x190: Investimentos por categoria. Tesouro Direto 26%. Fundos imobiliários 25%. Ações 18%. CDB 15%. LCI e LCA 10%
+01-19 14:07:35.183  5411  5411 I Teste   : carteira-250x300: Investimentos por categoria. Tesouro Direto 26%. Fundos imobiliários 25%. Ações 18%. CDB 15%. LCI e LCA 10%. ETFs 5%
+01-19 14:07:35.204  5411  5411 I Teste   : carteira-380x420: Investimentos por categoria. Tesouro Direto 26%. Fundos imobiliários 25%. Ações 18%. CDB 15%. LCI e LCA 10%. ETFs 5%
+01-19 14:07:35.434  5411  5411 I Teste   : PRONTO
++ mkdir -p fotos/w
++ adb exec-out tar cf - -C /data/data/app.painel.celular/files/w .
++ tar xf - -C fotos/w
+tar: ./hoje-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.972411575 s in the future
+tar: ./hoje-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.972057181 s in the future
+tar: ./hoje-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.971970983 s in the future
+tar: ./hoje-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.970730381 s in the future
+tar: ./hoje-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.970619876 s in the future
+tar: ./semana-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.969447657 s in the future
+tar: ./semana-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.969350823 s in the future
+tar: ./semana-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.969272516 s in the future
+tar: ./semana-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.969198876 s in the future
+tar: ./semana-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.968291854 s in the future
+tar: ./pesodia-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.968207087 s in the future
+tar: ./pesodia-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.968158545 s in the future
+tar: ./pesodia-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.968102501 s in the future
+tar: ./pesodia-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.96683555 s in the future
+tar: ./pesodia-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.966059773 s in the future
+tar: ./pesosemana-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.96598406 s in the future
+tar: ./pesosemana-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.965926774 s in the future
+tar: ./pesosemana-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.96461652 s in the future
+tar: ./pesosemana-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.964521137 s in the future
+tar: ./pesosemana-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.963526583 s in the future
+tar: ./caixa-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.963421026 s in the future
+tar: ./caixa-320x206-oculto.png: time stamp 2027-01-19 14:07:34 is 1509683.963361687 s in the future
+tar: ./caixa-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.962362136 s in the future
+tar: ./caixa-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.962267235 s in the future
+tar: ./caixa-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.962197611 s in the future
+tar: ./caixa-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.962135318 s in the future
+tar: ./fatura-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.961330247 s in the future
+tar: ./fatura-320x206-oculto.png: time stamp 2027-01-19 14:07:34 is 1509683.961267864 s in the future
+tar: ./fatura-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.961212922 s in the future
+tar: ./fatura-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.960177547 s in the future
+tar: ./fatura-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.960079921 s in the future
+tar: ./fatura-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.960013893 s in the future
+tar: ./pagas-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.958553299 s in the future
+tar: ./pagas-320x206-oculto.png: time stamp 2027-01-19 14:07:34 is 1509683.958499729 s in the future
+tar: ./pagas-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.957701503 s in the future
+tar: ./pagas-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.957638098 s in the future
+tar: ./pagas-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.957583366 s in the future
+tar: ./pagas-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.956461703 s in the future
+tar: ./gastos-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.956384728 s in the future
+tar: ./gastos-320x206-oculto.png: time stamp 2027-01-19 14:07:34 is 1509683.956323837 s in the future
+tar: ./gastos-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.955246029 s in the future
+tar: ./gastos-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.955173341 s in the future
+tar: ./gastos-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.955086011 s in the future
+tar: ./gastos-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.953337893 s in the future
+tar: ./receber-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.953255119 s in the future
+tar: ./receber-320x206-oculto.png: time stamp 2027-01-19 14:07:34 is 1509683.953196782 s in the future
+tar: ./receber-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.953142301 s in the future
+tar: ./receber-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.953066257 s in the future
+tar: ./receber-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.953005627 s in the future
+tar: ./receber-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.951826618 s in the future
+tar: ./extrato-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.951700289 s in the future
+tar: ./extrato-320x206-oculto.png: time stamp 2027-01-19 14:07:34 is 1509683.950395212 s in the future
+tar: ./extrato-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.950318618 s in the future
+tar: ./extrato-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.950258098 s in the future
+tar: ./extrato-250x300.png: time stamp 2027-01-19 14:07:34 is 1509683.949056566 s in the future
+tar: ./extrato-380x420.png: time stamp 2027-01-19 14:07:34 is 1509683.948907393 s in the future
+tar: ./futuros-320x206.png: time stamp 2027-01-19 14:07:34 is 1509683.946336828 s in the future
+tar: ./futuros-320x206-oculto.png: time stamp 2027-01-19 14:07:34 is 1509683.946243699 s in the future
+tar: ./futuros-320x110.png: time stamp 2027-01-19 14:07:34 is 1509683.946188707 s in the future
+tar: ./futuros-160x190.png: time stamp 2027-01-19 14:07:34 is 1509683.9461367 s in the future
+tar: ./futuros-250x300.png: time stamp 2027-01-19 14:07:35 is 1509684.946055358 s in the future
+tar: ./futuros-380x420.png: time stamp 2027-01-19 14:07:35 is 1509684.945965024 s in the future
+tar: ./patrimonio-320x206.png: time stamp 2027-01-19 14:07:35 is 1509684.945888589 s in the future
+tar: ./patrimonio-320x206-oculto.png: time stamp 2027-01-19 14:07:35 is 1509684.945831084 s in the future
+tar: ./patrimonio-320x110.png: time stamp 2027-01-19 14:07:35 is 1509684.945778796 s in the future
+tar: ./patrimonio-160x190.png: time stamp 2027-01-19 14:07:35 is 1509684.945704825 s in the future
+tar: ./patrimonio-250x300.png: time stamp 2027-01-19 14:07:35 is 1509684.945529333 s in the future
+tar: ./patrimonio-380x420.png: time stamp 2027-01-19 14:07:35 is 1509684.943801174 s in the future
+tar: ./renda-320x206.png: time stamp 2027-01-19 14:07:35 is 1509684.943716448 s in the future
+tar: ./renda-320x206-oculto.png: time stamp 2027-01-19 14:07:35 is 1509684.943653754 s in the future
+tar: ./renda-320x110.png: time stamp 2027-01-19 14:07:35 is 1509684.943584571 s in the future
+tar: ./renda-160x190.png: time stamp 2027-01-19 14:07:35 is 1509684.943531742 s in the future
+tar: ./renda-250x300.png: time stamp 2027-01-19 14:07:35 is 1509684.942586268 s in the future
+tar: ./renda-380x420.png: time stamp 2027-01-19 14:07:35 is 1509684.942487721 s in the future
+tar: ./carteira-320x206.png: time stamp 2027-01-19 14:07:35 is 1509684.939932893 s in the future
+tar: ./carteira-320x206-oculto.png: time stamp 2027-01-19 14:07:35 is 1509684.939840245 s in the future
+tar: ./carteira-320x110.png: time stamp 2027-01-19 14:07:35 is 1509684.939779675 s in the future
+tar: ./carteira-160x190.png: time stamp 2027-01-19 14:07:35 is 1509684.93970262 s in the future
+tar: ./carteira-250x300.png: time stamp 2027-01-19 14:07:35 is 1509684.939621148 s in the future
+tar: ./carteira-380x420.png: time stamp 2027-01-19 14:07:35 is 1509684.939534208 s in the future
+tar: ./hoje-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.939478295 s in the future
+tar: ./semana-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.938118506 s in the future
+tar: ./pesodia-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.938025247 s in the future
+tar: ./pesosemana-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.936786599 s in the future
+tar: ./caixa-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.936701973 s in the future
+tar: ./caixa-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.936645829 s in the future
+tar: ./fatura-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.935680059 s in the future
+tar: ./fatura-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.935597316 s in the future
+tar: ./pagas-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.935543766 s in the future
+tar: ./pagas-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.932816772 s in the future
+tar: ./gastos-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.932666518 s in the future
+tar: ./gastos-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.93260113 s in the future
+tar: ./receber-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.932528192 s in the future
+tar: ./receber-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.932471918 s in the future
+tar: ./extrato-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.932385318 s in the future
+tar: ./extrato-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.931525836 s in the future
+tar: ./futuros-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.931350945 s in the future
+tar: ./futuros-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.931129445 s in the future
+tar: ./patrimonio-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.929911037 s in the future
+tar: ./patrimonio-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.929833681 s in the future
+tar: ./renda-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.929775395 s in the future
+tar: ./renda-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.929543338 s in the future
+tar: ./carteira-320x206-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.929473965 s in the future
+tar: ./carteira-320x206-oculto-pb.png: time stamp 2027-01-19 14:07:35 is 1509684.927757915 s in the future
+tar: .: time stamp 2027-01-19 14:07:35 is 1509684.927727439 s in the future
++ adb shell settings put system font_scale 1.3
++ adb shell wm density 480
++ adb shell am force-stop app.painel.celular
++ sleep 3
++ adb shell am start -W -n app.painel.celular/.MainActivity
+Starting: Intent { cmp=app.painel.celular/.MainActivity }
+Status: ok
+LaunchState: WARM
+Activity: app.painel.celular/.MainActivity
+TotalTime: 1133
+WaitTime: 1138
+Complete
++ sleep 8
+++ adb shell pidof app.painel.celular
+++ tr -d '\r'
++ adb forward tcp:9444 localabstract:webview_devtools_remote_6950
++ node scratch/entra.mjs 9444 grande
+segue ligado depois de atualizar: true
+foto conta
+foto investe
++ adb logcat -d
++ grep -E 'AndroidRuntime: [A-Za-z]*(FATAL|Exception)|FATAL|E AndroidRuntime|Fatal signal'
++ head -60

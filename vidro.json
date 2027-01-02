@@ -1,0 +1,662 @@
+{
+ "widgets · blur 18": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "futuros-aberto · blur 18": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "gastos-aberto · blur 18": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "transacao · blur 18": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 8, 10, 0.62) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.97) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 8, 10, 0.62) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.97) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "saude · blur 18": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "refeicao · blur 18": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "peso · blur 18": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "config · blur 18": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.5) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(18px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.5) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(18px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "widgets · blur 0": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "futuros-aberto · blur 0": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "gastos-aberto · blur 0": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "transacao · blur 0": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 8, 10, 0.62) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.97) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 8, 10, 0.62) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.97) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "saude · blur 0": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "refeicao · blur 0": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "peso · blur 0": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "config · blur 0": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.5) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(0px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.5) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(0px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "widgets · blur 40": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "futuros-aberto · blur 40": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "gastos-aberto · blur 40": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "transacao · blur 40": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 8, 10, 0.62) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.97) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.45) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 8, 10, 0.62) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.97) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "saude · blur 40": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "refeicao · blur 40": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "peso · blur 40": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.55) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ },
+ "config · blur 40": {
+  "nova": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.5) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ],
+  "0.6.0": [
+   "DIV.bg.wall | none | rgba(0, 0, 0, 0) | url(\"blob\") | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.veil | none | rgba(0, 0, 0, 0) | linear-gradient(rgba(4, 16, 18, 0.243), rgba(4, 16, 18, 0.35)) | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "SECTION.card.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "NAV.dock.glass | blur(40px) saturate(1.25) | rgba(8, 30, 34, 0.46) | none | 1px rgba(190, 240, 225, 0.11) | 999px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1",
+   "DIV.overlay | none | rgba(3, 12, 14, 0.5) | none | 0px rgb(233, 244, 236) | 0px | none | 1",
+   "DIV.panel.glass | blur(40px) saturate(1.25) | rgba(7, 26, 30, 0.82) | none | 1px rgba(190, 240, 225, 0.11) | 16px | rgba(0, 0, 0, 0.22) 0px 10px 30px 0px, rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset | 1"
+  ]
+ }
+}

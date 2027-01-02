@@ -1,0 +1,169 @@
+http://localhost:8787 (frase: teste)
+semeado 1
+foto entrada
+foto dieta
+foto conta-fechada
+foto conta
+foto conta-inteira
+foto conta-mes-anterior
+controles na tela: 1 1
+foto toque-meu
+foto janela-meu
+foto toque-tudo
+foto janela-tudo
+foto toque-outras
+foto janela-outras
+foto futuros
+foto futuros-2
+foto aberto-futuros
+foto aberto-futuros-2
+foto janela-futuro
+foto modo-tudo
+foto aberto-gastos-tudo
+foto modo-outras
+foto aberto-gastos-outras
+foto modo-meu
+foto aberto-gastos-meu
+foto aberto-caixa
+foto aberto-fatura
+foto aberto-pagas
+foto aberto-movimentos
+foto editar
+foto dividir
+foto dividir-igual
+foto dividido
+foto quando
+foto quando-2
+foto quando-salvo
+acertos salvos: Ana Inventada R$ 72,67 Já pagou pagou=true  | Caio Teste R$ 72,68 Já pagou sem data jan/27 fev/27 mar/27 abr/27 mai/27 jun/27 jul/27 ago/27 set/27 out/27 nov/27 dez/27 jan/28 1x 2x 3x 4x 5x 6x 7x 8x 9x 10x 11x 12x pagou=false 2027-02/2
+foto conta-depois-de-dividir
+palpites depois: false
+foto conta-escondida
+foto investe-topo
+foto investe
+foto investe-3meses
+foto investe-1mes
+foto investe-dica
+renda do mes: Maio de 2026 +R$ 151,20 = 151.20
+foto janela-fundo
+foto janela-vendido
+foto investe-tudo-aberto
+foto janela-tesouro
+foto aberto-crescimento
+foto aberto-renda
+foto aberto-fontes
+foto aberto-categoria
+foto aberto-carteira
+foto aberto-aportes
+foto aberto-vencimentos
+voltar fecha só a janela: true
+foto investe-escondido
+valor visivel com olho fechado: 
+foto aparencia
+foto dieta-inteira
+foto aberto-peso-semana
+foto tema-pb
+foto tema-investe-pb
+foto tema-azul
+foto tema-investe-azul
+foto tema-sol
+foto tema-investe-sol
+foto tema-sorvete
+foto tema-investe-sorvete
+foto tema-papel
+foto tema-investe-papel
+foto grande-dieta
+foto grande-conta
+foto grande-janela
+foto grande-futuros
+foto grande-investe
+foto grande-aparencia
+chave no app: undefined
+abas: Academia, Geral, Saúde, Minha conta, Investimentos, Finanças
+foto conta
+foto categoria-aberta
+foto aberto-meu
+foto aberto-tudo
+foto aberto-outras
+foto aberto-futuros
+foto aberto-movimentos
+foto janela
+janela: true
+Esc fecha só a janela: true
+foto aberto-fatura
+foto aberto-caixa
+foto investe
+abas depois: Academia:1, Geral:8, Saúde:5, Minha conta:7, Investimentos:7, Finanças:1
+foto investe-categoria
+foto inv-crescimento
+foto inv-renda
+foto inv-fontes
+foto inv-categoria
+foto inv-carteira
+foto inv-janela
+vidro da janela: blur(18px) saturate(1.25) rgba(7, 26, 30, 0.97)
+Esc fecha só a janela: 1
+foto inv-aportes
+foto inv-vencimentos
+abas ao abrir de novo: Academia, Geral, Saúde, Minha conta, Investimentos, Finanças
+foto geral
+foto saude
+foto aberto-peso
+ERRO {"exceptionId":1,"text":"Uncaught","lineNumber":4,"columnNumber":4343,"scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":4,"columnNumber":4343},{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":1,"columnNumber":5468},{"functionName":"mr","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":0,"columnNumber":21574},{"functionName":"vr","scriptId":"86","url":"http:/
+foto config
+foto academia
+foto aberto-hoje
+foto lista-widgets
+ERRO {"exceptionId":1,"text":"Uncaught","lineNumber":4,"columnNumber":4343,"scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":4,"columnNumber":4343},{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":1,"columnNumber":5468},{"functionName":"mr","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":0,"columnNumber":21574},{"functionName":"vr","scriptId":"86","url":"http:/
+foto nova-widgets
+foto nova-futuros-aberto
+foto nova-gastos-aberto
+foto nova-transacao
+foto nova-saude
+foto nova-refeicao
+foto nova-peso
+ERRO {"exceptionId":2,"text":"Uncaught","lineNumber":4,"columnNumber":4343,"scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":4,"columnNumber":4343},{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":1,"columnNumber":5468},{"functionName":"mr","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":0,"columnNumber":21574},{"functionName":"vr","scriptId":"86","url":"http:/
+foto nova-config
+ERRO {"exceptionId":3,"text":"Uncaught","lineNumber":4,"columnNumber":4343,"scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":4,"columnNumber":4343},{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":1,"columnNumber":5468},{"functionName":"mr","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":0,"columnNumber":21574},{"functionName":"vr","scriptId":"86","url":"http:/
+ERRO {"exceptionId":4,"text":"Uncaught","lineNumber":4,"columnNumber":4343,"scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":4,"columnNumber":4343},{"functionName":"","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":1,"columnNumber":5468},{"functionName":"mr","scriptId":"86","url":"http://localhost:8098/assets/index-JfSL8lgC.js","lineNumber":0,"columnNumber":21574},{"functionName":"vr","scriptId":"86","url":"http:/
+foto 060-widgets
+foto 060-futuros-aberto
+foto 060-gastos-aberto
+foto 060-transacao
+foto 060-saude
+foto 060-refeicao
+foto 060-peso
+ERRO {"exceptionId":5,"text":"Uncaught","lineNumber":4,"columnNumber":4344,"scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":4,"columnNumber":4344},{"functionName":"","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":1,"columnNumber":5468},{"functionName":"hr","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":0,"columnNumber":21576},{"functionName":"yr","scriptId":"132","url":"h
+foto 060-config
+ERRO {"exceptionId":6,"text":"Uncaught","lineNumber":4,"columnNumber":4344,"scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":4,"columnNumber":4344},{"functionName":"","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":1,"columnNumber":5468},{"functionName":"hr","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":0,"columnNumber":21576},{"functionName":"yr","scriptId":"132","url":"h
+ERRO {"exceptionId":7,"text":"Uncaught","lineNumber":4,"columnNumber":4344,"scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":4,"columnNumber":4344},{"functionName":"","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":1,"columnNumber":5468},{"functionName":"hr","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":0,"columnNumber":21576},{"functionName":"yr","scriptId":"132","url":"h
+igual widgets · blur 18 10 superfícies, 8 com blur
+igual futuros-aberto · blur 18 12 superfícies, 9 com blur
+igual gastos-aberto · blur 18 12 superfícies, 9 com blur
+igual transacao · blur 18 14 superfícies, 10 com blur
+igual saude · blur 18 8 superfícies, 6 com blur
+igual refeicao · blur 18 10 superfícies, 7 com blur
+igual peso · blur 18 10 superfícies, 7 com blur
+igual config · blur 18 10 superfícies, 7 com blur
+igual widgets · blur 0 10 superfícies, 8 com blur
+igual futuros-aberto · blur 0 12 superfícies, 9 com blur
+igual gastos-aberto · blur 0 12 superfícies, 9 com blur
+igual transacao · blur 0 14 superfícies, 10 com blur
+igual saude · blur 0 8 superfícies, 6 com blur
+igual refeicao · blur 0 10 superfícies, 7 com blur
+igual peso · blur 0 10 superfícies, 7 com blur
+igual config · blur 0 10 superfícies, 7 com blur
+igual widgets · blur 40 10 superfícies, 8 com blur
+igual futuros-aberto · blur 40 12 superfícies, 9 com blur
+igual gastos-aberto · blur 40 12 superfícies, 9 com blur
+igual transacao · blur 40 14 superfícies, 10 com blur
+igual saude · blur 40 8 superfícies, 6 com blur
+igual refeicao · blur 40 10 superfícies, 7 com blur
+igual peso · blur 40 10 superfícies, 7 com blur
+igual config · blur 40 10 superfícies, 7 com blur
+DIFERENCAS NO VIDRO: 0
+http://localhost:8787 (frase: teste)
+ERRO {"exceptionId":7,"text":"Uncaught","lineNumber":4,"columnNumber":4344,"scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","stackTrace":{"callFrames":[{"functionName":"","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":4,"columnNumber":4344},{"functionName":"","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":1,"columnNumber":5468},{"functionName":"hr","scriptId":"132","url":"http://localhost:8097/assets/index-BPjUP2pt.js","lineNumber":0,"columnNumber":21576},{"functionName":"yr","scriptId":"132","url":"h
+console warning [{"type":"string","value":"sem frase"}]
+foto conta
+foto investe

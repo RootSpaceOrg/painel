@@ -1,0 +1,36 @@
+yes: standard output: Broken pipe
+2:36:44 AM [vite-plugin-svelte] src/mobile/Mobile.svelte:40:13 This reference only captures the initial value of `theme`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+38:   // cores dos gráficos. O papel de parede pode ter mudado enquanto o app estava fechado
+39:   let theme = $state(savedTheme());
+40:   paintTheme(theme);
+                      ^
+41:   (window as any).painelCores = () => paintTheme(theme);
+42: 
+../android/build/www/mobile-BsrIIYek.js   204.29 kB │ gzip: 68.92 kB
+
+[32m✓ built in 635ms[39m
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Generating 3,072 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 18,250 days
+	for: CN=Painel
+/home/runner/work/painel/painel/android/build/painel.apk (719 KB)
+2:36:57 AM [vite-plugin-svelte] src/mobile/Mobile.svelte:39:13 This reference only captures the initial value of `theme`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+37:   // cores dos gráficos. O papel de parede pode ter mudado enquanto o app estava fechado
+38:   let theme = $state(savedTheme());
+39:   paintTheme(theme);
+                      ^
+40:   (window as any).painelCores = () => paintTheme(theme);
+41: 
+../android/build/www/mobile-DNDHoQC7.js   181.77 kB │ gzip: 62.69 kB
+
+[32m✓ built in 587ms[39m
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+/tmp/velho/android/build/painel.apk (671 KB)
+
+[32m✓ built in 884ms[39m
+package: name='app.painel.celular' versionCode='800' versionName='0.8.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'28'
+targetSdkVersion:'36'

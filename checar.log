@@ -1,0 +1,29 @@
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> check
+> tsc --noEmit
+
+
+> painel@0.8.0 check
+> svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /home/runner/work/painel/painel/app
+Getting Svelte diagnostics...
+
+/home/runner/work/painel/painel/app/[32msrc/mobile/Mobile.svelte[39m:40:14
+[33mWarn[39m: This reference only captures the initial value of `theme`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+[36m  let theme = $state(savedTheme());
+  paintTheme([35mtheme[36m);
+  (window as any).painelCores = () => paintTheme(theme);[39m
+
+====================================
+[33msvelte-check found 0 errors and 1 warning in 1 file
+[39mutil ok
+fit ok
+dist/assets/index-JfSL8lgC.js    298.16 kB │ gzip: 98.17 kB
+
+[32m✓ built in 952ms[39m
