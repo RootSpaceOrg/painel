@@ -65,7 +65,7 @@ const FATURA = /\bfatura\b|pag\w*\s+(de\s+|do\s+)?cart(ao)?\b|cartao\s+(de\s+)?c
 const RENDE = /\brend(imento)?s?\b|juros s(obre|\/)? ?(o )?cap|dividendo|\bjs?cp\b/;
 const INVESTE = /\baplic(?!ativ)|\bresg|\bapl\b|\bres aplic|\bcdb\b|\blci\b|\blca\b|tesouro|corretora(?! (de )?seg)|\bprev\b|\bbolsa\b(?! (de )?(estud|famil|atleta))|compra de acoes/;
 /** Conta da corretora do próprio banco: no Itaú, "COR" abre a descrição. A palavra seguinte confirma, para "Cor e Arte Tintas" seguir sendo loja. */
-const CORRETORA = /\bitaucor\b|^cor (oper\w*|liq\w*|b3|compra|venda|resg\w*|amort\w*|td)\b/;
+const CORRETORA = /\bitaucor\b|^(?:saida |entrada )?cor (oper\w*|liq\w*|b3|compra|venda|resg\w*|amort\w*|td)\b/;
 /** O que a corretora ou o governo cobram é custo de verdade, não dinheiro que mudou de lugar. */
 const CUSTO = /custodia|corretagem|emolument|\btaxa\b|\btx\b|tarifa|\biof\b|\birr?f?\b|imposto/;
 /** Pix ou TED para uma corretora de valores (de seguros não). */
@@ -397,6 +397,18 @@ export function investido(db: FinDb, hoje: string): Investido {
   const linha = de(db, 'patr').map(p => ({ data: p.id, total: p.total as number })).filter(p => p.data < hoje).sort((a, b) => a.data.localeCompare(b.data)).slice(-365);
   if (as.length) linha.push({ data: hoje, total });
   return { total, tipos, ativos: as.map(({ oculto, ...a }) => a), linha };
+}
+
+/** Papéis que pagaram provento no último ano e não estão na carteira: vendidos depois, ou que o banco não está mandando. */
+export function pagaramSemEstar(db: FinDb, hoje: string) {
+  const tem = ativos(db, true).map(a => `${a.codigo ?? ''} ${a.nome}`.toUpperCase()), vistos = new Map<string, { codigo: string; ultimo: string; valor: number; vezes: number }>();
+  for (const m of abrir(db).visiveis) { // do mais novo para o mais velho
+    const codigo = m.entrada === 'rendimentos' && m.data <= hoje && dias(m.data, hoje) <= 366 ? /\b[A-Z]{4}\d{1,2}\b/.exec(m.descricao.toUpperCase())?.[0] : null;
+    if (!codigo || tem.some(t => t.includes(codigo))) continue; // o banco corta o nome: "TEST1" também vale por TEST11
+    const v = vistos.get(codigo);
+    if (v) v.vezes++; else vistos.set(codigo, { codigo, ultimo: m.data, valor: m.valor, vezes: 1 });
+  }
+  return [...vistos.values()];
 }
 
 // ---------- tudo junto ----------

@@ -67,10 +67,15 @@ export function ativo(i: any) {
   });
 }
 
-export interface Leitura { itens: FinDb; completas: { conta: string; desde: string }[]; aviso: string | null; consentimento: string | null; investimentos: boolean }
+/** O que o banco respondeu sobre os investimentos, para explicar o que não aparece na carteira. Só contagens, códigos e o que foi encerrado. */
+export interface Conferencia { mandou: number; encerrados: { nome: string; codigo?: string; qtd?: number; saldo: number }[]; avisos: Record<string, number>; recursos: Record<string, number> | null }
+const INVESTIMENTO = /_INCOME$|^TREASURE_TITLE$|^FUND$/; // tipos do Open Finance
+const conta1 = (o: Record<string, number>, k: string) => { o[k] = (o[k] ?? 0) + 1; };
+export interface Leitura { itens: FinDb; carteira: Conferencia | null; completas: { conta: string; desde: string }[]; aviso: string | null; consentimento: string | null; investimentos: boolean }
 /** Lê tudo de todas as conexões. `desde` limita os movimentos; contas, faturas e investimentos vêm inteiros. */
 export async function ler(get: Get, itemIds: string[], desde: string): Promise<Leitura> {
   const itens: FinDb = {}, completas: Leitura['completas'] = [];
+  let carteira: Conferencia | null = null;
   let aviso: string | null = null, consentimento: string | null = null, investimentos = true;
   const paginas = async (path: string) => { // as listas antigas vêm por número de página
     const out: any[] = [];
@@ -82,7 +87,7 @@ export async function ler(get: Get, itemIds: string[], desde: string): Promise<L
     for (let next: string | null = query, i = 0; next && i < 60; i++) {
       const r = await get(base + next);
       out.push(...(r.results ?? []));
-      const after: string | null = r.next ? new URLSearchParams(String(r.next).replace(/^[^?]*\?/, '')).get('after') : null;
+      const after: string | null = r.next ? new URLSearchParams(String(r.next).replace(/^[^?]*\?/, '').replace(/\+/g, '%2B')).get('after') : null;
       next = after ? `${query}&after=${encodeURIComponent(after)}` : null;
     }
     return out;
@@ -94,9 +99,18 @@ export async function ler(get: Get, itemIds: string[], desde: string): Promise<L
     if (it.status === 'LOGIN_ERROR') { aviso = 'A autorização do banco venceu ou foi cancelada. Autorize de novo no Meu Pluggy.'; investimentos = false; return; } // as listas viriam vazias
     if (it.status === 'OUTDATED') aviso = 'A última leitura do banco falhou. Os números podem estar atrasados.';
     if (['WAITING_USER_INPUT', 'WAITING_USER_ACTION'].includes(it.status)) aviso = 'O banco espera uma confirmação sua no Meu Pluggy.';
-    const [contas, invs] = await Promise.all([paginas(`/accounts?${q}`), cursor('/v2/investments', `?${q}`).catch(() => null)]);
+    const [contas, invs, recursos] = await Promise.all([paginas(`/accounts?${q}`), cursor('/v2/investments', `?${q}`).catch(() => null), paginas(`/items/${encodeURIComponent(item)}/resources?`).catch(() => null)]);
     // lista vazia não prova que a pessoa vendeu tudo: pode ser a autorização vencida. Nesse caso nada é apagado
     if (!contas.length) aviso ??= 'O banco não mandou nenhuma conta. Confira a autorização no Meu Pluggy.';
+    if (invs) {
+      const c: Conferencia = (carteira ??= { mandou: 0, encerrados: [], avisos: {}, recursos: null });
+      c.mandou += invs.length;
+      for (const i of invs) if (i.status === 'TOTAL_WITHDRAWAL') { const { nome, codigo, qtd, saldo } = ativo(i); c.encerrados.push(limpo({ nome, codigo, qtd, saldo }) as Conferencia['encerrados'][number]); }
+      for (const w of it.statusDetail?.investments?.warnings ?? []) conta1(c.avisos, /^\w{1,20}$/.test(w?.code ?? '') ? w.code : 'outro');
+      for (const r of recursos ?? []) if (INVESTIMENTO.test(r.type)) conta1((c.recursos ??= {}), /^\w{1,40}$/.test(r.status ?? '') ? r.status : 'outro');
+      const n = Math.max(c.recursos?.PENDING_AUTHORISATION ?? 0, c.avisos.INV_002 ?? 0);
+      if (n) aviso ??= `${n === 1 ? 'Um investimento espera' : `${n} investimentos esperam`} a sua autorização no app do banco para aparecer aqui.`;
+    }
     if (invs?.length) for (const i of invs) { if (i.status !== 'TOTAL_WITHDRAWAL') itens[`inv#${idOk(i.id)}`] = ativo(i); } else investimentos = false;
     await Promise.all(contas.map(async a => {
       const id = idOk(a.id);
@@ -107,5 +121,5 @@ export async function ler(get: Get, itemIds: string[], desde: string): Promise<L
       completas.push({ conta: id, desde });
     }));
   }));
-  return { itens, completas, aviso, consentimento, investimentos };
+  return { itens, carteira, completas, aviso, consentimento, investimentos };
 }
