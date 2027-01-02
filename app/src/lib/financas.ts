@@ -55,8 +55,19 @@ export interface Palpite { pix: string; quem: string; valor: number; data: strin
 export interface Ativo {
   id: string; nome: string; codigo: string | null; tipo: string; tipo_nome: string; saldo: number; quantidade: number | null; aplicado: number | null; rendeu: number | null;
   emissao: string | null; vencimento: string | null; taxa: string | null; emissor: string | null; manual: boolean;
+  icone: string | null; pct: number; valorizou: number | null; renda: number; // pct = fatia da carteira; valorizou = só preço, desde o começo do histórico; renda = o que pagou em 12 meses
 }
-export interface Investido { total: number; tipos: { tipo: string; nome: string; total: number }[]; ativos: Ativo[]; linha: { data: string; total: number }[] }
+/** De onde vem a renda: um investimento, um que já saiu da carteira, ou a própria conta. pct = quanto pagou em 12 meses sobre o valor de hoje. */
+export interface FonteRenda { id: string; nome: string; codigo: string | null; tipo: string; icone: string | null; na_carteira: boolean; total: number; vezes: number; ultimo: string; pct: number | null }
+export interface PagamentoRenda { id: string; data: string; valor: number; fonte: string; que: string }
+export interface Renda { total: number; media: number | null; meses: { mes: string; total: number }[]; fontes: FonteRenda[]; itens: PagamentoRenda[] }
+export interface Aporte { mes: string; aplicou: number; resgatou: number }
+export interface Investido {
+  total: number; tipos: { tipo: string; nome: string; total: number; quantos: number }[]; ativos: Ativo[];
+  linha: { data: string; total: number; valorizou: number | null }[]; desde: string | null; cegos: number; // valorizou = acumulado, só preço; desde = primeiro dia em que dá para separar isso; cegos = quantos não dizem a quantidade
+  compra: { aplicado: number; rendeu: number; pct: number; quantos: number; sem: number } | null; // ganho desde a compra, só onde o banco diz quanto foi aplicado
+  renda: Renda; aportes: Aporte[];
+}
 export interface Estado { ligado: boolean; atualizar: boolean; ultima: string | null; aviso: string | null; consentimento: string | null }
 export interface Acesso { id: string; nome: string; criado: string; este: boolean }
 export interface VistaFinancas {
@@ -77,6 +88,9 @@ const CORES: Record<string, string> = {
 };
 const SOBRAS = ['#d6a2e8', '#8fd3ff', '#e6c84f', '#f2a07b', '#9fd8c0', '#c2c9f5', '#e59bbf'];
 export const corDe = (id: string | null) => (!id ? '#9a9aa2' : CORES[id] ?? SOBRAS[[...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % SOBRAS.length]);
+/** Cor de cada tipo de investimento. Verde e vermelho ficam para ganho e perda. */
+const TIPOS_COR: Record<string, string> = { acao: '#6bb5ff', fii: '#ffa45c', tesouro: '#ffd84d', cdb: '#b990ff', etf: '#ff80b5', lci: '#45d0c8', bdr: '#8f9dff', fundo: '#dcb27c', cri: '#c5e063', renda: '#ee82ee', previdencia: '#c4b0a8', conta: '#9db2bf' };
+export const corDoTipo = (t: string) => TIPOS_COR[t] ?? '#9a9aa2';
 export const reais = (v: number, centavos = true) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: centavos ? 2 : 0, maximumFractionDigits: centavos ? 2 : 0 });
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 export const mesCurto = (m: string) => `${MESES[+m.slice(5, 7) - 1].slice(0, 3)}/${m.slice(2, 4)}`;
@@ -95,3 +109,15 @@ export const curto = (v: number) => {
   const a = Math.abs(v), n = (x: number, d: number) => x.toLocaleString('pt-BR', { maximumFractionDigits: d });
   return a >= 1e6 ? `${n(v / 1e6, 1)} mi` : a >= 1e3 ? `${n(v / 1e3, a < 1e4 ? 1 : 0)} mil` : n(v, 0);
 };
+// ---------- investimentos ----------
+export interface Ganho { v: number; pct: number | null; compra: boolean } // compra = desde a compra; senão, desde que o painel guarda a carteira
+/** Quanto um investimento ganhou ou perdeu. null = o banco não diz, e o painel ainda não tem dois dias para comparar. */
+export const ganho = (a: Ativo): Ganho | null => a.rendeu !== null ? { v: a.rendeu, pct: a.aplicado ? (a.rendeu / a.aplicado) * 100 : null, compra: true } : a.valorizou !== null ? { v: a.valorizou, pct: a.saldo - a.valorizou > 0 ? (a.valorizou / (a.saldo - a.valorizou)) * 100 : null, compra: false } : null;
+export const porcento = (v: number, casas = 1) => `${v.toLocaleString('pt-BR', { maximumFractionDigits: casas })}%`;
+/** O que mudou na carteira numa janela da linha: quanto foi preço e quanto foi dinheiro que entrou ou saiu. */
+export function crescimento(linha: Investido['linha'], de: string) {
+  const ps = linha.filter(p => p.data >= de), base = ps.find(p => p.valorizou !== null), fim = ps.at(-1);
+  if (!base || !fim || fim === base || fim.valorizou === null) return null;
+  const preco = Math.round((fim.valorizou - base.valorizou!) * 100) / 100;
+  return { desde: base.data, preco, novo: Math.round((fim.total - base.total - preco) * 100) / 100, pct: base.total ? (preco / base.total) * 100 : null };
+}

@@ -4,7 +4,7 @@ import { kvGet, kvSet, onMedia, onSys, mediaArt, wallpaperGet, type MediaState, 
 export type WidgetType = 'clock' | 'media' | 'todo' | 'habits' | 'agenda' | 'hardware' | 'mixer' | 'bluetooth'
   | 'fitToday' | 'fitBalance' | 'fitWeek' | 'fitWeightDay' | 'fitWeightWeek' | 'fitEaten' | 'fitPlan'
   | 'finBill' | 'finCats' | 'finTx' | 'finAsk' | 'finChat'
-  | 'cashMonth' | 'cashBill' | 'cashPaid' | 'cashCats' | 'cashAll' | 'cashOwed' | 'cashNext' | 'cashTx' | 'invLine' | 'invTypes' | 'invList';
+  | 'cashMonth' | 'cashBill' | 'cashPaid' | 'cashCats' | 'cashAll' | 'cashOwed' | 'cashNext' | 'cashTx' | 'invLine' | 'invIncome' | 'invSources' | 'invTypes' | 'invList' | 'invMoves' | 'invDue';
 export interface Placed { id: string; type: WidgetType; x: number; y: number; w: number; h: number }
 export interface Tab { id: string; name: string; widgets: Placed[] }
 
@@ -28,6 +28,11 @@ const contaTab = (): Tab => ({ id: uid(), name: 'Minha conta', widgets: [
   w('cashCats', 0, 0, 3, 4), w('cashAll', 3, 0, 3, 4), w('cashOwed', 0, 4, 3, 4), w('cashNext', 3, 4, 3, 4), w('cashTx', 6, 0, 3, 8), w('cashBill', 9, 0, 3, 3), w('cashMonth', 9, 3, 3, 5),
 ] });
 
+// Investimentos: crescimento, renda e de onde ela vem em cima | como se divide, a carteira, aplicações e vencimentos embaixo
+const investeTab = (): Tab => ({ id: uid(), name: 'Investimentos', widgets: [
+  w('invLine', 0, 0, 5, 4), w('invIncome', 5, 0, 4, 4), w('invSources', 9, 0, 3, 4), w('invTypes', 0, 4, 3, 4), w('invList', 3, 4, 3, 4), w('invMoves', 6, 4, 3, 4), w('invDue', 9, 4, 3, 4),
+] });
+
 const defaultTabs = (): Tab[] => [
   {
     id: uid(), name: 'Início', widgets: [
@@ -39,6 +44,7 @@ const defaultTabs = (): Tab[] => [
   fitTab(),
   weightTab(),
   contaTab(),
+  investeTab(),
   finTab(),
 ];
 
@@ -158,6 +164,15 @@ export async function boot() {
       saveLayout();
     }
     kvSet('migr:conta', '1');
+  }
+  // layout salvo antes dos investimentos completos: acrescenta a aba Investimentos uma vez, ao lado da Minha conta. Os widgets que já existem ficam onde estão
+  if (layout && !(await kvGet('migr:inv'))) {
+    if (!ui.tabs.some(t => t.widgets.some(x => ['invIncome', 'invSources', 'invMoves', 'invDue'].includes(x.type)))) {
+      const i = ui.tabs.findIndex(t => t.widgets.some(x => x.type.startsWith('cash')));
+      ui.tabs.splice(i < 0 ? ui.tabs.length : i + 1, 0, investeTab());
+      saveLayout();
+    }
+    kvSet('migr:inv', '1');
   }
   try { if (p) Object.assign(prefs, JSON.parse(p)); } catch { /* idem */ }
   loadWallpaper();

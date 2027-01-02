@@ -27,7 +27,34 @@ const MARCAS: [string, string, RegExp][] = [
   ['sympla', 'sympla.com.br', /sympla/], ['temu', 'temu.com', /\btemu\b/], ['tim', 'tim.com.br', /^tim-(sa|celular|brasil)|\btim-sa\b/], ['twitch', 'twitch.tv', /twitch/], ['uber', 'uber.com', /^uber|\buber-?(trip|eats|br)/], ['udemy', 'udemy.com', /udemy/],
   ['vivo', 'vivo.com.br', /^vivo$|\bvivo-(sp|movel|fibra|easy|celular|controle)\b|telefonica-brasil/], ['wellhub', 'wellhub.com', /wellhub|gympass/], ['xbox', 'xbox.com', /\bxbox\b/], ['youtube', 'youtube.com', /youtube/], ['zara', 'zara.com', /\bzara\b/],
 ];
-const SITE = new Map(MARCAS.map(([id, site]) => [id, site]));
+/** Empresas e fundos mais negociados na B3: as quatro letras do código e o site oficial da empresa ou da gestora. Serve para qualquer carteira. */
+const PAPEIS: Record<string, string> = {
+  ABEV: 'ri.ambev.com.br', ALOS: 'allos.co', ALUP: 'alupar.com.br', ASAI: 'assai.com.br', AURE: 'aurenenergia.com.br', AZZA: 'azzas2154.com.br', B3SA: 'b3.com.br', BBAS: 'bb.com.br', BBDC: 'bradescori.com.br', BBSE: 'bb.com.br', BEEF: 'minervafoods.com', BPAC: 'btgpactual.com', BRSR: 'ri.banrisul.com.br',
+  CMIG: 'cemig.com.br', CPFE: 'cpfl.com.br', CPLE: 'copel.com', CSAN: 'cosan.com.br', CSMG: 'ri.copasa.com.br', CSNA: 'csn.com.br', CXSE: 'ri.caixaseguridade.com.br', CYRE: 'cyrela.com.br', DIRR: 'direcional.com.br', EGIE: 'engie.com', EMBR: 'embraer.com', EMBJ: 'embraer.com', ENEV: 'eneva.com.br', ENGI: 'energisa.com.br', EQTL: 'ri.equatorialenergia.com.br', EZTC: 'eztec.com.br',
+  FLRY: 'fleury.com.br', GGBR: 'ri.gerdau.com', GMAT: 'grupomateus.com.br', GOAU: 'ri.gerdau.com', HAPV: 'hapvida.com.br', HYPE: 'ri.hypera.com.br', IGTI: 'ri.iguatemi.com.br', ISAE: 'isaenergiabrasil.com.br', ITSA: 'itausa.com.br', ITUB: 'itau.com.br', KLBN: 'klabin.com.br', LREN: 'lojasrenner.com.br', MDIA: 'mdiasbranco.com.br', MGLU: 'magazineluiza.com.br', MRVE: 'mrv.com.br', MULT: 'multiplan.com.br',
+  NATU: 'natura.com.br', NTCO: 'natura.com.br', ODPV: 'ri.odontoprev.com.br', PETR: 'petrobras.com.br', PRIO: 'ri.prio3.com.br', PSSA: 'portoseguro.com.br', RADL: 'rdsaude.com.br', RAIL: 'rumolog.com', RAIZ: 'raizen.com.br', RDOR: 'rededorsaoluiz.com.br', RENT: 'ri.localiza.com', SANB: 'santander.com.br', SAPR: 'sanepar.com.br', SBSP: 'sabesp.com.br', SLCE: 'slcagricola.com.br', SUZB: 'suzano.com.br',
+  TAEE: 'ri.taesa.com.br', TIMS: 'tim.com.br', TOTS: 'totvs.com', TUPY: 'tupy.com.br', UGPA: 'ultra.com.br', USIM: 'usiminas.com', VALE: 'vale.com', VBBR: 'vibraenergia.com.br', WEGE: 'weg.net', YDUQ: 'yduqs.com.br',
+  // fundos e ETFs: a gestora
+  BTLG: 'btgpactual.com', BTHF: 'btgpactual.com', CPTS: 'capitaniainvestimentos.com.br', GARE: 'guardian-asset.com', GGRC: 'zagroscapital.com.br', HGBS: 'hedgeinvest.com.br', HGLG: 'patria.com', HGRU: 'patria.com', HGRE: 'patria.com', HGCR: 'patria.com', KNCR: 'kinea.com.br', KNIP: 'kinea.com.br', KNRI: 'kinea.com.br', LVBI: 'patria.com', MXRF: 'xpasset.com.br', PVBI: 'patria.com', RBRR: 'rbrasset.com.br',
+  TRXF: 'trx.com.br', VILG: 'vincipartners.com', VISC: 'vincipartners.com', XPLG: 'xpasset.com.br', XPML: 'xpasset.com.br', BOVA: 'blackrock.com', IVVB: 'blackrock.com', SMAL: 'blackrock.com', HASH: 'hashdex.com', NASD: 'xpasset.com.br', BOVV: 'itauassetmanagement.com.br', DIVO: 'itauassetmanagement.com.br',
+};
+/** Quem emitiu o CDB, a LCI ou a LCA, pelo nome que o banco escreve. */
+const EMISSORES: [string, string, RegExp][] = [
+  ['itau', 'itau.com.br', /\bitau\b/], ['bradesco', 'bradescori.com.br', /bradesco/], ['santander', 'santander.com.br', /santander/], ['bb', 'bb.com.br', /banco-do-brasil/], ['btg', 'btgpactual.com', /\bbtg\b/], ['nubank', 'nubank.com.br', /\bnu-(financeira|pagamentos)|nubank/],
+  ['inter', 'inter.co', /banco-inter\b/], ['c6', 'c6bank.com.br', /\bc6\b/], ['safra', 'safra.com.br', /\bsafra\b/], ['daycoval', 'daycoval.com.br', /daycoval/], ['abc', 'ri.abcbrasil.com.br', /\babc-brasil/], ['sofisa', 'sofisadireto.com.br', /sofisa/],
+];
+const SITE = new Map([...MARCAS.map(([id, site]) => [id, site] as const), ...Object.entries(PAPEIS).map(([p, site]) => [`b3-${p.toLowerCase()}`, site] as const), ...EMISSORES.map(([id, site]) => [`b3-banco-${id}`, site] as const), ['b3-tesouro', 'tesourodireto.com.br'] as const]);
+const PAPEL = /^([a-z]{4})\d{1,2}$/;
+/** Ícone de um investimento: o da empresa, da gestora ou de quem emitiu. Sem um conhecido, a tela mostra o do tipo. */
+export function iconeDoAtivo(a: { codigo?: string | null; tipo?: string; nome?: string; emissor?: string | null }, meus: string[]): string | null {
+  const p = PAPEL.exec((a.codigo ?? '').toLowerCase())?.[1], id = p && `b3-${p}`;
+  if (id) return SITE.has(id) || meus.includes(id) ? id : null;
+  if (a.tipo === 'tesouro') return 'b3-tesouro';
+  const quem = cleanId(`${a.emissor ?? ''} ${a.nome ?? ''}`), banco = a.tipo === 'cdb' || a.tipo === 'lci' ? EMISSORES.find(([, , r]) => r.test(quem))?.[0] : undefined;
+  return banco ? `b3-banco-${banco}` : null;
+}
+/** O código da B3 dentro de um provento do extrato. */
+const pagou = (desc: string) => /^(?:(?:entrada|saida) )?cor \w+.* ([a-z]{4}\d{1,2})$/.exec(desc.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim())?.[1];
 
 /** Lojas que alguém cadastrou: valem antes da lista, e a mais específica primeiro. */
 export const proprios = (db: FinDb): string[] => Object.keys(db).filter(k => k.startsWith('icone#') && db[k].loja).map(k => k.slice(6)).sort((a, b) => b.length - a.length);
@@ -133,7 +160,9 @@ export async function completar(store: FinStore, agora = Date.now(), baixa: (sit
   const db = await store.all(), meus = proprios(db), vistas = new Map<string, number>();
   if (Object.keys(prontos(db)).length >= LIMITE) return 0;
   for (const k in db) if (k.startsWith('mov#') && !db[k].fisica) { const id = iconeDe(`${db[k].desc} ${db[k].nome ?? ''}`, meus); if (id) vistas.set(id, (vistas.get(id) ?? 0) + 1); }
-  const faltam = [...vistas].filter(([id]) => { const r = db[`icone#${id}`]; return !r?.v && !(r?.tentou && agora - Date.parse(r.tentou) < MES); }).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  for (const k in db) if (k.startsWith('inv#') && !db[`marca#i:${k.slice(4)}`]?.oculta) { const a = { ...db[k], ...db[`marca#i:${k.slice(4)}`] }, id = iconeDoAtivo(a, meus); if (id && a.saldo > 0) vistas.set(id, 1000 + (vistas.get(id) ?? 0)); } // a carteira inteira aparece de uma vez: vem antes
+  for (const k in db) if (k.startsWith('mov#') && db[k].valor > 0) { const p = pagou(db[k].desc ?? ''), id = p ? iconeDoAtivo({ codigo: p }, meus) : null; if (id) vistas.set(id, (vistas.get(id) ?? 0) + 1); }
+  const faltam = [...vistas].filter(([id]) => { const r = db[`icone#${id}`]; return !r?.v && !(r?.tentou && agora - Date.parse(r.tentou) < MES); }).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const feitos = await Promise.all(faltam.map(async ([id]) => {
     const r = db[`icone#${id}`] ?? {}, site = r.site ?? SITE.get(id), i = site ? await baixa(site).catch(() => null) : null;
     if (i) await store.poeIcone(id, i);
@@ -144,7 +173,7 @@ export async function completar(store: FinStore, agora = Date.now(), baixa: (sit
 }
 /** Alguém disse qual é o site oficial de uma loja. null tira o ícone. */
 export async function salvarIcone(store: FinStore, por: Por, a: any, baixa: (site: string) => Promise<Icone> = baixar) {
-  const nome = str(a.loja, 'loja', 60), texto = cleanId(nome), marca = MARCAS.find(([id, , r]) => id === texto || r.test(texto))?.[0], id = marca ?? texto;
+  const nome = str(a.loja, 'loja', 60), texto = cleanId(nome), papel = PAPEL.exec(texto)?.[1], marca = papel ? [`b3-${papel}`].find(id => SITE.has(id)) : MARCAS.find(([id, , r]) => id === texto || r.test(texto))?.[0], id = marca ?? (papel ? `b3-${papel}` : texto);
   if (texto.length < 3) throw new Invalid('loja: use pelo menos 3 letras.');
   if (a.site === null) return mudar(store, por, 'tirou um ícone', o => { const r = o.v(`icone#${id}`); if (!r) throw new Invalid('Essa loja não tem ícone.'); o.poe(`icone#${id}`, marca ? { tentou: '9999-01-01T00:00:00.000Z' } : null); return { id }; });
   const site = dominio(a.site), i = await baixa(site).catch(() => { throw new Invalid('Não consegui um ícone nesse site. Fica o da categoria.'); });

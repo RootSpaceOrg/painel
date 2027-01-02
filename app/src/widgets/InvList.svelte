@@ -1,31 +1,30 @@
 <script lang="ts">
-  // Investimentos · Carteira: cada investimento, com quanto rendeu e quando vence, se o banco informar.
+  // Investimentos · Carteira: cada investimento, do maior para o menor, com quanto ganhou ou perdeu. Tocar abre os detalhes.
   import FinGate from '../components/FinGate.svelte';
+  import InvRow from '../components/InvRow.svelte';
   import { din, rs } from '../lib/financas.svelte';
-  import type { Ativo } from '../lib/financas.ts';
+  import { diaMes, ganho } from '../lib/financas.ts';
   let { expanded = false }: { expanded?: boolean } = $props();
   const inv = $derived(din.vista?.investido);
-  const lista = $derived(inv ? (expanded ? inv.ativos : inv.ativos.slice(0, 6)) : []);
-  const data = (d: string) => d.split('-').reverse().join('/');
-  const legenda = (a: Ativo) => [a.codigo && a.codigo !== a.nome ? a.codigo : a.tipo_nome, a.taxa, a.vencimento ? `vence ${data(a.vencimento)}` : '', expanded && a.emissor ? a.emissor : ''].filter(Boolean).join(' · ');
+  let tudo = $state(false);
+  const lista = $derived(inv ? (expanded || tudo ? inv.ativos : inv.ativos.slice(0, 7)) : []), resto = $derived(inv?.ativos.slice(lista.length) ?? []);
+  const gs = $derived(lista.map(ganho)), compra = $derived(gs.some(g => g?.compra)), historia = $derived(gs.some(g => g && !g.compra));
+  const nota = $derived(!inv ? '' : compra && !historia && lista.some(a => !ganho(a)) ? 'O ganho é desde a compra, nos que o banco informa o preço dela.' : compra && historia ? `O ganho é desde a compra quando o banco informa o preço dela. Nos outros, desde ${diaMes(inv.desde!)}.` : historia ? `O ganho é desde ${diaMes(inv.desde!)}: o banco não informa o preço de compra.` : compra ? 'O ganho é desde a compra.' : '');
 </script>
 
 <FinGate vazio={inv?.ativos.length ? '' : 'Nenhum investimento ainda.'}>
   {#if inv}
-    <ul>
-      {#each lista as a (a.id)}
-        <li><span class="quebra">{a.nome}</span><b class="mono">{rs(a.saldo)}</b><span class="c">{legenda(a)}</span>{#if a.rendeu !== null}<span class="c mono r" class:neg={a.rendeu < 0}>{a.rendeu < 0 ? '−' : '+'} {rs(Math.abs(a.rendeu))}</span>{/if}</li>
-      {/each}
-    </ul>
-    {#if inv.ativos.length > lista.length}<span class="c">{inv.ativos.length} no total. Toque no título para ver todos.</span>{/if}
+    <div class="w">
+      <div>{#each lista as a (a.id)}<InvRow {a} />{/each}</div>
+      {#if resto.length}<button class="mais" onclick={() => (tudo = true)}>Ver mais {resto.length}, {rs(resto.reduce((a, x) => a + x.saldo, 0))}</button>{/if}
+      {#if nota}<span class="s">{nota}</span>{/if}
+    </div>
   {/if}
 </FinGate>
 
 <style>
-  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; font-size: 14px; }
-  b { font-weight: 500; white-space: nowrap; letter-spacing: -0.03em; }
-  .c { font-size: 12px; color: var(--muted); }
-  .r { text-align: right; white-space: nowrap; }
-  .neg { color: var(--amber); }
+  .w { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+  .w > * { flex: none; }
+  .s { font-size: 12px; color: var(--muted); }
+  .mais { align-self: flex-start; min-height: 32px; padding: 4px 10px; border: 0; border-radius: 10px; background: rgb(var(--tint) / 0.07); color: var(--muted); font-size: 12px; }
 </style>
