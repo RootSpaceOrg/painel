@@ -9,6 +9,7 @@
   import { fitUi } from './lib/fit.svelte';
   import { din } from './lib/financas.svelte';
   import TxModal from './components/TxModal.svelte';
+  import InvModal from './components/InvModal.svelte';
   import FitLogModal from './components/FitLogModal.svelte';
   import FitWeightModal from './components/FitWeightModal.svelte';
 
@@ -16,7 +17,7 @@
   schedule();
 
   function key(e: KeyboardEvent) {
-    if (fitUi.log || fitUi.weight || din.aberta) return; // os modais da Academia tratam o próprio teclado
+    if (fitUi.log || fitUi.weight || din.aberta || din.ativo) return; // os modais da Academia tratam o próprio teclado
     if (e.key === 'Escape') {
       if (ui.expanded) ui.expanded = null;
       else if (ui.settings) ui.settings = false;
@@ -45,6 +46,7 @@
   {#if ui.settings}<Settings />{/if}
   <UpdateToast />
   <TxModal />
+  <InvModal />
   {#if fitUi.log}<FitLogModal />{/if}
   {#if fitUi.weight}<FitWeightModal />{/if}
 </main>

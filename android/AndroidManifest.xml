@@ -71,11 +71,15 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_futuros" />
         </receiver>
-        <receiver android:name=".FinWidgets$Patrimonio" android:label="Investimentos: evolução" android:exported="false">
+        <receiver android:name=".FinWidgets$Patrimonio" android:label="Investimentos: crescimento" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_patrimonio" />
         </receiver>
-        <receiver android:name=".FinWidgets$Carteira" android:label="Investimentos por tipo" android:exported="false">
+        <receiver android:name=".FinWidgets$Renda" android:label="Investimentos: renda por mês" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_renda" />
+        </receiver>
+        <receiver android:name=".FinWidgets$Carteira" android:label="Investimentos por categoria" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_carteira" />
         </receiver>

@@ -26,10 +26,11 @@ public final class FinWidgets {
     public static class Extrato extends Base { }
     public static class Futuros extends Base { }
     public static class Patrimonio extends Base { }
+    public static class Renda extends Base { }
     public static class Carteira extends Base { }
-    static final Class<?>[] ALL = {Caixa.class, Fatura.class, Pagas.class, Gastos.class, Receber.class, Extrato.class, Futuros.class, Patrimonio.class, Carteira.class};
+    static final Class<?>[] ALL = {Caixa.class, Fatura.class, Pagas.class, Gastos.class, Receber.class, Extrato.class, Futuros.class, Patrimonio.class, Renda.class, Carteira.class};
     static boolean is(Class<?> k) { return k.getEnclosingClass() == FinWidgets.class; }
-    static boolean invest(Class<?> k) { return k == Patrimonio.class || k == Carteira.class; }
+    static boolean invest(Class<?> k) { return k == Patrimonio.class || k == Renda.class || k == Carteira.class; }
 
     private static boolean show;
     private static final int IN = 0xFF6FDC8C, OUT = 0xFFFF9189; // dinheiro que entra e que sai: iguais em todo tema
@@ -51,6 +52,7 @@ public final class FinWidgets {
             if (kind == Receber.class) return receber(c, w, h, r.getJSONObject("receber"));
             if (kind == Extrato.class) return extrato(c, w, h, r);
             if (kind == Futuros.class) return futuros(c, w, h, r.getJSONObject("previsto"));
+            if (kind == Renda.class) return renda(c, w, h, r.getJSONObject("investido").getJSONObject("renda"));
             return kind == Patrimonio.class ? patrimonio(c, w, h, r.getJSONObject("investido")) : carteira(c, w, h, r.getJSONObject("investido"));
         } catch (JSONException e) { return note(c, w, h, again != null ? again : "Toque em ↻ para atualizar"); }
     }
@@ -210,8 +212,11 @@ public final class FinWidgets {
         double lo = 1e18, hi = -1e18;
         for (int i = 0; i < n; i++) { v[i] = ps.getJSONObject(i).getDouble("total"); lo = Math.min(lo, v[i]); hi = Math.max(hi, v[i]); }
         double ch = v[n - 1] - v[0];
-        String change = n < 2 ? "" : (ch > 0 ? "+ " : ch < 0 ? "− " : "") + money(Math.abs(ch), v[n - 1] < 10_000);
-        float top = head(c, w, h, "Total investido", money(v[n - 1]), narrow(w) ? "" : change, TEXT), bottom = h - 26, x0 = 16, x1 = w - 16;
+        // com dois dias da carteira guardados, mostra só a valorização; antes disso, a mudança do total, sem cor porque inclui aplicações
+        JSONObject g = x.optJSONObject("ganho");
+        if (g != null) ch = g.getDouble("preco");
+        String change = n < 2 ? "" : (ch > 0 ? "+ " : ch < 0 ? "− " : "") + money(Math.abs(ch), Math.abs(ch) < 10_000);
+        float top = head(c, w, h, "Total investido", money(v[n - 1]), narrow(w) ? "" : change, TEXT, g == null || ch == 0 ? MUTED : ch > 0 ? IN : OUT), bottom = h - 26, x0 = 16, x1 = w - 16;
         if (bottom - top < 10) return "Total investido: " + money(v[n - 1]);
         double span = Math.max(hi - lo, hi * 0.02); lo -= span * 0.35; hi += span * 0.1;
         String from = ps.getJSONObject(0).getString("data"), to = ps.getJSONObject(n - 1).getString("data");
@@ -236,24 +241,49 @@ public final class FinWidgets {
         p.setColor(fade(GOOD, 0x40)); c.drawCircle(px[n - 1], py[n - 1], 7.5f, p);
         if (n == 1) text(c, dm(to), px[0], h - 10, 10.5f, MUTED, false, Paint.Align.CENTER, 60);
         else { text(c, dm(from), x0, h - 10, 10.5f, MUTED, false, Paint.Align.LEFT, 60); text(c, dm(to), x1, h - 10, 10.5f, MUTED, false, Paint.Align.RIGHT, 60); }
-        return "Total investido: " + money(v[n - 1]);
+        return "Total investido: " + money(v[n - 1]) + (g == null ? "" : (ch < 0 ? ". Perdeu " : ". Valorizou ") + money(Math.abs(ch)) + " desde " + dm(g.getString("desde")));
+    }
+
+    /** Renda: o que os investimentos pagaram na conta, mês a mês. O número grande é a média dos meses completos. */
+    private static String renda(Canvas c, int w, int h, JSONObject x) throws JSONException {
+        JSONArray ms = x.getJSONArray("meses");
+        int all = ms.length(), n = Math.min(all, Math.max(3, (w - 28) / (narrow(w) ? 26 : 27)));
+        if (x.getDouble("total") <= 0 || n == 0) return note(c, w, h, "Nenhum rendimento ainda");
+        boolean avg = !x.isNull("media");
+        String big = money(avg ? x.getDouble("media") : x.getDouble("total"));
+        float y = head(c, w, h, narrow(w) ? "Renda por mês" : avg ? "Renda por mês, em média" : "Renda em 12 meses", big, narrow(w) ? "" : money(x.getDouble("total"), false) + "/ano", IN), bottom = h - 26, col = (w - 28f) / n, bw = Math.min(col - 6, 30);
+        boolean nums = show && col >= 30 && h >= 190;
+        if (nums) y += 8;
+        double max = 1;
+        for (int i = all - n; i < all; i++) max = Math.max(max, ms.getJSONObject(i).getDouble("total"));
+        StringBuilder say = new StringBuilder(avg ? "Renda por mês, em média " : "Renda em 12 meses ").append(big);
+        for (int i = 0; i < n && bottom - y > 12; i++) {
+            JSONObject m = ms.getJSONObject(all - n + i);
+            double v = m.getDouble("total");
+            boolean now = i == n - 1;
+            float cx = 14 + col * (i + 0.5f);
+            column(c, cx - bw / 2, bw, y, bottom, v, max, now ? IN : fade(IN, 0x8C), nums);
+            text(c, month(m.getString("mes")).substring(0, col < 24 ? 1 : 3), cx, h - 10, 11, now ? TEXT : MUTED, now, Paint.Align.CENTER, col);
+            if (i >= n - 3) say.append(". ").append(month(m.getString("mes"))).append(" ").append(money(v));
+        }
+        return say.toString();
     }
 
     private static String carteira(Canvas c, int w, int h, JSONObject x) throws JSONException {
         JSONArray ts = x.getJSONArray("tipos");
         double total = x.getDouble("total");
         if (ts.length() == 0) return note(c, w, h, "Nenhum investimento ainda");
-        text(c, narrow(w) ? "Por tipo" : "Investimentos por tipo", 16, 26, 12, MUTED, false, Paint.Align.LEFT, titleRoom(w));
+        text(c, narrow(w) ? "Categorias" : "Investimentos por categoria", 16, 26, 12, MUTED, false, Paint.Align.LEFT, titleRoom(w));
         float y = 42;
         int n = Math.min(ts.length(), Math.max(1, (int) ((h - 10 - y) / 27)));
         float room = Math.min(40, (h - 10 - y) / n);
         double max = ts.getJSONObject(0).getDouble("total");
-        StringBuilder say = new StringBuilder("Investimentos por tipo");
+        StringBuilder say = new StringBuilder("Investimentos por categoria");
         for (int i = 0; i < n; i++) {
             JSONObject t = ts.getJSONObject(i);
             double v = t.getDouble("total");
             String pct = Math.round(v / total * 100) + "%";
-            row(c, w, y + room * i, room, t.getString("nome"), show && w >= 200 ? money(v) + "  " + pct : pct, (float) (v / max), GOOD);
+            row(c, w, y + room * i, room, t.getString("nome"), show && w >= 200 ? money(v) + "  " + pct : pct, (float) (v / max), t.has("cor") ? Color.parseColor(t.getString("cor")) : GOOD);
             say.append(". ").append(t.getString("nome")).append(" ").append(pct);
         }
         return say.toString();
@@ -261,12 +291,13 @@ public final class FinWidgets {
 
     // ---------- peças ----------
     /** Título, valor grande e um complemento à direita. Devolve onde o resto começa. Os dois botões moram no canto de cima. */
-    private static float head(Canvas c, int w, int h, String title, String big, String side, int color) {
+    private static float head(Canvas c, int w, int h, String title, String big, String side, int color) { return head(c, w, h, title, big, side, color, MUTED); }
+    private static float head(Canvas c, int w, int h, String title, String big, String side, int color, int ink) {
         boolean tall = h >= 150;
         text(c, title, 16, tall ? 26 : 22, 12, MUTED, false, Paint.Align.LEFT, titleRoom(w));
         float bw = Math.min(w - 32 - (side.isEmpty() ? 0 : Math.min(w * 0.38f, measure(side, 13, false) + 12)), 400);
         text(c, big, 16, tall ? 60 : 47, tall ? 28 : 20, color, true, Paint.Align.LEFT, bw);
-        text(c, side, w - 16, tall ? 58 : 46, 13, MUTED, false, Paint.Align.RIGHT, w * 0.36f);
+        text(c, side, w - 16, tall ? 58 : 46, 13, ink, false, Paint.Align.RIGHT, w * 0.36f);
         return tall ? 78 : 58;
     }
     private static void row(Canvas c, int w, float y, float room, String name, String value, float part, int color) { row(c, w, y, room, name, value, part, color, TEXT); }

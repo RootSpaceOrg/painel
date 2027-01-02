@@ -11,6 +11,7 @@
   import FitWeightModal from '../components/FitWeightModal.svelte';
   import FinModes from '../components/FinModes.svelte';
   import TxModal from '../components/TxModal.svelte';
+  import InvModal from '../components/InvModal.svelte';
   import Looks from './Looks.svelte';
   import { paintTheme, savedTheme } from './themes';
 
@@ -29,7 +30,7 @@
   const atual = $derived(ABAS.find(a => a.id === aba)!);
   const card = $derived(atual.cards.find(w => w.id === open));
   const dinheiro = $derived(aba === 'conta' || aba === 'investe');
-  async function vai(a: Aba) { open = null; din.aberta = null; aba = a; await tick(); pagina?.scrollTo(0, 0); }
+  async function vai(a: Aba) { open = null; din.aberta = din.ativo = null; aba = a; await tick(); pagina?.scrollTo(0, 0); }
   $effect(() => { if (fit.linked && (dinheiro || aba === 'aparencia')) abrirFinancas(); });
 
   $effect(() => { const h = titulo; void [aba, largura, !!din.vista]; curto = mini = false; const passa = () => h!.scrollWidth > h!.clientWidth + 1; if (h) tick().then(async () => { curto = passa(); await tick(); mini = passa(); }); });
@@ -41,7 +42,7 @@
 
   // botão voltar do Android: fecha o que estiver aberto, depois volta para a Dieta; true = já tratei
   (window as any).painelVoltar = () => {
-    if (din.aberta) din.aberta = null; else if (fitUi.log) fitUi.log = null; else if (fitUi.weight) fitUi.weight = false; else if (open) open = null; else if (aba !== 'dieta') vai('dieta'); else return false;
+    if (din.aberta) din.aberta = null; else if (din.ativo) din.ativo = null; else if (fitUi.log) fitUi.log = null; else if (fitUi.weight) fitUi.weight = false; else if (open) open = null; else if (aba !== 'dieta') vai('dieta'); else return false;
     return true;
   };
   // atalhos dos widgets da tela inicial
@@ -154,6 +155,7 @@
       {#if card.modos}<div class="fm"><FinModes bind:modo={din.modo} /></div>{/if}
       <div class="fb" class:linha={card.linha}><card.comp expanded {...card.props ?? {}} /></div></div>
   {/if}
+  <InvModal />
   <TxModal />
   {#if fitUi.log}<FitLogModal />{/if}
   {#if fitUi.weight}<FitWeightModal />{/if}

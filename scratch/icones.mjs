@@ -1,0 +1,10 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const src = readFileSync('server/src/financas/icones.ts', 'utf8');
+writeFileSync('server/src/financas/icones2.ts', src.replace("const r = await um(url, max, corta, sinal);", "const t0 = Date.now(); const r = await um(url, max, corta, sinal).catch(e => { (globalThis as any).log?.(url.hostname, `${e.code ?? e.name}:${e.message}`.slice(0, 60) + ' ' + (Date.now() - t0)); throw e; }); (globalThis as any).log?.(url.hostname, r.status + ' ' + r.corpo.length + ' ' + (Date.now() - t0) + (r.para ? ' > ' + r.para.slice(0, 60) : ''));"));
+const { baixar } = await import('../server/src/financas/icones2.ts');
+const { AsyncLocalStorage } = await import('node:async_hooks'); const als = new AsyncLocalStorage();
+globalThis.log = (h, x) => als.getStore()?.push(h + ' ' + x);
+const s = [...src.matchAll(/\['([\w-]+)', '([\w.-]+)', \//g)].map(m => m[2]); let ok = 0;
+const um = async x => { const l = []; await als.run(l, async () => { const t = Date.now(); const r = await baixar(x).then(i => (ok++, `OK ${i.tipo.slice(6)} ${i.b64.length * .75 | 0}`), e => 'FALHOU'); console.log(`${x} ${r} ${Date.now() - t} [${l.join(' ; ')}]`); }); };
+const fila = [...s]; await Promise.all([0, 1, 2, 3].map(async () => { while (fila.length) await um(fila.shift()); }));
+console.log(ok, 'de', s.length); process.exit(0);

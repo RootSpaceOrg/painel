@@ -1,10 +1,10 @@
 // As contas das finanças, puras: recebem o banco inteiro e devolvem o que as telas e o Claude mostram. Testes: server/test/financas.test.ts.
 import { cleanId, shiftDay } from '../../../app/src/lib/fit.ts';
-import type { Ativo, Caixa, Combinado, Devedor, Divida, Estado, Fatura, Futuros, Gasto, Investido, Movimento, Palpite, Parte, Previsao, Previsto, QuemMarcou, TipoMov, VistaFinancas } from '../../../app/src/lib/financas.ts';
+import type { Aporte, Ativo, Caixa, Combinado, Devedor, Divida, Estado, Fatura, FonteRenda, Futuros, Gasto, Investido, Movimento, PagamentoRenda, Palpite, Parte, Previsao, Previsto, QuemMarcou, Renda, TipoMov, VistaFinancas } from '../../../app/src/lib/financas.ts';
 import type { FinDb } from './banco.ts';
-import { corDe } from '../../../app/src/lib/financas.ts';
+import { corDe, corDoTipo, crescimento } from '../../../app/src/lib/financas.ts';
 import { categorias, contem, loja, lojaCrua, palpite } from './categorias.ts';
-import { iconeDe, prontos, proprios } from './icones.ts';
+import { iconeDe, iconeDoAtivo, prontos, proprios } from './icones.ts';
 
 export const r2 = (x: number) => Math.round((x + Number.EPSILON * Math.sign(x)) * 100) / 100;
 const soma = (xs: number[]) => r2(xs.reduce((a, b) => a + b, 0));
@@ -382,7 +382,8 @@ export function tipoAtivo(type: string, sub: string, x: { nome?: string; codigo?
   if (type === 'FIXED_INCOME') return sub === 'TREASURY' || /tesouro/i.test(nome) ? 'tesouro' : sub === 'CDB' ? 'cdb' : ['LCI', 'LCA'].includes(sub) ? 'lci' : ['CRI', 'CRA'].includes(sub) ? 'cri' : 'renda';
   return 'outro';
 }
-export function ativos(db: FinDb, ocultos = false): (Ativo & { oculto: boolean })[] {
+type Guardado = Omit<Ativo, 'icone' | 'pct' | 'valorizou' | 'renda'> & { oculto: boolean }; // o que se sabe do ativo sem olhar o resto da carteira
+export function ativos(db: FinDb, ocultos = false): Guardado[] {
   return de(db, 'inv').map(i => {
     const v = { ...i, ...db[`marca#i:${i.id}`] }, tipo = TIPOS[v.tipo] ? v.tipo : 'outro';
     return {
@@ -391,12 +392,71 @@ export function ativos(db: FinDb, ocultos = false): (Ativo & { oculto: boolean }
     };
   }).filter(a => ocultos || (!a.oculto && a.saldo > 0)).sort((a, b) => b.saldo - a.saldo);
 }
-export function investido(db: FinDb, hoje: string): Investido {
-  const as = ativos(db), total = soma(as.map(a => a.saldo));
-  const tipos = [...new Set(as.map(a => a.tipo))].map(tipo => ({ tipo, nome: TIPOS[tipo], total: soma(as.filter(a => a.tipo === tipo).map(a => a.saldo)) })).sort((a, b) => b.total - a.total);
-  const linha = de(db, 'patr').map(p => ({ data: p.id, total: p.total as number })).filter(p => p.data < hoje).sort((a, b) => a.data.localeCompare(b.data)).slice(-365);
-  if (as.length) linha.push({ data: hoje, total });
-  return { total, tipos, ativos: as.map(({ oculto, ...a }) => a), linha };
+/** Cada ativo num dia: quanto vale, a base (unidades, ou o que foi aplicado na renda fixa, marcada com 1). É o que separa valorização de dinheiro novo. */
+type Retrato = Record<string, [number, number | null, 1?]>;
+const FIXA = ['cdb', 'lci', 'cri', 'renda'];
+export const retrato = (db: FinDb): Retrato => Object.fromEntries(ativos(db, true).map(a => [a.id, a.aplicado && (FIXA.includes(a.tipo) || !a.quantidade) ? [a.saldo, a.aplicado, 1] : [a.saldo, a.quantidade]]));
+/** Quanto um ativo valorizou entre dois dias. O que entrou ou saiu por compra e venda não conta. null = não dá para saber. */
+export function valorizou(antes: Retrato[string] | undefined, depois: Retrato[string] | undefined): number | null {
+  if (!antes || !depois) return 0; // comprado depois ou vendido: só conta enquanto estava na carteira
+  const [s0, b0, aplicado] = antes, [s1, b1] = depois;
+  if (!b0 || !b1 || aplicado !== depois[2]) return null;
+  if (aplicado && b1 >= b0) return s1 - b1 - (s0 - b0); // aplicou mais: o dinheiro novo sai da conta
+  // desdobramento e grupamento mudam a quantidade e quase não mudam o valor: não são compra nem venda
+  if (!aplicado && b0 !== b1 && s0 > 0 && Math.abs(s1 / s0 - 1) < Math.abs(b1 / b0 - 1) / 2) return s1 - s0;
+  return (s1 / b1 - s0 / b0) * Math.min(b0, b1);
+}
+const CODIGO = /\b[A-Z]{4}\d{1,2}\b/;
+const PROVENTO: [RegExp, string][] = [[/\bjs?cp\b|juros s/, 'JCP'], [/dividendo/, 'Dividendo'], [/rend/, 'Rendimento']];
+/** O que caiu na conta nos últimos 12 meses, e de qual investimento veio. */
+function renda(l: Livro, as: Guardado[], hoje: string, icones: string[]): Renda {
+  const mes = hoje.slice(0, 7), meses = Array.from({ length: 12 }, (_, i) => mais(mes, i - 11)), por = new Map<string, FonteRenda>();
+  const itens: PagamentoRenda[] = [];
+  for (const m of l.visiveis) {
+    if (m.tipo !== 'entrada' || m.entrada !== 'rendimentos' || m.data > hoje || m.data.slice(0, 7) < meses[0]) continue;
+    const lido = CODIGO.exec(m.descricao.toUpperCase())?.[0] ?? null;
+    // o banco corta o fim do nome: "TEST1" só vira TEST11 se houver um só na carteira que comece assim
+    const a = lido ? as.find(x => x.codigo === lido) ?? (x => (x.length === 1 ? x[0] : undefined))(as.filter(x => x.codigo?.startsWith(lido))) : undefined;
+    const codigo = a?.codigo ?? lido, id = a?.id ?? codigo ?? 'conta', texto = TEXTO(m.descricao), que = PROVENTO.find(([r]) => r.test(texto))?.[1] ?? 'Rendimento';
+    itens.push({ id: m.id, data: m.data, valor: m.valor, fonte: id, que: codigo ? que : 'Rendimento' });
+    const f = por.get(id) ?? { id, nome: codigo ? a?.nome ?? codigo : 'Conta e poupança', codigo, tipo: a?.tipo ?? (codigo ? (/11$/.test(codigo) && que === 'Rendimento' ? 'fii' : 'acao') : 'conta'), icone: codigo ? iconeDoAtivo(a ?? { codigo }, icones) : null, na_carteira: !!a || !codigo, total: 0, vezes: 0, ultimo: m.data, pct: null };
+    f.total = r2(f.total + m.valor); f.vezes++; por.set(id, f);
+  }
+  for (const f of por.values()) { const a = as.find(x => x.id === f.id); if (a && a.saldo > 0) f.pct = Math.round((f.total / a.saldo) * 1000) / 10; }
+  const noMes = meses.map(x => ({ mes: x, total: soma(itens.filter(i => i.data.slice(0, 7) === x).map(i => i.valor)) }));
+  // a média é dos meses completos que o extrato cobre: o mês em andamento e os anteriores ao começo do extrato puxariam para baixo
+  const inicio = l.movs.at(-1)?.data ?? hoje, cheios = noMes.filter(x => x.mes < mes && `${x.mes}-01` >= `${inicio.slice(0, 7)}-01`);
+  const completos = cheios.length && inicio.slice(8) > '03' && cheios[0].mes === inicio.slice(0, 7) ? cheios.slice(1) : cheios;
+  return { total: soma(itens.map(i => i.valor)), media: completos.length ? r2(soma(completos.map(x => x.total)) / completos.length) : null, meses: noMes, fontes: [...por.values()].sort((a, b) => b.total - a.total), itens };
+}
+/** Dinheiro que foi para investimentos e que voltou, mês a mês, pelo extrato. */
+function aportes(l: Livro, hoje: string): Aporte[] {
+  const mes = hoje.slice(0, 7), ms = l.visiveis.filter(m => m.tipo === 'investimento' && m.data <= hoje);
+  return Array.from({ length: 12 }, (_, i) => mais(mes, i - 11)).map(x => { const d = ms.filter(m => m.data.slice(0, 7) === x); return { mes: x, aplicou: soma(d.filter(m => m.valor < 0).map(m => -m.valor)), resgatou: soma(d.filter(m => m.valor > 0).map(m => m.valor)) }; });
+}
+export function investido(db: FinDb, hoje: string, l: Livro = abrir(db)): Investido {
+  const meus = proprios(db), as = ativos(db), total = soma(as.map(a => a.saldo));
+  const tipos = [...new Set(as.map(a => a.tipo))].map(tipo => { const xs = as.filter(a => a.tipo === tipo); return { tipo, nome: TIPOS[tipo], total: soma(xs.map(a => a.saldo)), quantos: xs.length }; }).sort((a, b) => b.total - a.total);
+  // a linha soma a valorização dia a dia. Antes de o servidor guardar o retrato de cada ativo, ela fica sem valor
+  const fotos = de(db, 'patr').filter(p => p.id < hoje).sort((a, b) => a.id.localeCompare(b.id)).slice(-365), visiveis = new Set(as.map(a => a.id));
+  const pontos = [...fotos.map(p => ({ data: p.id as string, total: p.total as number, ativos: p.ativos as Retrato | undefined })), ...(as.length ? [{ data: hoje, total, ativos: retrato(db) as Retrato | undefined }] : [])];
+  const ganhou = new Map<string, number>(), cegos = new Set<string>();
+  let antes: Retrato | undefined, soma1 = 0, desde: string | null = null;
+  const linha = pontos.map(p => {
+    if (!p.ativos) return { data: p.data, total: p.total, valorizou: null };
+    if (!antes) desde = p.data;
+    else for (const id of visiveis) { const g = valorizou(antes[id], p.ativos[id]); if (g === null) cegos.add(id); else if (g) { soma1 += g; ganhou.set(id, (ganhou.get(id) ?? 0) + g); } }
+    antes = p.ativos;
+    return { data: p.data, total: p.total, valorizou: r2(soma1) };
+  });
+  const com = as.filter(a => a.aplicado && a.rendeu !== null), aplicado = soma(com.map(a => a.aplicado!)), rendeu = soma(com.map(a => a.rendeu!));
+  const r = renda(l, as, hoje, meus), rendeDe = new Map(r.fontes.map(f => [f.id, f.total]));
+  return {
+    total, tipos, linha,
+    ativos: as.map(({ oculto, ...a }) => ({ ...a, icone: iconeDoAtivo(a, meus), pct: total ? Math.round((a.saldo / total) * 1000) / 10 : 0, valorizou: desde && desde < hoje && !cegos.has(a.id) ? r2(ganhou.get(a.id) ?? 0) : null, renda: rendeDe.get(a.id) ?? 0 })),
+    desde, cegos: cegos.size, compra: com.length ? { aplicado, rendeu, pct: Math.round((rendeu / aplicado) * 1000) / 10, quantos: com.length, sem: as.length - com.length } : null,
+    renda: r, aportes: aportes(l, hoje),
+  };
 }
 
 /** Papéis que pagaram provento no último ano e não estão na carteira: vendidos depois, ou que o banco não está mandando. */
@@ -432,7 +492,7 @@ export function vista(db: FinDb, hoje: string, estado: Estado, pedido = ''): Vis
     movimentos: l.visiveis.filter(m => m.data.slice(0, 7) === mes && m.data <= hoje && m.tipo !== 'pagamento').slice(0, 400),
     ultimos: l.visiveis.filter(m => m.data <= hoje && m.tipo !== 'pagamento').slice(0, 10),
     devidas: l.visiveis.filter(m => m.falta > 0 && m.data <= hoje && m.data.slice(0, 7) !== mes).slice(0, 200),
-    categorias: categorias(db), investido: investido(db, hoje), acessos: [],
+    categorias: categorias(db), investido: investido(db, hoje, l), acessos: [],
   };
 }
 /** Só o que cabe nos widgets da tela inicial. */
@@ -447,6 +507,10 @@ export function resumo(v: VistaFinancas) {
     previsto: { entra: v.previsto.entra, sai: v.previsto.sai, sai_outros: v.previsto.sai_outros, sem_data: soma(v.previsto.sem_data.map(x => x.valor)), meses: v.previsto.meses.slice(0, 8).map(({ mes, entra, sai, sai_outros }) => ({ mes, entra, sai, sai_outros })) },
     receber: { total: v.receber.total, pessoas: v.receber.pessoas.slice(0, 6).map(p => ({ quem: p.quem, falta: p.falta })), palpites: v.receber.palpites.length },
     extrato: v.ultimos.slice(0, 8).map(m => ({ data: m.data, nome: m.nome, valor: m.valor, neutro: ['interna', 'investimento'].includes(m.tipo) })),
-    investido: { total: v.investido.total, tipos: v.investido.tipos.map(({ nome, total }) => ({ nome, total })), linha: v.investido.linha.slice(-90) },
+    investido: {
+      total: v.investido.total, tipos: v.investido.tipos.map(({ tipo, nome, total }) => ({ nome, total, cor: corDoTipo(tipo) })), linha: v.investido.linha.slice(-90).map(({ data, total }) => ({ data, total })),
+      renda: { total: v.investido.renda.total, media: v.investido.renda.media, meses: v.investido.renda.meses }, compra: v.investido.compra && { rendeu: v.investido.compra.rendeu, pct: v.investido.compra.pct },
+      ganho: crescimento(v.investido.linha.slice(-90), ''), // só preço; null enquanto não há dois dias para comparar
+    },
   };
 }

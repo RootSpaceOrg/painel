@@ -1,0 +1,84 @@
+# Ramo descartável: monta o app com uma assinatura jogada fora e olha o resultado, com dados inventados. Nunca entra na develop nem na main.
+name: Teste Android
+on:
+  push:
+    branches: [scratch/teste-android]
+permissions:
+  contents: write # só para devolver as fotos num ramo descartável
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { VITE_API: 'http://localhost:8787' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Checar
+        continue-on-error: true
+        run: |
+          mkdir -p fotos; exec > >(tee fotos/checar.log) 2>&1
+          (cd server && npm ci --no-audit --no-fund >/dev/null && npm run check && npm test 2>&1 | grep -E '^not ok|^# |Error' | head -40)
+          (cd app && npm ci --no-audit --no-fund >/dev/null && npm run check; node scripts/util.check.ts; node scripts/fit.check.ts; npm run build | tail -3)
+      - name: APK
+        run: |
+          exec > >(tee fotos/apk.log) 2>&1
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          python3 scratch/remendo.py . novo
+          (cd app && npm run build:celular | tail -3)
+          CI= node android/build.mjs
+          git worktree add -q --detach /tmp/velho origin/main
+          python3 scratch/remendo.py /tmp/velho velho
+          mkdir -p /tmp/velho/segredos && cp segredos/* /tmp/velho/segredos/
+          (cd /tmp/velho/app && npm ci --no-audit --no-fund > /dev/null && npm run build:celular | tail -3)
+          node /tmp/velho/android/build.mjs
+          (cd /tmp/velho/app && npm run build | tail -2)
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging android/build/painel.apk | head -3
+      - name: Telas no Chrome
+        continue-on-error: true
+        run: |
+          exec > >(tee fotos/chrome.log) 2>&1
+          cd server; node --import ../scratch/data.mjs src/dev.ts & SRV=$!; cd ..; sleep 3
+          node --import ./scratch/data.mjs scratch/semear.mjs
+          (cd android/build/www && python3 -m http.server 8099 > /dev/null 2>&1 &)
+          google-chrome --headless=new --no-sandbox --user-data-dir=/tmp/perfil --remote-debugging-port=9333 --window-size=412,915 --hide-scrollbars about:blank > /dev/null 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:9333/json > /dev/null && break; sleep 1; done
+          timeout 480 node scratch/telas.mjs 9333
+          (cd app/dist && python3 -m http.server 8098 > /dev/null 2>&1 &)
+          timeout 160 node scratch/mesa.mjs 9333
+          (cd /tmp/velho/app/dist && python3 -m http.server 8097 > /dev/null 2>&1 &)
+          sleep 1; timeout 240 node scratch/vidro.mjs 9333 || echo VIDRO FALHOU
+          kill $SRV; cd server; VAZIO=1 node --import ../scratch/data.mjs src/dev.ts & SRV=$!; cd ..; sleep 3
+          timeout 60 node scratch/vazio.mjs 9333; kill $SRV
+      - name: Fotos do Chrome
+        run: |
+          rm -rf /tmp/fc && cp -r fotos /tmp/fc && cd /tmp/fc && git init -q -b scratch/fotos && git add -A
+          git -c user.name=teste -c user.email=teste@example.invalid commit -q -m fotos-chrome
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" scratch/fotos
+      - name: Emulador
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          exec > >(tee fotos/emulador.log) 2>&1
+          (cd server && nohup node --import ../scratch/data.mjs src/dev.ts > /dev/null 2>&1 &)
+          sleep 2; node --import ./scratch/data.mjs scratch/semear.mjs
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          B="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-34;google_apis;x86_64"
+          for t in 1 2 3; do (yes || true) | "$B/sdkmanager" emulator platform-tools "$IMG" > /dev/null; [ -f "$ANDROID_HOME/system-images/android-34/google_apis/x86_64/system.img" ] && break; sleep 5; done
+          echo no | "$B/avdmanager" create avd -n t -k "$IMG" -d pixel_6 > /dev/null
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > fotos/emu.log 2>&1 &
+          timeout 90 adb wait-for-device || { tail -20 fotos/emu.log; exit 1; }
+          until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done
+          adb root; sleep 3; adb wait-for-device; adb reverse tcp:8787 tcp:8787
+          bash scratch/emulador.sh
+      - if: always()
+        run: |
+          cd fotos && git init -q -b scratch/fotos && git add -A
+          git -c user.name=teste -c user.email=teste@example.invalid commit -q -m fotos
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" scratch/fotos
