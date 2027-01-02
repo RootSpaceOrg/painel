@@ -26,6 +26,6 @@
 <style>
   .w { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
   .big { display: flex; flex-direction: column; }
-  .n { font-size: 30px; font-weight: 300; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+  .n { font-size: 30px; font-weight: 600; font-variant-numeric: normal; line-height: 1.1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
   .s { font-size: 12px; color: var(--muted); }
 </style>

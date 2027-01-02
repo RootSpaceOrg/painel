@@ -53,7 +53,7 @@
 <style>
   .w { height: 100%; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
   .big { display: flex; flex-direction: column; }
-  .n { font-size: 32px; font-weight: 300; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+  .n { font-size: 32px; font-weight: 600; font-variant-numeric: normal; line-height: 1.1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
   .x .n { font-size: 46px; }
   .s { font-size: 12px; color: var(--muted); }
   .plot { flex: 1; min-height: 110px; max-height: 460px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 5px 8px; }

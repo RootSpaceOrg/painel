@@ -93,15 +93,16 @@
 
 <style>
   .overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(3, 8, 10, 0.62); animation: fade 0.15s; }
-  .panel { width: min(460px, 100%); max-height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; background: var(--sheet); outline: none; animation: sobe 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
+  .panel { width: min(460px, 100%); max-height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; background: var(--card, var(--sheet)); outline: none; animation: sobe 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
   header { display: flex; align-items: center; gap: 12px; padding: 16px 12px 8px 18px; }
-  .ic { zoom: 1.45; }
-  .nome { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; }
+  .ic { --ic: 32px; --ic-r: 10px; }
+  :global(.dentro) .ic { --ic: 44px; --ic-r: 50%; }
+  .nome { flex: 1; min-width: 0; letter-spacing: -0.02em; font-size: 17px; font-weight: 600; }
   .icon { width: 44px; height: 44px; }
   .icon :global(svg) { width: 20px; height: 20px; }
   .corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 18px 14px; display: flex; flex-direction: column; gap: 14px; }
   .corpo > div:first-child { display: flex; flex-direction: column; gap: 3px; }
-  .n { font-size: 32px; font-weight: 300; letter-spacing: -0.05em; line-height: 1.2; overflow-wrap: anywhere; }
+  .n { font-size: 32px; font-weight: 600; font-variant-numeric: normal; letter-spacing: -0.05em; line-height: 1.2; overflow-wrap: anywhere; }
   .in { color: var(--entra); }
   .out { color: var(--sai); }
   .s { font-size: 12.5px; color: var(--muted); }

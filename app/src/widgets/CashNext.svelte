@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Minha conta · Futuros: o dinheiro que já se sabe que vai entrar (o que os outros devem) e sair (faturas e Pix agendado), mês a mês. Tocar em um mês mostra de onde vem.
+  // Minha conta · Futuros: o dinheiro que já se sabe que vai entrar (o que os outros devem) e sair (faturas e Pix agendado), mês a mês. O que sai separa a sua parte da parte das outras pessoas. Tocar em um mês mostra de onde vem.
   import FinGate from '../components/FinGate.svelte';
   import TxIcon from '../components/TxIcon.svelte';
   import TxLine from '../components/TxLine.svelte';
@@ -14,13 +14,14 @@
   const entram = $derived(m?.itens.filter(i => i.tipo === 'entra') ?? []), saem = $derived(m?.itens.filter(i => i.tipo === 'sai') ?? []);
   const parcelas = $derived(m ? (din.vista?.futuros.itens ?? []).filter(x => x.cartao && x.fatura === m.mes) : []);
   const corta = <T,>(xs: T[], n: number) => (expanded ? xs : xs.slice(0, n));
+  const deOutros = (x: { sai_outros?: number }) => x.sai_outros ?? 0; // o que sai da conta, mas é de outras pessoas
   const semData = $derived(p?.sem_data ?? []), totalSem = $derived(semData.reduce((a, x) => a + x.valor, 0));
 </script>
 
 {#snippet linha(i: Previsao)}
   {#snippet dentro()}
     <TxIcon icone={i.icone} categoria={i.categoria} tipo={i.id ? 'gasto' : 'fatura'} />
-    <span class="main"><span class="quebra">{i.quem ?? i.nome}</span><span class="s quebra">{[i.quem ? i.nome : i.data ? (i.id ? diaMes(i.data) : `vence ${diaMes(i.data)}`) : '', i.atrasada ? 'atrasado' : ''].filter(Boolean).join(' · ')}</span></span>
+    <span class="main"><span class="quebra">{i.quem ?? i.nome}</span><span class="s quebra">{[i.quem ? i.nome : i.data ? (i.id ? diaMes(i.data) : `vence ${diaMes(i.data)}`) : '', i.tipo === 'sai' && i.outros > 0 ? `${rs(i.outros)} de outras pessoas` : '', i.atrasada ? 'atrasado' : ''].filter(Boolean).join(' · ')}</span></span>
     <b class="mono" class:in={i.tipo === 'entra'} class:out={i.tipo === 'sai'}>{i.tipo === 'entra' ? '+' : ''}{rs(i.valor)}</b>
   {/snippet}
   {#if i.id}<button class="t" onclick={() => (din.aberta = i.id)}>{@render dentro()}</button>{:else}<div class="t">{@render dentro()}</div>{/if}
@@ -33,17 +34,19 @@
         <div><span class="k"><i class="bin"></i>Vai entrar</span><b class="mono in">{rs(p.entra)}</b></div>
         <div><span class="k"><i class="bout"></i>Vai sair</span><b class="mono out">{rs(p.sai)}</b></div>
       </div>
+      {#if deOutros(p) > 0}<div class="par"><span class="k"><i class="bout"></i>Sua parte <b class="mono">{rs(p.sai - deOutros(p))}</b></span><span class="k"><i class="bot"></i>De outras pessoas <b class="mono">{rs(deOutros(p))}</b></span></div>{/if}
       {#if ms.length}
         <div class="bars" role="group" aria-label="Meses">
           {#each ms as x (x.mes)}
-            <button class="m" class:on={x.mes === m?.mes} aria-pressed={x.mes === m?.mes} aria-label="{mesLongo(x.mes)}: entra {rs(x.entra, false)}, sai {rs(x.sai, false)}" onclick={() => (escolhido = x.mes)}>
-              <span class="p"><i class="bin" style="height:{(x.entra / maior) * 100}%"></i><i class="bout" style="height:{(x.sai / maior) * 100}%"></i></span><span class="l">{mesCurto(x.mes).slice(0, 3)}</span></button>
+            <button class="m" class:on={x.mes === m?.mes} aria-pressed={x.mes === m?.mes} aria-label="{mesLongo(x.mes)}: entra {rs(x.entra, false)}, sai {rs(x.sai, false)}, {rs(x.sai - deOutros(x), false)} seus" onclick={() => (escolhido = x.mes)}>
+              <span class="p"><i class="bin" style="height:{(x.entra / maior) * 100}%"></i><i class="pilha" style="height:{(x.sai / maior) * 100}%"><u class="bot" style="flex:{deOutros(x)}"></u><u class="bout" style="flex:{x.sai - deOutros(x)}"></u></i></span><span class="l">{mesCurto(x.mes).slice(0, 3)}</span></button>
           {/each}
         </div>
       {/if}
       {#if m}
         <div class="det">
           <div class="cab"><span class="mes">{mesLongo(m.mes)}</span><span class="mono">{#if m.entra}<b class="in">+{rs(m.entra)}</b>{/if} {#if m.sai}<b class="out">−{rs(m.sai)}</b>{/if}</span></div>
+          {#if deOutros(m) > 0}<span class="s">Do que sai, {rs(m.sai - deOutros(m))} {m.sai - deOutros(m) === 1 ? 'é seu' : 'são seus'} e {rs(deOutros(m))} de outras pessoas.</span>{/if}
           {#each corta(entram, 4) as i, n (n)}{@render linha(i)}{/each}
           {#if entram.length > 4 && !expanded}<span class="s">e mais {entram.length - 4} a receber</span>{/if}
           {#each corta(saem, 4) as i, n (n)}{@render linha(i)}{/each}
@@ -71,6 +74,11 @@
   .k i { width: 9px; height: 9px; border-radius: 3px; }
   .bin { background: var(--entra); }
   .bout { background: var(--sai); }
+  .bot { background: color-mix(in srgb, var(--sai) 38%, transparent); } /* mesma cor do que sai, mais apagada */
+  .par { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: -4px; }
+  .par b { color: var(--text); }
+  .pilha { display: flex; flex-direction: column; overflow: hidden; }
+  .pilha u { min-height: 0; }
   .in { color: var(--entra); }
   .out { color: var(--sai); }
   .s { font-size: 12px; color: var(--muted); }
@@ -91,4 +99,6 @@
   .t b { font-size: 13.5px; }
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .sub { padding-top: 8px; }
+  :global(.dentro) .p { border-bottom: 0; }
+  :global(.dentro) .p i { border-radius: 7px; }
 </style>

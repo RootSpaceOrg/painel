@@ -166,14 +166,15 @@ public final class FinWidgets {
     /** Futuros: o que já se sabe que vai entrar (o que os outros devem) e sair (faturas e Pix agendado), mês a mês. */
     private static String futuros(Canvas c, int w, int h, JSONObject x) throws JSONException {
         JSONArray ms = x.getJSONArray("meses");
-        double in = x.getDouble("entra"), out = x.getDouble("sai"), later = x.getDouble("sem_data"), max = 1;
+        double in = x.getDouble("entra"), out = x.getDouble("sai"), others = x.optDouble("sai_outros", 0), later = x.getDouble("sem_data"), max = 1;
         boolean thin = narrow(w), tall = h >= 150;
-        String say = "Vai entrar " + money(in) + " e sair " + money(out);
+        String say = "Vai entrar " + money(in) + " e sair " + money(out) + (others > 0 ? ", sendo " + money(out - others) + " seus e " + money(others) + " de outras pessoas" : "");
         text(c, thin ? "Futuros" : "Futuros: entra e sai", 16, tall ? 26 : 22, 12, MUTED, false, Paint.Align.LEFT, titleRoom(w));
         float half = (w - 32) / 2f, y = tall ? 52 : 44;
         if (thin) { text(c, "+ " + money(in), 16, y, 16, IN, true, Paint.Align.LEFT, w - 32); text(c, "− " + money(out), 16, y + 21, 16, OUT, true, Paint.Align.LEFT, w - 32); y += 21; }
         else { text(c, "+ " + money(in), 16, y, tall ? 21 : 18, IN, true, Paint.Align.LEFT, half - 6); text(c, "− " + money(out), w - 16, y, tall ? 21 : 18, OUT, true, Paint.Align.RIGHT, half - 6); }
-        if (later > 0 && h >= 170 && !thin) { text(c, "Sem data combinada: " + money(later), 16, y + 19, 12, MUTED, false, Paint.Align.LEFT, w - 32); y += 19; }
+        if (others > 0 && h >= 150 && !thin) { label(c, "Sua parte " + money(out - others), 16, y + 20, OUT, half); label(c, "De outros " + money(others), 16 + half, y + 20, fade(OUT, 0x73), half); y += 20; }
+        if (later > 0 && h >= (others > 0 ? 200 : 170) && !thin) { text(c, "Sem data combinada: " + money(later), 16, y + 19, 12, MUTED, false, Paint.Align.LEFT, w - 32); y += 19; }
         int n = Math.min(ms.length(), Math.max(2, (w - 28) / (thin ? 34 : 48)));
         if (n == 0) { text(c, thin ? "Nada marcado" : "Nada marcado para entrar ou sair", 16, y + 24, 13, MUTED, false, Paint.Align.LEFT, w - 32); return "Nada marcado para entrar ou sair"; }
         for (int i = 0; i < n; i++) max = Math.max(max, Math.max(ms.getJSONObject(i).getDouble("entra"), ms.getJSONObject(i).getDouble("sai")));
@@ -184,7 +185,9 @@ public final class FinWidgets {
             float cx = 14 + col * (i + 0.5f);
             if (bottom - top > 10) {
                 column(c, cx - bw - 1, bw, top, bottom, m.getDouble("entra"), max, IN, nums);
-                column(c, cx + 1, bw, top, bottom, m.getDouble("sai"), max, OUT, nums);
+                double all = m.getDouble("sai"), part = m.optDouble("sai_outros", 0);
+                column(c, cx + 1, bw, top, bottom, all, max, part > 0 ? fade(OUT, 0x73) : OUT, nums); // a parte dos outros em cima, mais apagada
+                if (part > 0) column(c, cx + 1, bw, top, bottom, all - part, max, OUT, false);
                 text(c, month(m.getString("mes")).substring(0, 3), cx, h - 10, 11, i == 0 ? TEXT : MUTED, i == 0, Paint.Align.CENTER, col);
             }
             say += ". " + month(m.getString("mes")) + ": entra " + money(m.getDouble("entra")) + ", sai " + money(m.getDouble("sai"));

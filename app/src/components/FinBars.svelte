@@ -1,5 +1,7 @@
 <script lang="ts">
-  // Gastos por categoria em barras, no modo escolhido. Tocar na categoria abre as transações que somam o número dela.
+  // Gastos por categoria, no modo escolhido: barras no computador, rosca e lista no app do celular. Tocar na categoria abre as transações que somam o número dela.
+  import { getContext } from 'svelte';
+  import Rosca from './Rosca.svelte';
   import TxIcon from './TxIcon.svelte';
   import TxLine from './TxLine.svelte';
   import { din, rs } from '../lib/financas.svelte';
@@ -15,17 +17,21 @@
   const delta = (g: { v: number; antes: number }) => (g.antes > 20 ? Math.round((g.v / g.antes - 1) * 100) : 0);
   const muda = (g: { v: number; antes: number }) => Math.abs(delta(g)) >= 10;
   let aberta = $state<string | null>(null);
+  const dentro = getContext('dentro') === true, soma = $derived(todas.reduce((a, g) => a + g.v, 0) || 1);
+  const fracao = (v: number) => ((v / soma) * 100 < 1 ? 'menos de 1%' : `${Math.round((v / soma) * 100)}%`);
 </script>
 
+{#snippet seta(g: (typeof todas)[number])}{delta(g) > 0 ? '▲' : '▼'} {Math.min(999, Math.abs(delta(g)))}%{/snippet}
 {#snippet linha(g: (typeof todas)[number])}
   <TxIcon categoria={g.id} />
-  <span class="quebra" class:muted={!g.id}>{g.nome}</span>
-  <span class="d">{#if muda(g)}{delta(g) > 0 ? '▲' : '▼'} {Math.min(999, Math.abs(delta(g)))}%{/if}</span>
+  <span class="nm"><span class="quebra" class:muted={!g.id}>{g.nome}</span>{#if dentro}<span class="s">{fracao(g.v)}{#if muda(g)}{' · '}{@render seta(g)}{/if}</span>{/if}</span>
+  <span class="d">{#if muda(g) && !dentro}{@render seta(g)}{/if}</span>
   <b class="mono">{rs(g.v)}</b>
   {#if ms.length}<span class="seta" class:vira={aberta === g.id} aria-hidden="true">›</span>{/if}
-  <span class="bar"><i style="width:{(g.v / max) * 100}%;background:{corDe(g.id)}"></i></span>
+  {#if !dentro}<span class="bar"><i style="width:{(g.v / max) * 100}%;background:{corDe(g.id)}"></i></span>{/if}
 {/snippet}
 
+{#if dentro && todas.length > 1}<Rosca partes={todas.map(g => ({ nome: g.nome, v: g.v, cor: corDe(g.id) }))} />{/if}
 <ul class:x={expanded}>
   {#each lista as g (g.id)}
     <li>{#if ms.length}<button class="g" aria-expanded={aberta === g.id} onclick={() => (aberta = aberta === g.id ? null : g.id)}>{@render linha(g)}</button>
@@ -41,6 +47,9 @@
 <style>
   ul { flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .g { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 5px 9px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 13.5px; text-align: left; }
+  .nm { min-width: 0; display: flex; flex-direction: column; }
+  .nm .quebra { hyphens: auto; }
+  :global(.dentro) .g { min-height: 44px; column-gap: 12px; font-size: 14.5px; }
   .x .g { font-size: 15px; }
   .seta { width: 8px; font-size: 16px; line-height: 1; text-align: center; color: var(--muted); transition: transform 0.15s; }
   .vira { transform: rotate(90deg); }

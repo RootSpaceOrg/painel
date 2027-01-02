@@ -87,7 +87,7 @@
 <style>
   .plan { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
   .head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12px; }
-  .v { font-size: 32px; font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
+  .v { font-size: 32px; font-weight: 600; font-variant-numeric: normal; line-height: 1; letter-spacing: -0.03em; }
   .x .v { font-size: 56px; }
   .macs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .x .macs { max-width: 480px; }

@@ -68,6 +68,7 @@ public final class Widgets {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         Glass.paint(cv, c, id, w, h);
         colors(Theme.of(c));
+        letra(c);
         android.content.SharedPreferences s = c.getSharedPreferences("painel", Context.MODE_PRIVATE);
         boolean fin = FinWidgets.is(kind), values = fin && values(c);
         String say = fin ? FinWidgets.paint(cv, w, h, kind, !s.getString("chaveFin", "").isEmpty(), s.getString("resumoFin", null), values) : paint(cv, w, h, kind, s.getString("resumo", null));
@@ -298,13 +299,17 @@ public final class Widgets {
         Paint p = font(size, bold);
         p.setColor(color); p.setTextAlign(a);
         float w = p.measureText(s);
-        if (w > max) p.setTextSize(size * max / w);
+        if (w > max) p.setTextSize(p.getTextSize() * max / w);
         c.drawText(s, x, y, p);
     }
+    private static Typeface SORA, SORA_BOLD; // a letra do app
+    static void letra(Context c) { if (SORA == null) { SORA = Typeface.createFromAsset(c.getAssets(), "fontes/sora-400.ttf"); SORA_BOLD = Typeface.createFromAsset(c.getAssets(), "fontes/sora-600.ttf"); } }
     static Paint font(float size, boolean bold) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setTextSize(size);
-        p.setTypeface(Typeface.create("sans-serif-medium", bold ? Typeface.BOLD : Typeface.NORMAL));
+        p.setTextSize(size * 0.93f); // a Sora é mais larga que a letra que os tamanhos supõem
+        p.setTypeface(bold ? SORA_BOLD : SORA);
+        p.setLetterSpacing(-0.01f);
+        p.setFontFeatureSettings("tnum");
         return p;
     }
     static final Locale BR = new Locale("pt", "BR");

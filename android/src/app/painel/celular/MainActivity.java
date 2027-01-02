@@ -22,14 +22,14 @@ public class MainActivity extends Activity {
     private WebView web;
     private String open; // atalho pedido por um widget antes de a tela ficar pronta
     private boolean ready;
-    private java.util.function.Consumer<Boolean> blur;
+    private static final int FUNDO = 0xFF060607; // o preto de dentro do app (Mobile.svelte)
     private static MainActivity now;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(0); // o papel de parede aparece por trás (styles.xml)
+        web.setBackgroundColor(FUNDO);
         web.getSettings().setTextZoom(Math.min(130, Math.round(getResources().getConfiguration().fontScale * 100)));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (!HOST.equals(u.getHost())) return null;
-                String path = u.getPath().substring(1), type = path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css" : "text/html";
+                String path = u.getPath().substring(1), type = path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css" : path.endsWith(".woff2") ? "font/woff2" : "text/html";
                 try { return new WebResourceResponse(type, "utf-8", getAssets().open(path)); }
                 catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Nao existe", null, null); }
             }
@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
         });
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         setContentView(web);
-        glass();
+        ((android.view.View) web.getParent()).setBackgroundColor(FUNDO); // atrás das barras do sistema
         open = getIntent().getStringExtra("abrir");
         Glass.place(this, getIntent());
         web.loadUrl("https://" + HOST + "/mobile.html");
@@ -66,19 +66,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onNewIntent(Intent i) { super.onNewIntent(i); open = i.getStringExtra("abrir"); Glass.place(this, i); runShortcut(); }
-
-    /** Papel de parede desfocado e escurecido por igual. Sem desfoque (Android antigo, economia de bateria), escurece mais. */
-    private void glass() {
-        android.view.View back = (android.view.View) web.getParent();
-        back.setBackgroundColor(0xB3101012);
-        if (Build.VERSION.SDK_INT < 31) return;
-        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
-        android.view.WindowManager.LayoutParams p = getWindow().getAttributes();
-        p.setBlurBehindRadius(70);
-        getWindow().setAttributes(p);
-        blur = on -> back.setBackgroundColor(on ? 0x8C101012 : 0xB3101012);
-        getWindowManager().addCrossWindowBlurEnabledListener(blur);
-    }
 
     // o desfoque dos widgets lê o papel de parede: primeiro fotos (janela do Android), depois arquivos (tela de ajustes)
     private void askFiles() { if (!Glass.files()) settings(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION); }
@@ -105,7 +92,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onResume() { super.onResume(); web.onResume(); now = this; Update.look(this); tell("painelVidro", Glass.state(this)); tell("painelCores"); }
-    @Override protected void onDestroy() { if (now == this) now = null; if (blur != null) getWindowManager().removeCrossWindowBlurEnabledListener(blur); super.onDestroy(); }
+    @Override protected void onDestroy() { if (now == this) now = null; super.onDestroy(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); Sync.now(this); } // saiu do app: os widgets acompanham
 
     @SuppressWarnings("deprecation")
