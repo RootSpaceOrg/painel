@@ -5,7 +5,7 @@ import type { Movimento } from '../../../app/src/lib/financas.ts';
 import { cleanId } from '../../../app/src/lib/fit.ts';
 import { date, Invalid, num } from '../validate.ts';
 import type { FinStore } from './banco.ts';
-import { abrir, ativos, caixa, de, deles, futuros, gastos, investido, meu, porPessoa, r2, receber, TIPOS_ATIVO, vista } from './contas.ts';
+import { abrir, ativos, caixa, de, deles, futuros, gastos, investido, meu, pagaramSemEstar, porPessoa, r2, receber, TIPOS_ATIVO, vista } from './contas.ts';
 import { categorias } from './categorias.ts';
 import * as M from './mudar.ts';
 import { salvarIcone, semIcone } from './icones.ts';
@@ -158,8 +158,8 @@ export const FIN_TOOLS: Tool[] = [
   { name: 'apagar_regra', title: 'Apagar regra', annotations: destroy, inputSchema: obj({ id: S('id (ver_categorias)'), pedido_da_pessoa: PEDIDO }, ['id']), description: 'Apaga uma regra por loja.' + DESFAZ, run: async (a, c) => feito(await M.apagarRegra(c.store, por(a), a.id)) },
   {
     name: 'ver_investimentos', title: 'Ver investimentos', annotations: read, inputSchema: obj({ excluidos: B('Inclui os excluídos') }),
-    description: 'Cada investimento com tipo, saldo, quanto foi aplicado, emissão, vencimento, taxa e emissor quando o banco informa; total por tipo e a evolução do total. Campo que falta = o banco não informou: não invente.',
-    async run(a, c) { const { db, atualizado } = await estadoDe(c), { linha, ativos: as, ...r } = investido(db, today()); return { atualizado, ...r, ativos: a.excluidos ? ativos(db, true) : as, evolucao: linha.filter((_, i) => i % Math.ceil(linha.length / 60) === 0 || i === linha.length - 1) }; },
+    description: 'Cada investimento com tipo, saldo, quanto foi aplicado, emissão, vencimento, taxa e emissor quando o banco informa; total por tipo e a evolução do total. Campo que falta = o banco não informou: não invente. Em conferencia, o que pode faltar: o que o banco deu como encerrado (vendido ou transferido), o que ele não liberou (recursos e avisos) e papéis que pagaram provento no último ano e não estão na carteira, o que não prova que a pessoa ainda os tem.',
+    async run(a, c) { const { db, atualizado } = await estadoDe(c), { linha, ativos: as, ...r } = investido(db, today()); return { atualizado, ...r, ativos: a.excluidos ? ativos(db, true) : as, evolucao: linha.filter((_, i) => i % Math.ceil(linha.length / 60) === 0 || i === linha.length - 1), conferencia: { ...(db.estado?.carteira ?? {}), pagaram_e_nao_estao: pagaramSemEstar(db, today()) } }; },
   },
   {
     name: 'salvar_investimento', title: 'Incluir ou editar investimento', annotations: write, description: 'Sem id, inclui um que o banco não mostra (outra corretora, por exemplo). Com id, corrige; null volta ao que o banco disse. Não compra nem vende nada.' + DESFAZ,

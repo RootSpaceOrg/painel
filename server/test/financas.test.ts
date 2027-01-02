@@ -7,7 +7,7 @@ import { hashPhrase } from '../src/auth.ts';
 import { memoryStore } from '../src/store.ts';
 import { cached, memoryFinStore, type FinDb } from '../src/financas/banco.ts';
 import { loja, palpite } from '../src/financas/categorias.ts';
-import { abrir, caixa, gastos, resumo, tipoAtivo, vista } from '../src/financas/contas.ts';
+import { abrir, caixa, gastos, pagaramSemEstar, resumo, tipoAtivo, vista } from '../src/financas/contas.ts';
 import { exemplo } from '../src/financas/exemplo.ts';
 import { baixar, candidatos, completar, dominio, iconeDe, publico, salvarIcone, tipoDeImagem } from '../src/financas/icones.ts';
 import { contado, corDe, daCategoria, noModo } from '../../app/src/lib/financas.ts';
@@ -22,7 +22,7 @@ const CPF = '123.456.789-09', OUTRO = '987.654.321-00';
 const chave = async () => ({ clientId: 'id-de-teste', clientSecret: 'segredo-de-teste', itemIds: ['item1'] });
 
 /** Uma Pluggy de mentira: o mesmo formato da documentação, com o que o teste mandar. */
-function pluggy(o: { tx: Record<string, any[]>; bills?: any[]; inv?: any[]; status?: string; contas?: any[]; pagina?: number }) {
+function pluggy(o: { tx: Record<string, any[]>; bills?: any[]; inv?: any[]; status?: string; contas?: any[]; pagina?: number; item?: object; recursos?: any[] }) {
   const pedidos: string[] = [];
   const contas = o.contas ?? [
     { id: 'cc', type: 'BANK', subtype: 'CHECKING_ACCOUNT', name: 'Conta', number: '0001/12345-0', balance: 1000, taxNumber: CPF },
@@ -33,10 +33,14 @@ function pluggy(o: { tx: Record<string, any[]>; bills?: any[]; inv?: any[]; stat
     pedidos.push(`${init.method ?? 'GET'} ${u.pathname}`);
     if (u.pathname === '/auth') return ok({ apiKey: 'k' });
     assert.equal(init.headers['x-api-key'], 'k');
-    if (u.pathname.startsWith('/items/')) return ok({ status: o.status ?? 'UPDATED', consentExpiresAt: '2027-12-01T00:00:00.000Z' });
+    if (u.pathname.endsWith('/resources')) return o.recursos ? ok({ results: o.recursos, totalPages: 1 }) : new Response('{}', { status: 404 });
+    if (u.pathname.startsWith('/items/')) return ok({ ...o.item, status: o.status ?? 'UPDATED', consentExpiresAt: '2027-12-01T00:00:00.000Z' });
     if (u.pathname === '/accounts') return ok({ results: contas, totalPages: 1 });
     if (u.pathname === '/bills') return ok({ results: o.bills ?? [], totalPages: 1 });
-    if (u.pathname === '/v2/investments') return ok({ results: o.inv ?? [], next: null });
+    if (u.pathname === '/v2/investments') { // o cursor de verdade é opaco e pode trazer sinais que o endereço interpreta
+      const inv = o.inv ?? [], n = o.pagina ?? 500, at = u.searchParams.has('after') ? Number(/^c\+(\d+)==$/.exec(u.searchParams.get('after')!)![1]) : 0;
+      return ok({ results: inv.slice(at, at + n), next: inv.length > at + n ? `?itemId=x&after=c+${at + n}==` : null });
+    }
     const all = o.tx[u.searchParams.get('accountId')!] ?? [], n = o.pagina ?? 500, at = Number(u.searchParams.get('after') ?? 0);
     return ok({ results: all.slice(at, at + n), next: all.length > at + n ? `?accountId=x&after=${at + n}` : null });
   }) as unknown as typeof fetch;
@@ -134,13 +138,14 @@ test('dinheiro que vai e volta da corretora é investimento; provento é entrada
     ['COR TAXA CUSTODIA', -7, 'gasto'], ['COR ITAUCOR CUSTODIA TD', -6, 'gasto'], ['IOF RESGATE CDB', -1, 'gasto'],
     ['COR E ARTE TINTAS', -80, 'gasto'], ['APLICATIVO TESTE', -20, 'gasto'], ['MODELO CORRETORA DE SEGUROS', -90, 'gasto'], ['BOLSA DE ESTUDO', 100, 'entrada'],
     ['PIX TRANSF', -1000, 'investimento', { quem: 'Modelo Corretora de Titulos e Valores SA' }], ['PIX TRANSF', -50, 'gasto', { quem: 'Modelo Corretora de Seguros LTDA' }],
+    ['Saída COR OPERACOES TESTE', -60, 'investimento'], ['Entrada COR OPERACOES TESTE', 30, 'investimento'], ['Saída COR E ARTE TINTAS', -5, 'gasto'],
   ];
   const db: FinDb = { 'conta#cc': { tipo: 'conta', nome: 'Conta', saldo: 500 } };
   movs.forEach(([desc, valor, , x], i) => (db[`mov#m${i}`] = { conta: 'cc', data: '2027-01-08', desc, valor, ...x }));
   const s = memoryFinStore(db), l = abrir(await s.all()), tipo = (i: number) => l.movs.find(m => m.id === `m${i}`)!.tipo;
   movs.forEach(([desc, , quero], i) => assert.equal(tipo(i), quero, desc)); // já guardados: o tipo sai na hora, sem ler o banco de novo
   const c = caixa(l, '2027-01-01', '2027-01-31');
-  assert.deepEqual([c.guardou, c.saiu, c.entradas.rendimentos], [1630, 254, 44]);
+  assert.deepEqual([c.guardou, c.saiu, c.entradas.rendimentos], [1660, 259, 44]);
   assert.equal(l.movs.find(m => m.id === 'm9')!.categoria, 'tarifas');
 
   // a marca da pessoa vence: o tipo, ou a categoria que só um gasto tem. A do Claude não segura o erro
@@ -250,6 +255,26 @@ test('investimentos: tipos, evolução, à mão, e o que some só some com lista
 
 // ---------- divisão, modos e futuros ----------
 const loja3 = (id: string, data: string, parc: number, valor: number, x: object = {}) => ({ [`mov#${id}`]: { conta: 'card', data, desc: `LOJA MODELO 0${parc}/03`, valor: -valor, parc, total: 3, ...x } });
+test('carteira: lê todas as páginas e diz o que o banco encerrou, não liberou ou pagou sem mostrar', async () => {
+  const inv = (n: number, x: object = {}) => ({ id: `i${n}`, name: `TEST${n}`, code: `AAAA${n}`, type: 'EQUITY', subtype: 'STOCK', balance: 10, quantity: 1, status: 'ACTIVE', ...x });
+  const provento = (id: string, date: string, desc: string, amount = 5) => ({ id, date: `${date}T00:00:00.000Z`, description: desc, amount, type: 'CREDIT', status: 'POSTED' });
+  const tx = { cc: [provento('a', '2027-01-04', 'COR DIVIDENDOS AAAA3'), provento('b', '2027-01-05', 'COR RENDIMENTO BBBB11', 7), provento('c', '2026-12-05', 'COR RENDIMENTO BBBB11', 6), provento('d', '2027-01-05', 'COR JSCP AAAA1')] };
+  const s = memoryFinStore(), cfg = async () => ({ clientId: 'a', clientSecret: 'b', itemIds: ['x'] });
+  const p = pluggy({ tx, pagina: 2, inv: [inv(1), inv(2), inv(3), inv(4, { status: 'TOTAL_WITHDRAWAL', code: 'CCCC4', balance: 0, quantity: 0 }), inv(5)],
+    item: { statusDetail: { investments: { isUpdated: false, warnings: [{ code: 'INV_002', message: 'x' }, { code: 'INV_002', message: 'x' }] } } },
+    recursos: [{ resourceId: '1', type: 'VARIABLE_INCOME', status: 'AVAILABLE' }, { resourceId: '2', type: 'VARIABLE_INCOME', status: 'PENDING_AUTHORISATION' }, { resourceId: '3', type: 'ACCOUNT', status: 'PENDING_AUTHORISATION' }] });
+  const r = await sincronizar(s, cfg, '2027-01-10', p.http), db = await s.all();
+  assert.deepEqual(Object.keys(db).filter(k => k.startsWith('inv#')).sort(), ['inv#i1', 'inv#i2', 'inv#i3', 'inv#i5']);
+  assert.deepEqual(db.estado.carteira, { mandou: 5, encerrados: [{ nome: 'TEST4', codigo: 'CCCC4', qtd: 0, saldo: 0 }], avisos: { INV_002: 2 }, recursos: { AVAILABLE: 1, PENDING_AUTHORISATION: 1 } });
+  assert.match(r.mensagem, /2 investimentos esperam a sua autorização no app do banco/);
+  assert.deepEqual(pagaramSemEstar(db, '2027-01-10'), [{ codigo: 'BBBB11', ultimo: '2027-01-05', valor: 7, vezes: 2 }]); // o resto está na carteira
+  assert.deepEqual(pagaramSemEstar(db, '2028-06-10'), []); // pagamento antigo não diz mais nada
+
+  // conexão sem a lista de recursos e sem aviso: nada quebra e nada é inventado
+  const s2 = memoryFinStore(); await sincronizar(s2, cfg, '2027-01-10', pluggy({ tx, inv: [inv(1)] }).http);
+  assert.deepEqual([(await s2.all()).estado.carteira, (await s2.all()).estado.aviso], [{ mandou: 1, encerrados: [], avisos: {}, recursos: null }, null]);
+});
+
 test('compra dividida: valor, porcentagem, partes iguais, Pix de cada um e quem já acertou', async () => {
   const s = memoryFinStore({ ...structuredClone(base), 'mov#px3': { conta: 'cc', data: '2027-01-16', desc: 'PIX RECEBIDO', valor: 50, quem: 'Bia Teste', fisica: true } });
   const m = async (id: string) => abrir(await s.all()).movs.find(x => x.id === id)!, r = async () => vista(await s.all(), HOJE, E).receber;
