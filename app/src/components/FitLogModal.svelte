@@ -186,7 +186,7 @@
   {/if}
 {/snippet}
 
-<div class="overlay dentro" role="presentation" onpointerdown={e => e.target === e.currentTarget && close()}>
+<div class="overlay" role="presentation" onpointerdown={e => e.target === e.currentTarget && close()}>
   <div class="panel glass" role="dialog" aria-modal="true" aria-label={editing ? 'Editar refeição' : 'Lançar refeição'}>
     <header>
       <span class="label">{editing ? 'Editar refeição' : 'Lançar refeição'} · {dayHeading(parseDay(d))}</span>

@@ -39,7 +39,7 @@ Só leitura: nada aqui paga, transfere, compra ou vende.
 - **Futuros**: o dinheiro que já se sabe que vai entrar (o que te devem) e sair (faturas, parcelas e Pix agendado), mês a mês. O que sai mostra a sua parte e a das outras pessoas. Na janela da compra, ou pelo Claude, diga em que mês e em quantas vezes cada pessoa paga. Quem adianta quita primeiro o mês mais próximo; o que não tem data fica à parte.
 - **Compra de outra pessoa ou dividida**: toque nela e diga de quem é, em reais ou em porcentagem (ou conte ao Claude). Vale para todas as parcelas. Quando o Pix voltar, *Outras pessoas* sugere a ligação.
 - **Ícones**: lojas conhecidas mostram o ícone do próprio site, baixado uma vez pelo servidor e guardado; as outras mostram o da categoria. Peça ao Claude para guardar o de uma loja que se repete.
-- **Visual**: por dentro do app, no celular e nas janelas abertas do computador, fundo preto e cartões (`.dentro`, em `app/src/app.css`). Os widgets, no computador e na tela inicial, são de vidro. A letra é a Sora (licença OFL, em `app/src/fontes`), e os temas de Aparência pintam os gráficos.
+- **Visual**: por dentro do app do celular, fundo preto e cartões (`.dentro`, em `app/src/app.css`). O computador, com as janelas que abrem, e os widgets da tela inicial são de vidro. A letra é a Sora (licença OFL, em `app/src/fontes`), e os temas de Aparência pintam os gráficos.
 - **Tela inicial**: os valores começam escondidos; o olho no widget mostra e esconde.
 
 **Ligar o banco (uma vez)**: a chave da Pluggy mora só no Parameter Store da AWS, nunca neste repositório nem nos segredos do GitHub.

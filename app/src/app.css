@@ -126,8 +126,8 @@ input[type='range']::-webkit-slider-thumb {
 
 .empty { color: var(--faint); text-align: center; padding: 16px; font-size: 13px; }
 
-/* Por dentro do app: preto, cartões em degradê, botões brancos em pílula. Vale no celular inteiro e nas janelas abertas do computador.
-   Os widgets, no computador e na tela inicial, continuam de vidro. */
+/* Por dentro do app: preto, cartões em degradê, botões brancos em pílula. Só no celular (mobile/main.ts).
+   O computador inteiro, com as janelas que abrem, e os widgets da tela inicial continuam de vidro. */
 .dentro {
   --ink: #08080a; --tint: 255 255 255; --accent: 255 255 255; --teal: #f6f6f8; --leaf: #f6f6f8; --amber: #e8c27c;
   --card: linear-gradient(165deg, #1c1c20, #131315 65%);

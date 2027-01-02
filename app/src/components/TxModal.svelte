@@ -57,7 +57,7 @@
 <svelte:window onkeydowncapture={tecla} />
 
 {#if m}
-  <div class="overlay dentro" role="presentation" onclick={e => e.target === e.currentTarget && fecha()}>
+  <div class="overlay" role="presentation" onclick={e => e.target === e.currentTarget && fecha()}>
     <div class="panel glass" role="dialog" aria-modal="true" aria-label={m.nome} tabindex="-1" bind:this={janela}>
       <header>
         <span class="ic"><TxIcon icone={m.icone} categoria={m.categoria} tipo={m.tipo} /></span>
@@ -92,10 +92,11 @@
 {/if}
 
 <style>
-  .overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, 0.66); animation: fade 0.15s; }
-  .panel { width: min(460px, 100%); max-height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; background: var(--card); outline: none; animation: sobe 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
+  .overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; background: rgba(3, 8, 10, 0.62); animation: fade 0.15s; }
+  .panel { width: min(460px, 100%); max-height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; background: var(--card, var(--sheet)); outline: none; animation: sobe 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
   header { display: flex; align-items: center; gap: 12px; padding: 16px 12px 8px 18px; }
-  .ic { --ic: 44px; }
+  .ic { --ic: 32px; --ic-r: 10px; }
+  :global(.dentro) .ic { --ic: 44px; --ic-r: 50%; }
   .nome { flex: 1; min-width: 0; letter-spacing: -0.02em; font-size: 17px; font-weight: 600; }
   .icon { width: 44px; height: 44px; }
   .icon :global(svg) { width: 20px; height: 20px; }
@@ -108,7 +109,7 @@
   label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
   select { min-height: 42px; padding: 9px 10px; font-size: 14px; }
   .chk { flex-direction: row; align-items: center; gap: 10px; min-height: 32px; font-size: 13.5px; }
-  .chk input { width: 20px; height: 20px; accent-color: #2fc77e; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--accent-check, #6fdc8c); }
   .ac { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
   .a { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
   .l { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }

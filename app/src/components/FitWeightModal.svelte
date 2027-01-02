@@ -41,7 +41,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="overlay dentro" role="presentation" onpointerdown={e => e.target === e.currentTarget && (fitUi.weight = false)}>
+<div class="overlay" role="presentation" onpointerdown={e => e.target === e.currentTarget && (fitUi.weight = false)}>
   <div class="panel glass" role="dialog" aria-modal="true" aria-label="Registrar peso">
     <div class="row between">
       <span class="label">Peso · {dayHeading(parseDay(d))}</span>

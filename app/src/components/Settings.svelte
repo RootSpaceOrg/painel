@@ -95,7 +95,7 @@
   }
 </script>
 
-<div class="overlay dentro" role="presentation" onpointerdown={e => e.target === e.currentTarget && (ui.settings = false)}>
+<div class="overlay" role="presentation" onpointerdown={e => e.target === e.currentTarget && (ui.settings = false)}>
   <div class="panel glass" role="dialog" aria-modal="true" aria-label="Configurações">
     <header>
       <span class="label">Configurações</span>
@@ -260,7 +260,7 @@
   .tabs { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-right: 1px solid var(--line); padding-right: 16px; }
   .tab { display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border-color: transparent; color: var(--muted); position: relative; }
   .tab :global(svg) { width: 16px; height: 16px; }
-  .tab.on { background: #26262b; color: #fff; }
+  .tab.on { background: rgba(127, 224, 208, 0.12); color: var(--teal); border-color: rgba(127, 224, 208, 0.25); }
   .badge { position: absolute; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
   .content { min-height: 0; overflow-y: auto; padding-right: 6px; max-width: 760px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }

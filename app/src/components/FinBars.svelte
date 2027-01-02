@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Gastos por categoria, no modo escolhido: barras nos widgets, rosca e lista por dentro do app. Tocar na categoria abre as transações que somam o número dela.
+  // Gastos por categoria, no modo escolhido: barras no computador, rosca e lista no app do celular. Tocar na categoria abre as transações que somam o número dela.
   import { getContext } from 'svelte';
   import Rosca from './Rosca.svelte';
   import TxIcon from './TxIcon.svelte';
