@@ -2,14 +2,14 @@
   // Um investimento em uma linha: ícone, nome, o que é, quanto vale e quanto ganhou ou perdeu. Tocar abre a janela dele.
   import TxIcon from './TxIcon.svelte';
   import { din, rs, sinal } from '../lib/financas.svelte';
-  import { ganho, porcento, type Ativo } from '../lib/financas.ts';
+  import { ganho, porcento, ticker, type Ativo } from '../lib/financas.ts';
   let { a, sub = '', mostraGanho = true }: { a: Ativo; sub?: string; mostraGanho?: boolean } = $props();
   const g = $derived(mostraGanho ? ganho(a) : null);
 </script>
 
 <button class="t" onclick={() => (din.ativo = a.id)}>
   <TxIcon icone={a.icone} ativo={a.tipo} />
-  <span class="main"><span class="quebra">{a.codigo ?? a.nome}</span><span class="sub quebra">{sub || [a.codigo ? a.nome : a.tipo_nome, porcento(a.pct)].filter(x => x && x !== a.codigo).join(' · ')}</span></span>
+  <span class="main"><span class="quebra">{ticker(a.codigo) ?? a.nome}</span><span class="sub quebra">{sub || `${ticker(a.codigo) && a.nome !== a.codigo ? a.nome : a.tipo_nome} · ${porcento(a.pct)}`}</span></span>
   <span class="v"><b class="mono">{rs(a.saldo)}</b>{#if g && Math.abs(g.v) >= 0.005}<span class="g mono" class:in={g.v > 0} class:out={g.v < 0}>{sinal(g.v)}</span>{/if}</span>
 </button>
 

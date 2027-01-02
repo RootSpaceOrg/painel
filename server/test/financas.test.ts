@@ -10,7 +10,7 @@ import { loja, palpite } from '../src/financas/categorias.ts';
 import { abrir, caixa, gastos, investido, pagaramSemEstar, resumo, tipoAtivo, valorizou, vista } from '../src/financas/contas.ts';
 import { exemplo } from '../src/financas/exemplo.ts';
 import { baixar, candidatos, completar, dominio, iconeDe, iconeDoAtivo, publico, salvarIcone, tipoDeImagem } from '../src/financas/icones.ts';
-import { contado, corDe, corDoTipo, crescimento, daCategoria, ganho, noModo } from '../../app/src/lib/financas.ts';
+import { contado, corDe, corDoTipo, crescimento, daCategoria, ganho, noModo, ticker } from '../../app/src/lib/financas.ts';
 import * as M from '../src/financas/mudar.ts';
 import { dia, mov } from '../src/financas/pluggy.ts';
 import { estado, sincronizar } from '../src/financas/sync.ts';
@@ -291,6 +291,11 @@ test('renda: por mês e por investimento, com o código cortado, sem contar sal�
   const dez = v.aportes.find(a => a.mes === '2026-12')!; assert.deepEqual([dez.aplicou, dez.resgatou], [800, 300]);
   const ex = vista(exemplo(HOJE), HOJE, E).investido; // a média só usa meses completos
   assert.ok(ex.renda.media! > 0 && ex.cegos === 0 && ex.compra!.sem === 7 && crescimento(ex.linha, '2026-01-01')!.novo > 0);
+});
+test('código interno de título não vira nome, e o CDB com quantidade em centavos valoriza pelo que foi aplicado', () => {
+  assert.deepEqual(['TEST11', 'TEST3', 'BRSTNEXEMPL1', 'CDB0EXEMPLO', null].map(ticker), ['TEST11', 'TEST3', null, null, null]);
+  const a = investido(exemplo(HOJE), HOJE).ativos.find(x => x.id === 'd1')!;
+  assert.ok(a.valorizou! > 0 && a.valorizou! < 100);
 });
 test('ícone de investimento: a empresa pelo código, o emissor pelo nome, e o que não se conhece fica com o do tipo', async () => {
   const q = (codigo: string | null, tipo = 'acao', nome = '') => iconeDoAtivo({ codigo, tipo, nome }, ['b3-zzzz']);

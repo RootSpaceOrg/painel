@@ -1,7 +1,7 @@
 <script lang="ts">
   // Um investimento em uma janela: quanto vale, quanto ganhou, os dados que o banco informa e o que já pagou. Serve também para quem pagou renda e não está mais na carteira.
   import { din, rs, sinal } from '../lib/financas.svelte';
-  import { diaMes, ganho, porcento } from '../lib/financas.ts';
+  import { diaMes, ganho, porcento, ticker } from '../lib/financas.ts';
   import Icon from './Icon.svelte';
   import PayRow from './PayRow.svelte';
   import TxIcon from './TxIcon.svelte';
@@ -9,15 +9,16 @@
   const inv = $derived(din.vista?.investido);
   const a = $derived(inv?.ativos.find(x => x.id === din.ativo)), f = $derived(inv?.renda.fontes.find(x => x.id === din.ativo));
   const fecha = () => (din.ativo = null);
-  const nome = $derived(a?.codigo ?? a?.nome ?? f?.codigo ?? f?.nome ?? ''), g = $derived(a ? ganho(a) : null);
+  const nome = $derived(ticker(a?.codigo) ?? a?.nome ?? f?.codigo ?? f?.nome ?? ''), g = $derived(a ? ganho(a) : null);
   const pagos = $derived(f ? inv!.renda.itens.filter(i => i.fonte === f.id).sort((x, y) => y.data.localeCompare(x.data)) : []);
   let janela = $state<HTMLElement>(), tudo = $state(false);
   $effect(() => { void din.ativo; tudo = false; });
   $effect(() => { if (janela) { const volta = document.activeElement as HTMLElement | null; janela.focus(); return () => volta?.focus?.(); } });
   const data = (d: string) => d.split('-').reverse().join('/');
   const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 6 });
+  const conta = $derived(!!a?.quantidade && (!!ticker(a.codigo) || a.tipo === 'tesouro')); // em CDB, a quantidade é de centavos: não diz nada
   const dados = $derived(!a ? [] : [
-    ['Categoria', a.tipo_nome], ['Fatia da carteira', porcento(a.pct)], a.quantidade ? ['Quantidade', num(a.quantidade)] : null, a.quantidade && a.quantidade !== 1 ? ['Preço de cada', rs(a.saldo / a.quantidade)] : null, a.aplicado ? ['Aplicado', rs(a.aplicado)] : null,
+    ['Categoria', a.tipo_nome], ['Fatia da carteira', porcento(a.pct)], conta ? ['Quantidade', num(a.quantidade!)] : null, conta ? ['Preço de cada', rs(a.saldo / a.quantidade!)] : null, a.aplicado ? ['Aplicado', rs(a.aplicado)] : null,
     a.taxa ? ['Taxa', a.taxa] : null, a.emissao ? ['Aplicado em', data(a.emissao)] : null, a.vencimento ? ['Vence em', data(a.vencimento)] : null, a.emissor ? ['Emissor', a.emissor] : null,
   ].filter((x): x is string[] => !!x));
   function tecla(e: KeyboardEvent) {
@@ -46,7 +47,7 @@
             {#if g}<span class="g"><b class="mono" class:in={g.v > 0} class:out={g.v < 0}>{sinal(g.v)}{g.pct !== null ? ` (${porcento(Math.abs(g.pct), 2)})` : ''}</b> desde {g.compra ? 'a compra' : diaMes(inv!.desde!)}</span>{/if}
             {#if !g?.compra}<span class="s">{a.valorizou === null ? 'O banco não informa o preço de compra. Quanto valorizou aparece quando houver dois dias para comparar.' : 'O banco não informa o preço de compra.'}</span>{/if}
           {:else if f}<span class="n mono in">+{rs(f.total)}</span><span class="s">em 12 meses{f.na_carteira ? '' : '. Não está na carteira que o banco envia hoje'}</span>{/if}
-          {#if a?.codigo && a.nome !== a.codigo}<span class="s quebra">{a.nome}</span>{/if}
+          {#if ticker(a?.codigo) && a?.nome !== a?.codigo}<span class="s quebra">{a?.nome}</span>{/if}
         </div>
         {#if dados.length}<dl>{#each dados as [k, v] (k)}<div><dt>{k}</dt><dd class="quebra">{v}</dd></div>{/each}</dl>{/if}
         {#if pagos.length}

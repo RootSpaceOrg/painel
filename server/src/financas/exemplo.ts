@@ -48,17 +48,17 @@ export function exemplo(hoje: string): FinDb {
   mov('mala', 'master', d(10), 'MALAS MODELO 01/03', -210.02, { parc: 1, total: 3, compra: d(10) });
   db[`marca#c:master-malas-modelo-3-${d(10)}`] = { partes: [{ quem: 'João Exemplo', f: 0.5 }], por: { partes: 'pessoa' } };
   db['mov#agenda'] = { conta: 'cc', data: shiftDay(hoje, 6), desc: 'PIX AGENDADO CONDOMINIO', valor: -380, op: 'PIX', pend: true };
-  // carteira: como no banco, só a renda fixa diz quanto foi aplicado
+  // carteira: como no banco, só a renda fixa diz quanto foi aplicado, e títulos e CDBs trazem um código interno
   const inv: [string, string, string, number, object][] = [['f1', 'FII EXEMPLO LOGISTICA', 'fii', 5230.4, { codigo: 'EXEM11', qtd: 52 }], ['f2', 'FII EXEMPLO PAPEL', 'fii', 2980, { codigo: 'PAPL11', qtd: 30 }], ['f3', 'FII EXEMPLO SHOPPING', 'fii', 1890.5, { codigo: 'SHOP11', qtd: 19 }],
     ['a1', 'Companhia Modelo ON', 'acao', 3410.75, { codigo: 'MODL3', qtd: 150 }], ['a2', 'Energia Inventada PN', 'acao', 2260, { codigo: 'ENIN4', qtd: 80 }], ['a3', 'Banco de Mentira ON', 'acao', 1675.2, { codigo: 'BMEN3', qtd: 60 }], ['e1', 'ETF MODELO INDICE', 'etf', 2104, { codigo: 'MODI11', qtd: 16 }],
-    ['t1', 'Tesouro IPCA+ 2035', 'tesouro', 7820.1, { aplicado: 7000, vence: '2035-05-15', taxa: '6,2% ao ano IPCA', emissao: '2024-03-10' }], ['t2', 'Tesouro Prefixado 2029', 'tesouro', 2894.3, { aplicado: 3000, vence: '2029-01-01', taxa: '11,8% ao ano', emissao: '2025-08-04' }],
-    ['l1', 'LCA Banco Fictício', 'lci', 4100, { aplicado: 4000, vence: '2027-09-20', emissao: '2026-09-20', taxa: '92% CDI', emissor: 'Banco Fictício' }], ['d1', 'CDB Banco Fictício', 'cdb', 6230.8, { aplicado: 6000, vence: '2028-06-12', emissao: '2026-06-12', taxa: '104% CDI', emissor: 'Banco Fictício' }]];
+    ['t1', 'Tesouro IPCA+ 2035', 'tesouro', 7820.1, { codigo: 'BRSTNEXEMPL1', qtd: 2.5, aplicado: 7000, vence: '2035-05-15', taxa: '6,2% ao ano IPCA', emissao: '2024-03-10' }], ['t2', 'Tesouro Prefixado 2029', 'tesouro', 2894.3, { aplicado: 3000, vence: '2029-01-01', taxa: '11,8% ao ano', emissao: '2025-08-04' }],
+    ['l1', 'LCA Banco Fictício', 'lci', 4100, { aplicado: 4000, vence: '2027-09-20', emissao: '2026-09-20', taxa: '92% CDI', emissor: 'Banco Fictício' }], ['d1', 'CDB Banco Fictício', 'cdb', 6230.8, { codigo: 'CDB0EXEMPLO', qtd: 600000, aplicado: 6000, vence: '2028-06-12', emissao: '2026-06-12', taxa: '104% CDI', emissor: 'Banco Fictício' }]];
   for (const [id, nome, tipo, saldo, x] of inv) db[`inv#${id}`] = { nome, tipo, saldo, ...x };
   const total = inv.reduce((a, i) => a + i[3], 0), c2 = (v: number) => Math.round(v * 100) / 100;
   // há 90 dias só o total era guardado; há 60, também cada ativo. Há 20 dias entraram 12 cotas de EXEM11
   for (let i = 90; i > 0; i -= 2) {
     const k = (n: number) => 1 - i * 0.0009 + Math.sin(i / 7 + n) * 0.012;
-    const ativos = Object.fromEntries(inv.map(([id, , , s, x]: any, n) => { const q = id === 'f1' && i > 20 ? 40 : x.qtd ?? null; return [id, x.qtd ? [c2((s / x.qtd) * q * k(n)), q] : [c2(x.aplicado + (s - x.aplicado) * (1 - i / 400)), x.aplicado, 1]]; }));
+    const ativos = Object.fromEntries(inv.map(([id, , , s, x]: any, n) => { const q = id === 'f1' && i > 20 ? 40 : x.qtd ?? null; return [id, x.qtd && id !== 'd1' ? [c2((s / x.qtd) * q * k(n)), q] : [c2(x.aplicado + (s - x.aplicado) * (1 - i / 400)), x.aplicado, 1]]; }));
     const t = c2(Object.values(ativos).reduce((a: number, v: any) => a + v[0], 0));
     db[`patr#${d(i)}`] = { total: t, tipos: {}, ...(i <= 60 ? { ativos } : {}) };
   }

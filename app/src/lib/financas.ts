@@ -110,6 +110,8 @@ export const curto = (v: number) => {
   return a >= 1e6 ? `${n(v / 1e6, 1)} mi` : a >= 1e3 ? `${n(v / 1e3, a < 1e4 ? 1 : 0)} mil` : n(v, 0);
 };
 // ---------- investimentos ----------
+/** O código da B3. O banco também manda o código interno de títulos e CDBs, que não diz nada a ninguém. */
+export const ticker = (c?: string | null) => (/^[A-Z]{4}\d{1,2}$/.test(c ?? '') ? c! : null);
 export interface Ganho { v: number; pct: number | null; compra: boolean } // compra = desde a compra; senão, desde que o painel guarda a carteira
 /** Quanto um investimento ganhou ou perdeu. null = o banco não diz, e o painel ainda não tem dois dias para comparar. */
 export const ganho = (a: Ativo): Ganho | null => a.rendeu !== null ? { v: a.rendeu, pct: a.aplicado ? (a.rendeu / a.aplicado) * 100 : null, compra: true } : a.valorizou !== null ? { v: a.valorizou, pct: a.saldo - a.valorizou > 0 ? (a.valorizou / (a.saldo - a.valorizou)) * 100 : null, compra: false } : null;
