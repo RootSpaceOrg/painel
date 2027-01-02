@@ -68,7 +68,7 @@
   .tile { display: flex; flex-direction: column; gap: 2px; min-height: 0; min-width: 0; }
   .x .tile { background: rgba(0, 0, 0, 0.14); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
   .top { display: flex; justify-content: space-between; align-items: baseline; }
-  .v { font-size: 20px; font-weight: 300; }
+  .v { font-size: 20px; font-weight: 600; }
   .x .v { font-size: 30px; }
   .small { font-size: 13px; }
   .sub { font-size: 11px; color: var(--muted); }

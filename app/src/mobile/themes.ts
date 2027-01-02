@@ -20,12 +20,14 @@ export function wallpaper(): Theme | null {
   const c = String(native()?.papel?.() ?? '').split(',');
   return c.length === 5 ? t('papel', 'Papel de parede', c[0], c[1], c[2], c[3], c[4]) : null;
 }
+/** Cor das linhas: no Original, o verde do dinheiro que cresce; nos outros, a do tema. */
+export const linha = (c: Theme) => (c.id ? c.main : '#3ddb8c');
 export const savedTheme = () => localStorage.getItem('tema') ?? '';
 /** Aplica na tela. O tema do papel de parede que ficou sem cor volta ao original até ela aparecer de novo. */
 export function paintTheme(id: string) {
   const c = (id === 'papel' ? wallpaper() : THEMES.find(x => x.id === id)) ?? THEMES[0], s = document.documentElement.style;
-  const rgb = [1, 3, 5].map(i => parseInt(c.main.slice(i, i + 2), 16)).join(' ');
-  for (const [k, v] of Object.entries({ '--prot': c.prot, '--carb': c.carb, '--fat': c.fat, '--chart': c.main, '--chart-rgb': rgb, '--warn': c.warn })) s.setProperty(k, v);
+  const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(' ');
+  for (const [k, v] of Object.entries({ '--prot': c.prot, '--carb': c.carb, '--fat': c.fat, '--chart': c.main, '--chart-rgb': rgb(c.main), '--linha': linha(c), '--linha-rgb': rgb(linha(c)), '--warn': c.warn })) s.setProperty(k, v);
 }
 export function pickTheme(id: string) {
   localStorage.setItem('tema', id);

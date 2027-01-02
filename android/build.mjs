@@ -17,6 +17,7 @@ const version = process.env.VERSAO || JSON.parse(readFileSync(join(root, 'app/pa
 for (const d of ['gen', 'cls', 'dex', 'assets']) { rmSync(join(out, d), { recursive: true, force: true }); mkdirSync(join(out, d), { recursive: true }); }
 if (!existsSync(join(out, 'www/mobile.html'))) throw new Error('Rode antes: npm run build:celular, em app/');
 cpSync(join(out, 'www'), join(out, 'assets'), { recursive: true });
+cpSync(join(here, 'fontes'), join(out, 'assets/fontes'), { recursive: true }); // a letra dos widgets da tela inicial
 
 run(join(bt, 'aapt2' + exe), ['compile', '--dir', join(here, 'res'), '-o', join(out, 'res.zip')]);
 run(join(bt, 'aapt2' + exe), ['link', '-o', join(out, 'base.apk'), '-I', jar, '--manifest', join(here, 'AndroidManifest.xml'), '--java', join(out, 'gen'), '-A', join(out, 'assets'),

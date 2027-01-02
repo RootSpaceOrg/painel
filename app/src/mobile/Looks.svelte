@@ -2,7 +2,7 @@
   // Aparência: as cores dos gráficos, no app e nos widgets da tela inicial. Depois, o que aparece na tela inicial e quem vê as finanças.
   import { unlink } from '../lib/fit.svelte';
   import { agir, desligarFinancas, din } from '../lib/financas.svelte';
-  import { THEMES, pickTheme, wallpaper, type Theme } from './themes';
+  import { THEMES, linha, pickTheme, wallpaper, type Theme } from './themes';
   let { theme = $bindable(), off }: { theme: string; off: () => void } = $props();
   const native = (window as any).PainelApp;
   const paper = wallpaper();
@@ -35,9 +35,9 @@
                 <rect x="0" width="9" y={46 - c - p - f} height={f - 1} rx="1.5" fill={t.fat} />
               </g>
             {/each}
-            <polygon points="62,46 62,12 76,18 90,15 104,27 116,31 116,46" fill={t.main} fill-opacity="0.25" />
-            <polyline points="62,12 76,18 90,15 104,27 116,31" fill="none" stroke={t.main} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-            <circle cx="116" cy="31" r="3" fill={t.main} />
+            <polygon points="62,46 62,12 76,18 90,15 104,27 116,31 116,46" fill={linha(t)} fill-opacity="0.25" />
+            <polyline points="62,12 76,18 90,15 104,27 116,31" fill="none" stroke={linha(t)} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+            <circle cx="116" cy="31" r="3" fill={linha(t)} />
           </svg>
           <span>{t.name}{#if theme === t.id}{' '}<b aria-hidden="true">✓</b>{/if}</span>
         </button>
@@ -75,18 +75,18 @@
 
 <style>
   .looks { display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
-  h2 { margin: 0; font-size: 15px; font-weight: 600; }
-  section { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+  h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  section { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
   .muted { font-size: 13px; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
   .grid button { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px 12px; border-radius: 16px; text-align: left; font-size: 14px; }
-  .grid .on { border-color: var(--text); background: rgb(var(--tint) / 0.14); }
+  .grid .on { border-color: #fff; background: #26262b; }
   svg { width: 100%; height: auto; }
   .sw { display: flex; align-items: center; gap: 12px; min-height: 48px; }
   .sw input { appearance: none; flex: none; width: 50px; height: 30px; padding: 0; border-radius: 15px; background: rgb(var(--tint) / 0.16); position: relative; transition: background 0.2s; }
   .sw input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--text); transition: transform 0.2s; }
-  .sw input:checked { background: var(--text); }
-  .sw input:checked::after { transform: translateX(20px); background: var(--ink); }
+  .sw input:checked { background: #22b36b; }
+  .sw input:checked::after { transform: translateX(20px); background: #fff; }
   ul { list-style: none; margin: 0; padding: 0; }
   li { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--line); }
   small { display: block; font-size: 12px; color: var(--muted); }

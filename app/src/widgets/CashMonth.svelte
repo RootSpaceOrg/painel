@@ -43,7 +43,7 @@
 <style>
   .w { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .big { display: flex; flex-direction: column; }
-  .n { font-size: 32px; font-weight: 300; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+  .n { font-size: 32px; font-weight: 600; font-variant-numeric: normal; line-height: 1.1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
   .x .n { font-size: 46px; }
   .tentra { color: var(--entra); }
   .tsai { color: var(--sai); }
@@ -66,4 +66,6 @@
   .det { list-style: none; margin: 0; padding: 10px 0; border-block: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
   .det li { display: flex; justify-content: space-between; gap: 12px; }
   .det b { font-weight: 500; white-space: nowrap; letter-spacing: -0.03em; }
+  :global(.dentro) .p { border-bottom: 0; }
+  :global(.dentro) .p i { border-radius: 7px; }
 </style>

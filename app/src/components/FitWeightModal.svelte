@@ -66,7 +66,7 @@
   .panel { width: min(380px, 94vw); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 16px; background: var(--glass-strong); }
   .between { justify-content: space-between; }
   .disp { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .val { font-size: 58px; font-weight: 300; letter-spacing: -0.02em; }
+  .val { font-size: 58px; font-weight: 600; font-variant-numeric: normal; letter-spacing: -0.02em; }
   .val small { font-size: 20px; color: var(--muted); }
   .val.bad { color: var(--faint); }
   .step { width: 52px; height: 52px; border-radius: 50%; font-size: 26px; padding: 0; }

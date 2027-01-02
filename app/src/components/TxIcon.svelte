@@ -10,15 +10,15 @@
   };
   const TIPO: Record<string, string> = { entrada: 'arrowin', estorno: 'undo', fatura: 'card', pagamento: 'card', interna: 'shuffle', investimento: 'growth' };
   let falhou = $state('');
-  const cor = $derived(tipo === 'entrada' || tipo === 'estorno' ? '#6fdc8c' : tipo !== 'gasto' && !categoria ? '' : corDe(categoria));
+  const cor = $derived(tipo === 'entrada' || tipo === 'estorno' ? 'var(--entra)' : tipo !== 'gasto' && !categoria ? '' : corDe(categoria));
   const src = $derived(icone ? din.icones[icone] ?? '' : '');
 </script>
 
-<span class="ic" class:img={src && src !== falhou} style={cor && !(src && src !== falhou) ? `color:${cor};background:${cor}2b` : ''} aria-hidden="true">{#if src && src !== falhou}<img {src} alt="" onerror={() => (falhou = src)} />{:else}<Icon name={(tipo !== 'gasto' && TIPO[tipo]) || (categoria && CAT[categoria]) || 'tag'} />{/if}</span>
+<span class="ic" class:img={src && src !== falhou} style={cor && !(src && src !== falhou) ? `color:${cor};background:color-mix(in srgb, ${cor} 17%, transparent)` : ''} aria-hidden="true">{#if src && src !== falhou}<img {src} alt="" onerror={() => (falhou = src)} />{:else}<Icon name={(tipo !== 'gasto' && TIPO[tipo]) || (categoria && CAT[categoria]) || 'tag'} />{/if}</span>
 
 <style>
-  .ic { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: rgb(var(--tint) / 0.09); color: var(--muted); overflow: hidden; }
+  .ic { flex: none; width: var(--ic, 22px); height: var(--ic, 22px); display: grid; place-items: center; border-radius: var(--ic-r, 7px); background: rgb(var(--tint) / 0.09); color: var(--muted); overflow: hidden; }
   .ic.img { background: #fff; } /* muitos ícones são escuros com fundo transparente */
-  .ic :global(svg) { width: 14px; height: 14px; }
+  .ic :global(svg) { width: calc(var(--ic, 22px) * 0.5 + 2.5px); height: calc(var(--ic, 22px) * 0.5 + 2.5px); }
   img { width: 100%; height: 100%; object-fit: contain; }
 </style>
