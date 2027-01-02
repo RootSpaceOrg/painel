@@ -12,8 +12,12 @@ import CashPaid from '../widgets/CashPaid.svelte';
 import CashSpend from '../widgets/CashSpend.svelte';
 import CashTx from '../widgets/CashTx.svelte';
 import InvLine from '../widgets/InvLine.svelte';
+import InvIncome from '../widgets/InvIncome.svelte';
+import InvSources from '../widgets/InvSources.svelte';
 import InvTypes from '../widgets/InvTypes.svelte';
 import InvList from '../widgets/InvList.svelte';
+import InvMoves from '../widgets/InvMoves.svelte';
+import InvDue from '../widgets/InvDue.svelte';
 
 // alturas em em: crescem junto com o tamanho de letra do Android
 export interface Card { id: string; label: string; comp: Component<any>; height: string; props?: object; modos?: boolean; linha?: boolean } // linha = gráfico de linha, na cor das linhas; modos = segue o controle Meu, Tudo, Outras pessoas do topo
@@ -34,7 +38,11 @@ export const CONTA: Card[] = [
   { id: 'pagas', label: 'Faturas pagas', comp: CashPaid, height: 'auto' },
 ];
 export const INVESTE: Card[] = [
-  { id: 'evolucao', label: 'Evolução', comp: InvLine, height: '23em', linha: true },
-  { id: 'tipos', label: 'Por tipo', comp: InvTypes, height: 'auto' },
+  { id: 'crescimento', label: 'Crescimento', comp: InvLine, height: 'auto', linha: true },
+  { id: 'renda', label: 'Renda por mês', comp: InvIncome, height: 'auto' },
+  { id: 'fontes', label: 'De onde vem a renda', comp: InvSources, height: 'auto' },
+  { id: 'tipos', label: 'Por categoria', comp: InvTypes, height: 'auto' },
   { id: 'carteira', label: 'Carteira', comp: InvList, height: 'auto' },
+  { id: 'aportes', label: 'Aplicações e resgates', comp: InvMoves, height: 'auto' },
+  { id: 'vencimentos', label: 'Vencimentos', comp: InvDue, height: 'auto' },
 ];

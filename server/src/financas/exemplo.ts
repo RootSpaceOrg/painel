@@ -48,10 +48,26 @@ export function exemplo(hoje: string): FinDb {
   mov('mala', 'master', d(10), 'MALAS MODELO 01/03', -210.02, { parc: 1, total: 3, compra: d(10) });
   db[`marca#c:master-malas-modelo-3-${d(10)}`] = { partes: [{ quem: 'João Exemplo', f: 0.5 }], por: { partes: 'pessoa' } };
   db['mov#agenda'] = { conta: 'cc', data: shiftDay(hoje, 6), desc: 'PIX AGENDADO CONDOMINIO', valor: -380, op: 'PIX', pend: true };
-  const inv: [string, string, string, number, number, object?][] = [['f1', 'FII EXEMPLO LOGISTICA', 'fii', 5230.4, 5600, { codigo: 'EXEM11', qtd: 52 }], ['f2', 'FII EXEMPLO PAPEL', 'fii', 2980, 2900, { codigo: 'PAPL11', qtd: 30 }], ['a1', 'Companhia Modelo ON', 'acao', 3410.75, 2700, { codigo: 'MODL3', qtd: 150 }],
-    ['t1', 'Tesouro IPCA+ 2035', 'tesouro', 7820.1, 7000, { vence: '2035-05-15', taxa: '6,2% ao ano IPCA', emissao: '2024-03-10' }], ['l1', 'LCA Banco Fictício', 'lci', 4100, 4000, { vence: '2027-09-20', emissao: '2026-09-20', taxa: '92% CDI', emissor: 'Banco Fictício' }]];
-  for (const [id, nome, tipo, saldo, aplicado, x] of inv) db[`inv#${id}`] = { nome, tipo, saldo, aplicado, ...x };
-  const total = inv.reduce((a, i) => a + i[3], 0);
-  for (let i = 90; i > 0; i -= 2) db[`patr#${d(i)}`] = { total: Math.round(total * (1 - i * 0.0011 + Math.sin(i / 7) * 0.008) * 100) / 100, tipos: {} };
+  // carteira: como no banco, só a renda fixa diz quanto foi aplicado, e títulos e CDBs trazem um código interno
+  const inv: [string, string, string, number, object][] = [['f1', 'FII EXEMPLO LOGISTICA', 'fii', 5230.4, { codigo: 'EXEM11', qtd: 52 }], ['f2', 'FII EXEMPLO PAPEL', 'fii', 2980, { codigo: 'PAPL11', qtd: 30 }], ['f3', 'FII EXEMPLO SHOPPING', 'fii', 1890.5, { codigo: 'SHOP11', qtd: 19 }],
+    ['a1', 'Companhia Modelo ON', 'acao', 3410.75, { codigo: 'MODL3', qtd: 150 }], ['a2', 'Energia Inventada PN', 'acao', 2260, { codigo: 'ENIN4', qtd: 80 }], ['a3', 'Banco de Mentira ON', 'acao', 1675.2, { codigo: 'BMEN3', qtd: 60 }], ['e1', 'ETF MODELO INDICE', 'etf', 2104, { codigo: 'MODI11', qtd: 16 }],
+    ['t1', 'Tesouro IPCA+ 2035', 'tesouro', 7820.1, { codigo: 'BRSTNEXEMPL1', qtd: 2.5, aplicado: 7000, vence: '2035-05-15', taxa: '6,2% ao ano IPCA', emissao: '2024-03-10' }], ['t2', 'Tesouro Prefixado 2029', 'tesouro', 2894.3, { aplicado: 3000, vence: '2029-01-01', taxa: '11,8% ao ano', emissao: '2025-08-04' }],
+    ['l1', 'LCA Banco Fictício', 'lci', 4100, { aplicado: 4000, vence: '2027-09-20', emissao: '2026-09-20', taxa: '92% CDI', emissor: 'Banco Fictício' }], ['d1', 'CDB Banco Fictício', 'cdb', 6230.8, { codigo: 'CDB0EXEMPLO', qtd: 600000, aplicado: 6000, vence: '2028-06-12', emissao: '2026-06-12', taxa: '104% CDI', emissor: 'Banco Fictício' }]];
+  for (const [id, nome, tipo, saldo, x] of inv) db[`inv#${id}`] = { nome, tipo, saldo, ...x };
+  const total = inv.reduce((a, i) => a + i[3], 0), c2 = (v: number) => Math.round(v * 100) / 100;
+  // há 90 dias só o total era guardado; há 60, também cada ativo. Há 20 dias entraram 12 cotas de EXEM11
+  for (let i = 90; i > 0; i -= 2) {
+    const k = (n: number) => 1 - i * 0.0009 + Math.sin(i / 7 + n) * 0.012;
+    const ativos = Object.fromEntries(inv.map(([id, , , s, x]: any, n) => { const q = id === 'f1' && i > 20 ? 40 : x.qtd ?? null; return [id, x.qtd && id !== 'd1' ? [c2((s / x.qtd) * q * k(n)), q] : [c2(x.aplicado + (s - x.aplicado) * (1 - i / 400)), x.aplicado, 1]]; }));
+    const t = c2(Object.values(ativos).reduce((a: number, v: any) => a + v[0], 0));
+    db[`patr#${d(i)}`] = { total: t, tipos: {}, ...(i <= 60 ? { ativos } : {}) };
+  }
+  // o que a carteira pagou, e a corretora: compra e venda
+  for (let n = 11; n >= 0; n--) {
+    const m = mes(n), paga = (id: string, dia: string, desc: string, v: number) => mov(`pv${n}-${id}`, 'cc', `${m}-${dia}`, desc, c2(v * (1 - n * 0.02)));
+    paga('f1', '14', 'COR RENDIMENTOS EXEM11', n > 0 ? 36.4 : 43.2); paga('f2', '12', 'COR RENDIMENTOS PAPL11', 29.1 + (n % 3) * 2); paga('f3', '15', 'COR RENDIMENTOS SHOP1', 14.3);
+    if (n % 3 === 1) paga('a1', '20', 'COR JCP MODL3', 48.6); if (n === 2 || n === 8) paga('a2', '27', 'COR DIVIDENDOS ENIN4', 96.2); if (n === 7) paga('x', '18', 'COR DIVIDENDOS SAIU3', 61.9);
+    if (n % 4 === 2) mov(`ap${n}`, 'cc', `${m}-19`, 'COR OPERACOES BOLSA', -c2(900 + n * 110)); if (n === 5) mov('rg5', 'cc', `${m}-22`, 'COR OPERACOES BOLSA', 640);
+  }
   return JSON.parse(JSON.stringify(db));
 }

@@ -24,7 +24,7 @@ Depois de instalado, o Painel avisa no topo da tela quando sai versão nova (e h
 
 ### Academia no celular e por voz
 Um banco só, três portas: este painel, o app Android e um conector (MCP) para o Claude.
-- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets: Hoje, Semana, Peso por dia e Peso por semana; Entradas e saídas, Fatura, Faturas pagas, Gastos (meu, tudo, outras pessoas), Futuros, Evolução e Investimentos por tipo. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**. O desfoque dos widgets é opcional e pede duas permissões (fotos e todos os arquivos), só para ler o papel de parede.
+- **App**: no Android, abra `<endereço do servidor>/app`, digite a frase, instale e adicione os widgets: Hoje, Semana, Peso por dia e Peso por semana; Entradas e saídas, Fatura, Faturas pagas, Gastos (meu, tudo, outras pessoas), Futuros; Investimentos: crescimento, renda por mês e por categoria. Versão nova: o próprio app avisa ao abrir e instala em **Atualizar**. O desfoque dos widgets é opcional e pede duas permissões (fotos e todos os arquivos), só para ler o papel de parede.
 - **Claude**: Configurações → Conectores → adicionar conector personalizado com `<endereço do servidor>/mcp`; autorize com a frase.
   Depois é só falar: "comi três ovos e 15 g de requeijão light no café", "pesei 86,4", "deixa 600 calorias a mais na sexta".
 
@@ -38,7 +38,8 @@ Só leitura: nada aqui paga, transfere, compra ou vende.
 - **Gastos em três modos**: *Meu* (só a sua parte), *Tudo* (bate com o banco) e *Outras pessoas* (quem te deve). No celular, um controle só, no topo de Minha conta, vale para tudo. Toque em uma categoria para ver as transações contadas ali; toque em uma transação para abrir a janela dela.
 - **Futuros**: o dinheiro que já se sabe que vai entrar (o que te devem) e sair (faturas, parcelas e Pix agendado), mês a mês. O que sai mostra a sua parte e a das outras pessoas. Na janela da compra, ou pelo Claude, diga em que mês e em quantas vezes cada pessoa paga. Quem adianta quita primeiro o mês mais próximo; o que não tem data fica à parte.
 - **Compra de outra pessoa ou dividida**: toque nela e diga de quem é, em reais ou em porcentagem (ou conte ao Claude). Vale para todas as parcelas. Quando o Pix voltar, *Outras pessoas* sugere a ligação.
-- **Ícones**: lojas conhecidas mostram o ícone do próprio site, baixado uma vez pelo servidor e guardado; as outras mostram o da categoria. Peça ao Claude para guardar o de uma loja que se repete.
+- **Investimentos**: *Crescimento* (o total dia a dia, separando o que foi preço do que foi dinheiro novo), *Renda por mês* (dividendos, JCP e rendimentos que caíram na conta), *De onde vem a renda* (por investimento), *Por categoria*, *Carteira* (toque em um para ver os detalhes e o que ele já pagou), *Aplicações e resgates* e *Vencimentos*. O banco só diz o preço de compra da renda fixa: nos outros, o ganho é contado desde o primeiro dia em que o servidor guardou cada ativo.
+- **Ícones**: lojas conhecidas mostram o ícone do próprio site, baixado uma vez pelo servidor e guardado; as outras mostram o da categoria. Investimentos usam o da empresa, da gestora ou do emissor, pelo código da B3, ou o do tipo. Peça ao Claude para guardar o de uma loja que se repete.
 - **Visual**: por dentro do app do celular, fundo preto e cartões (`.dentro`, em `app/src/app.css`). O computador, com as janelas que abrem, e os widgets da tela inicial são de vidro. A letra é a Sora (licença OFL, em `app/src/fontes`), e os temas de Aparência pintam os gráficos.
 - **Tela inicial**: os valores começam escondidos; o olho no widget mostra e esconde.
 

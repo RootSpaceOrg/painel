@@ -2,7 +2,7 @@
 //   conta#<id>     conta ou cartão, como o banco mandou
 //   mov#<id>       movimento, como o banco mandou (ou manual: true, se foi lançado à mão)
 //   fatura#<id>    fatura fechada
-//   inv#<id>       investimento (ou manual: true)       patr#<dia>  total investido naquele dia
+//   inv#<id>       investimento (ou manual: true)       patr#<dia>  total investido naquele dia, e valor e quantidade de cada ativo
 //   marca#<chave>  o que a pessoa ou o Claude mudou num movimento ou investimento. O sync nunca escreve aqui
 //   acerto#<pix>   quais compras aquele Pix pagou        regra#<loja>  categoria ou dono de tudo que vier dessa loja
 //   cat#<id>       categoria criada ou renomeada         hist#<quando> como estava antes de cada mudança (para desfazer)
