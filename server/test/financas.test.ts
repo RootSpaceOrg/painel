@@ -7,10 +7,10 @@ import { hashPhrase } from '../src/auth.ts';
 import { memoryStore } from '../src/store.ts';
 import { cached, memoryFinStore, type FinDb } from '../src/financas/banco.ts';
 import { loja, palpite } from '../src/financas/categorias.ts';
-import { abrir, caixa, gastos, pagaramSemEstar, resumo, tipoAtivo, vista } from '../src/financas/contas.ts';
+import { abrir, caixa, gastos, investido, pagaramSemEstar, resumo, tipoAtivo, valorizou, vista } from '../src/financas/contas.ts';
 import { exemplo } from '../src/financas/exemplo.ts';
-import { baixar, candidatos, completar, dominio, iconeDe, publico, salvarIcone, tipoDeImagem } from '../src/financas/icones.ts';
-import { contado, corDe, daCategoria, noModo } from '../../app/src/lib/financas.ts';
+import { baixar, candidatos, completar, dominio, iconeDe, iconeDoAtivo, publico, salvarIcone, tipoDeImagem } from '../src/financas/icones.ts';
+import { contado, corDe, corDoTipo, crescimento, daCategoria, ganho, noModo, ticker } from '../../app/src/lib/financas.ts';
 import * as M from '../src/financas/mudar.ts';
 import { dia, mov } from '../src/financas/pluggy.ts';
 import { estado, sincronizar } from '../src/financas/sync.ts';
@@ -253,6 +253,61 @@ test('investimentos: tipos, evolução, à mão, e o que some só some com lista
   assert.ok(!(await s.all())['inv#i2']);
 });
 
+test('valorização: só preço conta; compra, venda e desdobramento não', () => {
+  const q = (a?: any, b?: any) => { const v = valorizou(a, b); return v === null ? null : Math.round(v * 100) / 100; };
+  assert.equal(q([1000, 10], [1100, 10]), 100);
+  assert.equal(q([1000, 10], [2200, 20]), 100); // dobrou a posição: só as 10 que já tinha valorizaram
+  assert.equal(q([1000, 10], [540, 5]), 40); // vendeu metade
+  assert.equal(q([1000, 10], [1010, 100]), 10); // desdobramento de 1 para 10
+  assert.equal(q([1050, 1000, 1], [2060, 2000, 1]), 10); // renda fixa: aplicou mais 1000
+  assert.equal(q([1100, 1000, 1], [555, 500, 1]), 5); // e resgatou metade
+  assert.deepEqual([q([1000, null], [1100, 10]), q([1000, 1000, 1], [1100, 10]), q(undefined, [500, 5]), q([500, 5], undefined)], [null, null, 0, 0]);
+});
+test('crescimento: separa preço de dinheiro novo, guarda o passado que já existia e não inventa o que falta', async () => {
+  const velho = { 'patr#2027-01-18': { total: 3100, tipos: { fii: 1000 } } }, s = memoryFinStore({ ...velho }), tx = { cc: [], card: [] };
+  const inv = (saldo: number, quantity: number, lca: number) => [{ id: 'i1', type: 'EQUITY', subtype: 'REAL_ESTATE_FUND', code: 'TEST11', name: 'FII TESTE', balance: saldo, quantity }, { id: 'i2', type: 'FIXED_INCOME', subtype: 'LCA', name: 'LCA TESTE', balance: lca, amountOriginal: 1900, quantity: 1 }];
+  await sincronizar(s, chave, HOJE, pluggy({ tx, inv: inv(1000, 10, 2000) }).http);
+  const um = investido(await s.all(), HOJE), d2 = shiftDay(HOJE, 1);
+  assert.deepEqual([um.desde, um.linha.map(p => p.valorizou), crescimento(um.linha, '2027-01-01'), um.ativos.map(a => a.valorizou)], [HOJE, [null, 0], null, [null, null]]); // no primeiro dia não há o que comparar
+  assert.deepEqual([ganho(um.ativos[0])!.v, ganho(um.ativos[1])], [100, null]); // a LCA diz quanto foi aplicado; o fundo não
+  await sincronizar(s, chave, d2, pluggy({ tx, inv: inv(2100, 20, 2002) }).http); // comprou mais 10 cotas, e cada uma subiu 5
+  const db = await s.all(), dois = investido(db, d2);
+  assert.deepEqual(crescimento(dois.linha, '2027-01-01'), { desde: HOJE, preco: 52, novo: 1050, pct: (52 / 3000) * 100 });
+  assert.deepEqual(dois.ativos.map(a => [a.codigo, a.valorizou, a.pct]), [['TEST11', 50, 51.2], [null, 2, 48.8]]);
+  assert.deepEqual([db['patr#2027-01-18'], db[`patr#${HOJE}`].ativos], [velho['patr#2027-01-18'], { i1: [1000, 10], i2: [2000, 1900, 1] }]);
+  assert.equal(dois.total, dois.tipos.reduce((a, x) => a + x.total, 0));
+  assert.deepEqual(resumo(vista(db, d2, E)).investido.tipos.map(x => x.cor), dois.tipos.map(x => corDoTipo(x.tipo)));
+});
+test('renda: por mês e por investimento, com o código cortado, sem contar salário nem operação', async () => {
+  const db: FinDb = { 'conta#cc': { tipo: 'conta', nome: 'Conta', saldo: 1 }, 'inv#a': { nome: 'FII TESTE', tipo: 'fii', codigo: 'TEST11', saldo: 1000, qtd: 10 }, 'inv#b': { nome: 'PAR UM', tipo: 'acao', codigo: 'PARE3', saldo: 400, qtd: 4 }, 'inv#c': { nome: 'PAR DOIS', tipo: 'acao', codigo: 'PARE4', saldo: 400, qtd: 4 } };
+  const movs: [string, string, number][] = [['2026-10-09', 'SALARIO', 900], ['2026-11-10', 'COR RENDIMENTO TEST1', 10], ['2026-12-10', 'COR RENDIMENTO TEST11', 12], ['2026-12-15', 'COR JSCP PARE', 5], ['2026-12-16', 'COR DIVIDENDOS PARE3', 7], ['2026-12-17', 'COR DIVIDENDOS FOIX3', 4], ['2026-12-18', 'COR OPERACAO TESTE', 300], ['2026-12-19', 'COR OPERACAO TESTE', -800], ['2027-01-05', 'REND PAGO APLIC AUT', 2], ['2025-12-10', 'COR RENDIMENTO TEST11', 99]];
+  movs.forEach(([data, desc, valor], i) => (db[`mov#${i}`] = { conta: 'cc', data, desc, valor }));
+  const v = vista(db, HOJE, E).investido, r = v.renda, mes = (m: string) => r.meses.find(x => x.mes === m)!.total;
+  assert.deepEqual([r.meses.length, mes('2026-10'), mes('2026-11'), mes('2026-12'), mes('2027-01'), r.total], [12, 0, 10, 28, 2, 40]);
+  assert.equal(mes('2026-12'), caixa(abrir(db), '2026-12-01', '2026-12-31').entradas.rendimentos); // o mesmo número de Entradas e saídas
+  const f = Object.fromEntries(r.fontes.map(x => [x.id, [x.total, x.vezes, x.na_carteira, x.pct]]));
+  assert.deepEqual([f.a, f.b, f.FOIX3, f.c], [[22, 2, true, 2.2], [7, 1, true, 1.8], [4, 1, false, null], undefined]); // "TEST1" é TEST11
+  assert.equal(r.fontes.reduce((a, x) => a + x.total, 0), 40); assert.equal(v.ativos.find(a => a.id === 'a')!.renda, 22);
+  const dez = v.aportes.find(a => a.mes === '2026-12')!; assert.deepEqual([dez.aplicou, dez.resgatou], [800, 300]);
+  const ex = vista(exemplo(HOJE), HOJE, E).investido; // a média só usa meses completos
+  assert.ok(ex.renda.media! > 0 && ex.cegos === 0 && ex.compra!.sem === 7 && crescimento(ex.linha, '2026-01-01')!.novo > 0);
+});
+test('código interno de título não vira nome, e o CDB com quantidade em centavos valoriza pelo que foi aplicado', () => {
+  assert.deepEqual(['TEST11', 'TEST3', 'BRSTNEXEMPL1', 'CDB0EXEMPLO', null].map(ticker), ['TEST11', 'TEST3', null, null, null]);
+  const a = investido(exemplo(HOJE), HOJE).ativos.find(x => x.id === 'd1')!;
+  assert.ok(a.valorizou! > 0 && a.valorizou! < 100);
+});
+test('ícone de investimento: a empresa pelo código, o emissor pelo nome, e o que não se conhece fica com o do tipo', async () => {
+  const q = (codigo: string | null, tipo = 'acao', nome = '') => iconeDoAtivo({ codigo, tipo, nome }, ['b3-zzzz']);
+  assert.deepEqual([q('VALE3'), q('zzzz11'), q('XXXX3'), q(null, 'tesouro'), q(null, 'cdb', 'CDB Banco Fictício'), q(null, 'cdb', 'CDB BRADESCO'), q(null, 'acao', 'BRADESCO')], ['b3-vale', 'b3-zzzz', null, 'b3-tesouro', null, 'b3-banco-bradesco', null]);
+  const s = memoryFinStore({ 'inv#1': { nome: 'VALE', tipo: 'acao', codigo: 'VALE3', saldo: 10, qtd: 1 }, 'inv#2': { nome: 'X', tipo: 'acao', codigo: 'XXXX3', saldo: 10, qtd: 1 }, 'mov#1': { conta: 'c', data: '2027-01-02', desc: 'COR DIVIDENDOS PETR4', valor: 3 } });
+  const foi: string[] = [], baixa = async (x: string) => { foi.push(x); return { tipo: 'image/png', b64: PNG.toString('base64') }; };
+  assert.equal(await completar(s, Date.parse('2027-01-20'), baixa), 2); assert.deepEqual(foi, ['vale.com', 'petrobras.com.br']);
+  await salvarIcone(s, 'claude', { loja: 'XXXX3', site: 'modelo.com.br' }, baixa);
+  const v = vista(await s.all(), HOJE, E);
+  assert.deepEqual([v.investido.ativos.map(a => a.icone), Object.keys(v.icones).sort(), v.investido.renda.fontes[0].icone], [['b3-vale', 'b3-xxxx'], ['b3-petr', 'b3-vale', 'b3-xxxx'], 'b3-petr']);
+});
+
 // ---------- divisão, modos e futuros ----------
 const loja3 = (id: string, data: string, parc: number, valor: number, x: object = {}) => ({ [`mov#${id}`]: { conta: 'card', data, desc: `LOJA MODELO 0${parc}/03`, valor: -valor, parc, total: 3, ...x } });
 test('carteira: lê todas as páginas e diz o que o banco encerrou, não liberou ou pagou sem mostrar', async () => {
@@ -260,12 +315,12 @@ test('carteira: lê todas as páginas e diz o que o banco encerrou, não liberou
   const provento = (id: string, date: string, desc: string, amount = 5) => ({ id, date: `${date}T00:00:00.000Z`, description: desc, amount, type: 'CREDIT', status: 'POSTED' });
   const tx = { cc: [provento('a', '2027-01-04', 'COR DIVIDENDOS AAAA3'), provento('b', '2027-01-05', 'COR RENDIMENTO BBBB11', 7), provento('c', '2026-12-05', 'COR RENDIMENTO BBBB11', 6), provento('d', '2027-01-05', 'COR JSCP AAAA1')] };
   const s = memoryFinStore(), cfg = async () => ({ clientId: 'a', clientSecret: 'b', itemIds: ['x'] });
-  const p = pluggy({ tx, pagina: 2, inv: [inv(1), inv(2), inv(3), inv(4, { status: 'TOTAL_WITHDRAWAL', code: 'CCCC4', balance: 0, quantity: 0 }), inv(5)],
+  const p = pluggy({ tx, pagina: 2, inv: [inv(1), inv(2), inv(3), inv(4, { status: 'TOTAL_WITHDRAWAL', code: 'CCCC4', balance: 0, quantity: 0, providerId: '2' }), inv(5)],
     item: { statusDetail: { investments: { isUpdated: false, warnings: [{ code: 'INV_002', message: 'x' }, { code: 'INV_002', message: 'x' }] } } },
     recursos: [{ resourceId: '1', type: 'VARIABLE_INCOME', status: 'AVAILABLE' }, { resourceId: '2', type: 'VARIABLE_INCOME', status: 'PENDING_AUTHORISATION' }, { resourceId: '3', type: 'ACCOUNT', status: 'PENDING_AUTHORISATION' }] });
   const r = await sincronizar(s, cfg, '2027-01-10', p.http), db = await s.all();
   assert.deepEqual(Object.keys(db).filter(k => k.startsWith('inv#')).sort(), ['inv#i1', 'inv#i2', 'inv#i3', 'inv#i5']);
-  assert.deepEqual(db.estado.carteira, { mandou: 5, encerrados: [{ nome: 'TEST4', codigo: 'CCCC4', qtd: 0, saldo: 0 }], avisos: { INV_002: 2 }, recursos: { AVAILABLE: 1, PENDING_AUTHORISATION: 1 } });
+  assert.deepEqual(db.estado.carteira, { mandou: 5, encerrados: [{ nome: 'TEST4', codigo: 'CCCC4', qtd: 0, saldo: 0, recurso: 'PENDING_AUTHORISATION' }], avisos: { INV_002: 2 }, recursos: { AVAILABLE: 1, PENDING_AUTHORISATION: 1 } });
   assert.match(r.mensagem, /2 investimentos esperam a sua autorização no app do banco/);
   assert.deepEqual(pagaramSemEstar(db, '2027-01-10'), [{ codigo: 'BBBB11', ultimo: '2027-01-05', valor: 7, vezes: 2 }]); // o resto está na carteira
   assert.deepEqual(pagaramSemEstar(db, '2028-06-10'), []); // pagamento antigo não diz mais nada

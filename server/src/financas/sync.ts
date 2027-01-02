@@ -2,7 +2,7 @@
 import { cleanId, shiftDay } from '../../../app/src/lib/fit.ts';
 import type { Estado } from '../../../app/src/lib/financas.ts';
 import type { FinDb, FinOp, FinStore } from './banco.ts';
-import { investido } from './contas.ts';
+import { investido, retrato } from './contas.ts';
 import { completar } from './icones.ts';
 import { BancoFora, entrar, ler, type Leitura, type PluggyCfg } from './pluggy.ts';
 
@@ -37,7 +37,7 @@ export function juntar(db: FinDb, lido: Leitura, hoje: string): FinOp[] {
   const depois: FinDb = { ...db };
   for (const [k, v] of ops) if (v === null) delete depois[k]; else depois[k] = v;
   const inv = investido(depois, hoje);
-  if (inv.ativos.length) { const p = { total: inv.total, tipos: Object.fromEntries(inv.tipos.map(t => [t.tipo, t.total])) }; if (!igual(db[`patr#${hoje}`], p)) ops.set(`patr#${hoje}`, p); }
+  if (inv.ativos.length) { const p = { total: inv.total, tipos: Object.fromEntries(inv.tipos.map(t => [t.tipo, t.total])), ativos: retrato(depois) }; if (!igual(db[`patr#${hoje}`], p)) ops.set(`patr#${hoje}`, p); }
   return [...ops].map(([sk, data]) => ({ sk, data }));
 }
 const parecido = (a: string, b: string) => { const x = new Set(cleanId(a).split('-')), y = cleanId(b).split('-'); return y.filter(w => x.has(w)).length / Math.max(x.size, y.length); };

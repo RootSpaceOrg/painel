@@ -10,6 +10,7 @@ export const din = $state({
   oculto: false, // esconde os valores nesta tela
   modo: 'meu' as Modo, // de quem são os gastos no cartão do celular: abre sempre no seu
   aberta: null as string | null, // a transação aberta na janela
+  ativo: null as string | null, // o investimento aberto na janela
   icones: {} as Record<string, string>, // ícone das lojas, só na memória
 });
 let token = '', mes = '', carregando: Promise<void> | null = null;
@@ -83,7 +84,7 @@ export async function entrarFinancas(frase: string, aparelho: string): Promise<s
 }
 /** Esquece a chave e os números neste aparelho, widgets da tela inicial inclusive. */
 export async function sairFinancas() {
-  token = ''; tenho = ''; din.ligado = false; din.vista = null; din.aberta = null; din.icones = {};
+  token = ''; tenho = ''; din.ligado = false; din.vista = null; din.aberta = din.ativo = null; din.icones = {};
   native()?.chaveFinancas?.('');
   await kvSet('fin:token', '');
 }
@@ -98,5 +99,7 @@ const native = () => (window as any).PainelApp;
 export const esconder = (v: boolean) => { din.oculto = v; kvSet('fin:oculto', v ? '1' : ''); };
 /** Valor como a tela mostra agora: escondido vira pontinhos. */
 export const rs = (v: number, centavos = true) => (din.oculto ? 'R$ •••' : reais(v, centavos).replace(/\u00a0/g, ' '));
+/** Ganho ou perda, sempre com o sinal. */
+export const sinal = (v: number, centavos = true) => `${v < 0 ? '−' : '+'} ${rs(Math.abs(v), centavos)}`;
 /** Ainda não chegou nada do banco. */
 export const semDados = () => !!din.vista && din.vista.saldo === null && !din.vista.faturas.length && !din.vista.ultimos.length && !din.vista.investido.ativos.length;

@@ -68,7 +68,7 @@ export function ativo(i: any) {
 }
 
 /** O que o banco respondeu sobre os investimentos, para explicar o que não aparece na carteira. Só contagens, códigos e o que foi encerrado. */
-export interface Conferencia { mandou: number; encerrados: { nome: string; codigo?: string; qtd?: number; saldo: number }[]; avisos: Record<string, number>; recursos: Record<string, number> | null }
+export interface Conferencia { mandou: number; encerrados: { nome: string; codigo?: string; qtd?: number; saldo: number; recurso?: string }[]; avisos: Record<string, number>; recursos: Record<string, number> | null }
 const INVESTIMENTO = /_INCOME$|^TREASURE_TITLE$|^FUND$/; // tipos do Open Finance
 const conta1 = (o: Record<string, number>, k: string) => { o[k] = (o[k] ?? 0) + 1; };
 export interface Leitura { itens: FinDb; carteira: Conferencia | null; completas: { conta: string; desde: string }[]; aviso: string | null; consentimento: string | null; investimentos: boolean }
@@ -105,7 +105,7 @@ export async function ler(get: Get, itemIds: string[], desde: string): Promise<L
     if (invs) {
       const c: Conferencia = (carteira ??= { mandou: 0, encerrados: [], avisos: {}, recursos: null });
       c.mandou += invs.length;
-      for (const i of invs) if (i.status === 'TOTAL_WITHDRAWAL') { const { nome, codigo, qtd, saldo } = ativo(i); c.encerrados.push(limpo({ nome, codigo, qtd, saldo }) as Conferencia['encerrados'][number]); }
+      for (const i of invs) if (i.status === 'TOTAL_WITHDRAWAL') { const { nome, codigo, qtd, saldo } = ativo(i); const dele = recursos?.find(r => r.resourceId && r.resourceId === i.providerId)?.status; c.encerrados.push(limpo({ nome, codigo, qtd, saldo, recurso: /^\w{1,40}$/.test(dele ?? '') ? dele : null }) as Conferencia['encerrados'][number]); }
       for (const w of it.statusDetail?.investments?.warnings ?? []) conta1(c.avisos, /^\w{1,20}$/.test(w?.code ?? '') ? w.code : 'outro');
       for (const r of recursos ?? []) if (INVESTIMENTO.test(r.type)) conta1((c.recursos ??= {}), /^\w{1,40}$/.test(r.status ?? '') ? r.status : 'outro');
       const n = Math.max(c.recursos?.PENDING_AUTHORISATION ?? 0, c.avisos.INV_002 ?? 0);

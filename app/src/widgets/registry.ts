@@ -28,8 +28,12 @@ import CashNext from './CashNext.svelte';
 import CashOwed from './CashOwed.svelte';
 import CashTx from './CashTx.svelte';
 import InvLine from './InvLine.svelte';
+import InvIncome from './InvIncome.svelte';
+import InvSources from './InvSources.svelte';
 import InvTypes from './InvTypes.svelte';
 import InvList from './InvList.svelte';
+import InvMoves from './InvMoves.svelte';
+import InvDue from './InvDue.svelte';
 
 // Novo widget = um componente com prop `expanded` + uma linha aqui. `velho`: saiu da lista de + widget, mas quem já tem continua com ele.
 export interface WidgetDef { label: string; comp: Component<any>; props?: object; velho?: boolean; size: [number, number]; min: [number, number]; bare?: boolean; immersive?: boolean }
@@ -58,9 +62,13 @@ export const WIDGETS: Record<WidgetType, WidgetDef> = {
   cashPaid: { label: 'Faturas pagas', comp: CashPaid, size: [4, 4], min: [3, 3] },
   cashMonth: { label: 'Entradas e saídas', comp: CashMonth, size: [4, 5], min: [3, 4] },
   cashTx: { label: 'Movimentos', comp: CashTx, size: [4, 8], min: [3, 4] },
-  invLine: { label: 'Investimentos: evolução', comp: InvLine, size: [5, 4], min: [3, 3] },
-  invTypes: { label: 'Investimentos: por tipo', comp: InvTypes, size: [3, 4], min: [3, 3] },
+  invLine: { label: 'Investimentos: crescimento', comp: InvLine, size: [5, 5], min: [3, 4] },
+  invIncome: { label: 'Investimentos: renda por mês', comp: InvIncome, size: [4, 5], min: [3, 3] },
+  invSources: { label: 'Investimentos: de onde vem a renda', comp: InvSources, size: [3, 5], min: [3, 3] },
+  invTypes: { label: 'Investimentos: por categoria', comp: InvTypes, size: [3, 4], min: [3, 3] },
   invList: { label: 'Investimentos: carteira', comp: InvList, size: [4, 5], min: [3, 3] },
+  invMoves: { label: 'Investimentos: aplicações e resgates', comp: InvMoves, size: [3, 3], min: [3, 3] },
+  invDue: { label: 'Investimentos: vencimentos', comp: InvDue, size: [3, 3], min: [3, 2] },
   // projeto "financeiro", só nesta máquina
   finBill: { label: 'Fatura (financeiro local)', comp: FinBill, velho: true, size: [4, 4], min: [3, 3] },
   finCats: { label: 'Gastos por categoria (local)', comp: FinCats, velho: true, size: [4, 5], min: [3, 3] },
